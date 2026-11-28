@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       pairing_run_id:
-        description: "ID workflow pairing yang berhasil"
+        description: "ID workflow pairing"
         required: true
         type: string
 
@@ -19,10 +19,7 @@ permissions:
 
 jobs:
   bot:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
-
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 360
 
@@ -40,7 +37,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
 
       - name: Download WhatsApp Session
         uses: actions/download-artifact@v4
@@ -54,35 +50,35 @@ jobs:
       - name: Install Dependencies
         run: |
           for i in {1..5}; do
-            npm install && break
+            if npm install; then
+              exit 0
+            fi
             echo "Install gagal, percobaan $i/5"
             sleep 5
           done
+          exit 1
 
       - name: Start Bot Loop
         run: |
           timeout 5h bash -c '
-          while true
-          do
+          while true; do
             echo "=============================="
             echo "BOT START"
             date
             echo "=============================="
-
             npm start
-
-            echo "BOT STOPPED"
-            echo "Restart 5 detik..."
+            echo "BOT STOPPED - Restart 5 detik..."
             sleep 5
           done
           ' || true
 
       - name: Auto Backup
         if: always()
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
         run: |
           git config user.name "PAIS AUTO BACKUP"
           git config user.email "bot@users.noreply.github.com"
-
           git add -A
           git reset -- node_modules session
 
@@ -92,7 +88,7 @@ jobs:
             git push origin HEAD
           fi
 
-           - name: Auto Restart Workflow
+      - name: Auto Restart Workflow
         if: always()
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN }}
