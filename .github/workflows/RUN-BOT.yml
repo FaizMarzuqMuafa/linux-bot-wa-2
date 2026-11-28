@@ -92,11 +92,15 @@ jobs:
             git push origin HEAD
           fi
 
-      - name: Auto Restart Workflow
-        if: always() && secrets.PAT_TOKEN != ''
+           - name: Auto Restart Workflow
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN }}
         run: |
-          gh workflow run RUN-BOT.yml \
-            --ref main \
-            -f pairing_run_id="$PAIRING_RUN_ID"
+          if [ -n "$GH_TOKEN" ]; then
+            gh workflow run RUN-BOT.yml \
+              --ref main \
+              -f pairing_run_id="$PAIRING_RUN_ID"
+          else
+            echo "PAT_TOKEN tidak tersedia. Auto-restart dilewati."
+          fi
