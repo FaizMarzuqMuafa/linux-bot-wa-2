@@ -9,13 +9,13 @@ const config = {
   },
 
   owner: {
-    name: "FallZx Infinity", // Nama owner
-    number: ["62xxxxxxxxx"], // Format: 628xxx (tanpa + atau 0)
+    name: "pais", // Nama owner
+    number: ["6288212949095"], // Format: 628xxx (tanpa + atau 0)
   },
 
   session: {
     dir: "./session", // Lokasi penyimpanan session WhatsApp
-    pairingNumber: "62xxxxxxxx", // Masukkan nomor WhatsApp aktif (contoh: 6281234567890 tanpa +)
+    pairingNumber: "6288231625715", // Masukkan nomor WhatsApp aktif (contoh: 6281234567890 tanpa +)
     usePairingCode: true, // true = Pairing Code, false = QR Code
     maxReconnectAttempts: 5,
     reconnectInterval: 15000,
@@ -29,7 +29,7 @@ const config = {
   },
 
   bot: {
-    name: "ᴏᴜʀɪɴ ᴘʀᴇᴍɪᴇʀ", // Nama bot
+    name: "justfriend mania", // Nama bot
     version: "3.7 sᴜᴘᴇʀ ᴇɴɢɪɴᴇ", // Versi bot
     developer: "ᴢᴀɴɴ", // Nama developer
   },
