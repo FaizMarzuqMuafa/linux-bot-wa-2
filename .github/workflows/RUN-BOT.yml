@@ -1,0 +1,102 @@
+
+name: RUN BOT
+
+on:
+  workflow_run:
+    workflows: ["PAIR WHATSAPP SESSION"]
+    types: [completed]
+
+  workflow_dispatch:
+    inputs:
+      pairing_run_id:
+        description: "ID workflow pairing yang berhasil"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  bot:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    env:
+      PAIRING_RUN_ID: ${{ github.event.workflow_run.id || inputs.pairing_run_id }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          token: ${{ secrets.PAT_TOKEN || github.token }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Download WhatsApp Session
+        uses: actions/download-artifact@v4
+        with:
+          name: whatsapp-session
+          path: session/
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ env.PAIRING_RUN_ID }}
+
+      - name: Install Dependencies
+        run: |
+          for i in {1..5}; do
+            npm install && break
+            echo "Install gagal, percobaan $i/5"
+            sleep 5
+          done
+
+      - name: Start Bot Loop
+        run: |
+          timeout 5h bash -c '
+          while true
+          do
+            echo "=============================="
+            echo "BOT START"
+            date
+            echo "=============================="
+
+            npm start
+
+            echo "BOT STOPPED"
+            echo "Restart 5 detik..."
+            sleep 5
+          done
+          ' || true
+
+      - name: Auto Backup
+        if: always()
+        run: |
+          git config user.name "PAIS AUTO BACKUP"
+          git config user.email "bot@users.noreply.github.com"
+
+          git add -A
+          git reset -- node_modules session
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto backup bot"
+            git pull --rebase origin HEAD
+            git push origin HEAD
+          fi
+
+      - name: Auto Restart Workflow
+        if: always() && secrets.PAT_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          gh workflow run RUN-BOT.yml \
+            --ref main \
+            -f pairing_run_id="$PAIRING_RUN_ID"
