@@ -1,1 +1,32 @@
-{}
+{
+  "6288231625715": {
+    "name": "kelontong",
+    "lastSeen": "2026-11-29T14:31:49.584Z",
+    "jid": "6288231625715",
+    "number": "6288231625715",
+    "energi": 99999,
+    "isPremium": false,
+    "isBanned": false,
+    "exp": 60,
+    "level": 1,
+    "koin": 0,
+    "saldo": 0,
+    "unlockedFeatures": [],
+    "registeredAt": null,
+    "lastRegisteredAt": null,
+    "registrationCount": 0,
+    "hasClaimedRegisterReward": false,
+    "unregisteredAt": null,
+    "cooldowns": {},
+    "clanId": null,
+    "isRegistered": false,
+    "regName": null,
+    "regAge": null,
+    "regGender": null,
+    "rpg": {},
+    "inventory": {},
+    "access": [],
+    "lastActiveDate": "29/11/2026",
+    "activeDays": 1
+  }
+}
