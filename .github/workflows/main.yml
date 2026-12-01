@@ -1,4 +1,3 @@
-
 name: PROMISE
 
 on:
@@ -27,6 +26,9 @@ jobs:
       TARGET_BRANCH: ${{ github.ref_name }}
 
     steps:
+      - name: Catat Waktu Mulai
+        run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -38,6 +40,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
 
       - name: Restore WhatsApp Session
         if: env.SESSION_RUN_ID != ''
@@ -49,29 +52,66 @@ jobs:
           repository: ${{ github.repository }}
           run-id: ${{ inputs.session_run_id }}
 
-      - name: Install Dependencies
-        run: npm install
-
-      - name: Setup WARP
+      - name: Install Dependencies + Setup WARP (paralel)
         run: |
           set -e
 
-          curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg |
-            sudo gpg --yes --dearmor \
-            -o /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
+          (
+            curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg |
+              sudo gpg --yes --dearmor \
+              -o /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
 
-          echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ $(. /etc/os-release && echo "$VERSION_CODENAME") main" |
-            sudo tee /etc/apt/sources.list.d/cloudflare-client.list
+            echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ $(. /etc/os-release && echo "$VERSION_CODENAME") main" |
+              sudo tee /etc/apt/sources.list.d/cloudflare-client.list
 
-          sudo apt-get update
-          sudo apt-get install -y cloudflare-warp
+            # update hanya repo Cloudflare, bukan semua repo
+            sudo apt-get update \
+              -o Dir::Etc::sourcelist="sources.list.d/cloudflare-client.list" \
+              -o Dir::Etc::sourceparts="-" \
+              -o APT::Get::List-Cleanup="0"
+            sudo apt-get install -y --no-install-recommends cloudflare-warp
 
-          sudo systemctl enable --now warp-svc
-          warp-cli --accept-tos registration new
-          warp-cli --accept-tos connect
+            sudo systemctl enable --now warp-svc
+            for i in $(seq 1 20); do
+              warp-cli --accept-tos status >/dev/null 2>&1 && break
+              sleep 1
+            done
 
-          sleep 10
-          warp-cli --accept-tos status
+            warp-cli --accept-tos registration new
+            warp-cli --accept-tos connect
+
+            # tunggu sampai benar-benar connected, bukan sleep 10
+            for i in $(seq 1 30); do
+              warp-cli --accept-tos status | grep -q "Status update: Connected" && break
+              sleep 1
+            done
+            warp-cli --accept-tos status
+          ) &
+          WARP_PID=$!
+
+          npm ci --no-audit --no-fund --prefer-offline \
+            || npm install --no-audit --no-fund
+
+          wait $WARP_PID
+
+      - name: Info Bot
+        run: |
+          NAME=$(jq -r '.name // "tanpa-nama"' package.json)
+          VERSION=$(jq -r '.version // "-"' package.json)
+          ELAPSED=$(( $(date +%s) - JOB_START ))
+          WAKTU=$(TZ=Asia/Jakarta date '+%H:%M:%S WIB')
+
+          echo "=============================="
+          echo "Nama bot  : $NAME v$VERSION"
+          echo "Mulai jalan: $WAKTU"
+          echo "Setup selesai dalam: ${ELAPSED} detik"
+          echo "=============================="
+
+          {
+            echo "### 🤖 $NAME v$VERSION"
+            echo "- Mulai jalan: **$WAKTU**"
+            echo "- Setup selesai dalam: **${ELAPSED} detik**"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Start Bot
         run: |
@@ -84,8 +124,8 @@ jobs:
 
             npm start
 
-            echo "Bot berhenti. Restart dalam 5 detik..."
-            sleep 5
+            echo "Bot berhenti. Restart dalam 2 detik..."
+            sleep 2
           done
           ' || true
 
