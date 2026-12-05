@@ -7,6 +7,10 @@ on:
         description: "Kosongkan saat pairing pertama"
         required: false
         type: string
+      pairing_number:
+        description: "Nomor WhatsApp format 628xxx (opsional, fallback ke secret WA_NUMBER). Repo public: pakai secret saja."
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -27,7 +31,75 @@ jobs:
 
     steps:
       - name: Catat Waktu Mulai
-        run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+        id: clock
+        run: |
+          echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+          echo "ym=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      # Cache .deb WARP (bukan registrasi). Key ganti tiap bulan supaya versi tidak basi.
+      - name: Cache paket WARP
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/warp-deb
+          key: warp-deb-${{ runner.os }}-${{ steps.clock.outputs.ym }}
+
+      # Langkah paling awal: install + konek WARP di background.
+      - name: Mulai WARP (background)
+        run: |
+          cat > /tmp/warp-setup.sh <<'EOS'
+          set -e
+          S=$(date +%s)
+          trap 'rc=$?; echo $(( $(date +%s) - S )) > /tmp/warp.sec; [ "$rc" -ne 0 ] && echo fail > /tmp/warp.done; true' EXIT
+
+          D=/home/runner/warp-deb
+          mkdir -p "$D"
+          DEB=$(ls "$D"/cloudflare-warp*.deb 2>/dev/null | head -n1 || true)
+
+          if [ -n "$DEB" ]; then
+            echo "Cache .deb ada: $DEB"
+          else
+            echo "Cache .deb kosong, pakai repo Cloudflare"
+            curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg |
+              sudo gpg --yes --dearmor \
+                -o /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
+            echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ $(. /etc/os-release && echo "$VERSION_CODENAME") main" |
+              sudo tee /etc/apt/sources.list.d/cloudflare-client.list >/dev/null
+            # update hanya repo Cloudflare, bukan semua repo
+            sudo apt-get update \
+              -o Dir::Etc::sourcelist="sources.list.d/cloudflare-client.list" \
+              -o Dir::Etc::sourceparts="-" \
+              -o APT::Get::List-Cleanup="0"
+            (cd "$D" && apt-get download cloudflare-warp)
+            DEB=$(ls "$D"/cloudflare-warp*.deb | head -n1)
+          fi
+
+          sudo dpkg -i "$DEB" || sudo apt-get install -f -y --no-install-recommends
+
+          sudo systemctl start warp-svc
+          for i in $(seq 1 60); do
+            warp-cli --accept-tos status >/dev/null 2>&1 && break
+            sleep 0.5
+          done
+
+          warp-cli --accept-tos registration new
+          warp-cli --accept-tos connect
+
+          ok=0
+          for i in $(seq 1 120); do
+            if warp-cli --accept-tos status 2>&1 | grep -q "Status update: Connected"; then ok=1; break; fi
+            sleep 0.5
+          done
+          if [ "$ok" != 1 ]; then
+            echo "WARP tidak Connected dalam 60 detik"
+            warp-cli --accept-tos status || true
+            exit 1
+          fi
+
+          echo $(( $(date +%s) - S )) > /tmp/warp.sec
+          echo ok > /tmp/warp.done
+          EOS
+          setsid nohup bash /tmp/warp-setup.sh > /tmp/warp.log 2>&1 < /dev/null &
+          echo "WARP jalan di background (pid $!)"
 
       - name: Checkout
         uses: actions/checkout@v4
@@ -52,47 +124,28 @@ jobs:
           repository: ${{ github.repository }}
           run-id: ${{ inputs.session_run_id }}
 
-      - name: Install Dependencies + Setup WARP (paralel)
+      - name: Install Dependencies
         run: |
-          set -e
-
-          (
-            curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg |
-              sudo gpg --yes --dearmor \
-              -o /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
-
-            echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ $(. /etc/os-release && echo "$VERSION_CODENAME") main" |
-              sudo tee /etc/apt/sources.list.d/cloudflare-client.list
-
-            # update hanya repo Cloudflare, bukan semua repo
-            sudo apt-get update \
-              -o Dir::Etc::sourcelist="sources.list.d/cloudflare-client.list" \
-              -o Dir::Etc::sourceparts="-" \
-              -o APT::Get::List-Cleanup="0"
-            sudo apt-get install -y --no-install-recommends cloudflare-warp
-
-            sudo systemctl enable --now warp-svc
-            for i in $(seq 1 20); do
-              warp-cli --accept-tos status >/dev/null 2>&1 && break
-              sleep 1
-            done
-
-            warp-cli --accept-tos registration new
-            warp-cli --accept-tos connect
-
-            # tunggu sampai benar-benar connected, bukan sleep 10
-            for i in $(seq 1 30); do
-              warp-cli --accept-tos status | grep -q "Status update: Connected" && break
-              sleep 1
-            done
-            warp-cli --accept-tos status
-          ) &
-          WARP_PID=$!
-
+          T=$(date +%s)
           npm ci --no-audit --no-fund --prefer-offline \
             || npm install --no-audit --no-fund
+          echo "NPM_SEC=$(( $(date +%s) - T ))" >> "$GITHUB_ENV"
 
-          wait $WARP_PID
+      - name: Tunggu WARP
+        run: |
+          for i in $(seq 1 240); do
+            [ -f /tmp/warp.done ] && break
+            sleep 0.5
+          done
+          if [ "$(cat /tmp/warp.done 2>/dev/null)" != "ok" ]; then
+            echo "::error::WARP gagal atau timeout (120 detik)"
+            echo "------ LOG WARP ------"
+            cat /tmp/warp.log || true
+            warp-cli --accept-tos status || true
+            exit 1
+          fi
+          echo "WARP_SEC=$(cat /tmp/warp.sec)" >> "$GITHUB_ENV"
+          warp-cli --accept-tos status
 
       - name: Info Bot
         run: |
@@ -104,14 +157,142 @@ jobs:
           echo "=============================="
           echo "Nama bot  : $NAME v$VERSION"
           echo "Mulai jalan: $WAKTU"
-          echo "Setup selesai dalam: ${ELAPSED} detik"
+          echo "WARP: ${WARP_SEC} detik | npm: ${NPM_SEC} detik | total setup: ${ELAPSED} detik"
           echo "=============================="
 
           {
             echo "### 🤖 $NAME v$VERSION"
             echo "- Mulai jalan: **$WAKTU**"
-            echo "- Setup selesai dalam: **${ELAPSED} detik**"
+            echo "- Fase WARP (paralel): **${WARP_SEC} detik**"
+            echo "- Fase npm: **${NPM_SEC} detik**"
+            echo "- Total setup: **${ELAPSED} detik**"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Hanya jalan kalau run pertama (tanpa session_run_id) dan belum ada kredensial terdaftar.
+      - name: Pairing WhatsApp (kode tampil di log)
+        id: pairing
+        if: env.SESSION_RUN_ID == ''
+        timeout-minutes: 10
+        env:
+          PAIRING_NUMBER: ${{ inputs.pairing_number || secrets.WA_NUMBER }}
+        run: |
+          if [ -n "$PAIRING_NUMBER" ]; then echo "::add-mask::$PAIRING_NUMBER"; fi
+          NUM=$(printf '%s' "$PAIRING_NUMBER" | tr -cd '0-9')
+          if [ -n "$NUM" ]; then echo "::add-mask::$NUM"; fi
+
+          if [ -f session/creds.json ] && jq -e '.registered == true' session/creds.json >/dev/null 2>&1; then
+            echo "Sesi sudah terdaftar, pairing dilewati."
+            exit 0
+          fi
+
+          if [ -z "$NUM" ]; then
+            echo "::error::Nomor kosong. Isi input pairing_number (628xxx) atau secret WA_NUMBER."
+            exit 1
+          fi
+
+          LIB=$(node -p "const p=require('./package.json');Object.keys({...p.dependencies,...p.devDependencies}).find(d=>/baileys/i.test(d))||''")
+          if [ -z "$LIB" ]; then
+            echo "::error::Library Baileys tidak ada di package.json. Pairing otomatis hanya mendukung Baileys."
+            exit 1
+          fi
+          echo "Library pairing: $LIB"
+
+          LIB="$LIB" PAIRING_NUMBER="$NUM" node --input-type=module <<'EOJS'
+          const LIB = process.env.LIB;
+          const NUMBER = process.env.PAIRING_NUMBER;
+
+          const m = await import(LIB);
+          const pick = (k) => m[k] ?? m.default?.[k];
+          const makeWASocket = typeof m.default === 'function'
+            ? m.default
+            : (m.makeWASocket ?? m.default?.default ?? m.default?.makeWASocket);
+          const useMultiFileAuthState = pick('useMultiFileAuthState');
+          const fetchLatestBaileysVersion = pick('fetchLatestBaileysVersion');
+          const Browsers = pick('Browsers');
+          if (!makeWASocket || !useMultiFileAuthState) {
+            console.error(`::error::API ${LIB} tidak dikenali (makeWASocket/useMultiFileAuthState tidak ada).`);
+            process.exit(1);
+          }
+
+          const silent = { level: 'silent', child() { return silent; }, trace() {}, debug() {}, info() {}, warn() {}, error() {} };
+          const wib = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta', hour12: false });
+
+          const { state, saveCreds } = await useMultiFileAuthState('session');
+          const version = fetchLatestBaileysVersion ? (await fetchLatestBaileysVersion()).version : undefined;
+
+          setTimeout(() => {
+            console.error('::error::Pairing belum terpasang setelah 9,5 menit. Jalankan ulang workflow dan masukkan kode lebih cepat.');
+            process.exit(1);
+          }, 570000);
+
+          function start() {
+            const sock = makeWASocket({
+              ...(version && { version }),
+              auth: state,
+              logger: silent,
+              printQRInTerminal: false,
+              browser: Browsers ? Browsers.ubuntu('Chrome') : ['Ubuntu', 'Chrome', '22.04.4'],
+            });
+            let timer;
+
+            const request = async () => {
+              try {
+                const raw = await sock.requestPairingCode(NUMBER);
+                const code = String(raw).match(/.{1,4}/g).join('-');
+                const t = wib();
+                console.log('==============================');
+                console.log(`PAIRING CODE: ${code}  (dibuat ${t} WIB)`);
+                console.log('Buka WhatsApp > Perangkat tertaut > Tautkan dengan nomor telepon');
+                console.log('==============================');
+                console.log(`::notice title=PAIRING CODE::${code} (dibuat ${t} WIB)`);
+              } catch (e) {
+                console.log('Gagal membuat kode: ' + e.message);
+              }
+            };
+
+            sock.ev.on('creds.update', saveCreds);
+
+            sock.ev.on('connection.update', async (u) => {
+              if (u.qr && !state.creds.registered && !timer) {
+                await request();
+                timer = setInterval(() => {
+                  if (!state.creds.registered) request();
+                }, 120000);
+              }
+              if (u.connection === 'open') {
+                clearInterval(timer);
+                await saveCreds();
+                console.log('==============================');
+                console.log('PAIRING BERHASIL');
+                console.log('==============================');
+                setTimeout(() => process.exit(0), 3000);
+              }
+              if (u.connection === 'close') {
+                clearInterval(timer);
+                const status = u.lastDisconnect?.error?.output?.statusCode;
+                if (status === 401) {
+                  console.error('::error::Pairing ditolak (logged out, 401).');
+                  process.exit(1);
+                }
+                // 515 (restartRequired) normal setelah kode diterima: sambung ulang dengan kredensial baru
+                setTimeout(start, 2000);
+              }
+            });
+          }
+
+          start();
+          EOJS
+
+          echo "paired=true" >> "$GITHUB_OUTPUT"
+
+      - name: Simpan Sesi Hasil Pairing
+        if: steps.pairing.outputs.paired == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: whatsapp-session-paired
+          path: session/
+          retention-days: 90
+          if-no-files-found: error
 
       - name: Start Bot
         run: |
@@ -146,8 +327,9 @@ jobs:
             git push origin "HEAD:refs/heads/$TARGET_BRANCH"
           fi
 
+      # Jangan upload sesi setengah jadi kalau pairing gagal.
       - name: Save WhatsApp Session
-        if: always()
+        if: always() && steps.pairing.outcome != 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: whatsapp-session
@@ -165,6 +347,6 @@ jobs:
             exit 1
           fi
 
-          gh workflow run main.yml \
+          gh workflow run PROMISE.yml \
             --ref "$TARGET_BRANCH" \
             -f session_run_id="${{ github.run_id }}"
