@@ -73,7 +73,11 @@ jobs:
             DEB=$(ls "$D"/cloudflare-warp*.deb | head -n1)
           fi
 
-          sudo dpkg -i "$DEB" || sudo apt-get install -f -y --no-install-recommends
+          if ! sudo dpkg -i "$DEB"; then
+            # dependensi kurang; list apt di runner bisa basi (404), jadi update penuh dulu
+            sudo apt-get update
+            sudo apt-get install -f -y --no-install-recommends
+          fi
 
           sudo systemctl start warp-svc
           for i in $(seq 1 60); do
@@ -347,6 +351,6 @@ jobs:
             exit 1
           fi
 
-          gh workflow run main.yml \
+          gh workflow run PROMISE.yml \
             --ref "$TARGET_BRANCH" \
             -f session_run_id="${{ github.run_id }}"
