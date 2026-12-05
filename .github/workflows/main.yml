@@ -7,10 +7,6 @@ on:
         description: "Kosongkan saat pairing pertama"
         required: false
         type: string
-      pairing_number:
-        description: "Nomor WhatsApp format 628xxx (opsional, fallback ke secret WA_NUMBER). Repo public: pakai secret saja."
-        required: false
-        type: string
 
 permissions:
   contents: write
@@ -172,122 +168,48 @@ jobs:
             echo "- Total setup: **${ELAPSED} detik**"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Hanya jalan kalau run pertama (tanpa session_run_id) dan belum ada kredensial terdaftar.
-      - name: Pairing WhatsApp (kode tampil di log)
+      # Run pertama (tanpa session_run_id): bot dijalankan apa adanya, bot sendiri yang
+      # mencetak kode pairing ke log. Step ini hanya menunggu sesi terdaftar, maks 10 menit.
+      - name: Pairing WhatsApp (kode dicetak bot di log)
         id: pairing
         if: env.SESSION_RUN_ID == ''
-        timeout-minutes: 10
-        env:
-          PAIRING_NUMBER: ${{ inputs.pairing_number || secrets.WA_NUMBER }}
+        timeout-minutes: 11
         run: |
-          if [ -n "$PAIRING_NUMBER" ]; then echo "::add-mask::$PAIRING_NUMBER"; fi
-          NUM=$(printf '%s' "$PAIRING_NUMBER" | tr -cd '0-9')
-          if [ -n "$NUM" ]; then echo "::add-mask::$NUM"; fi
+          registered() {
+            [ -f session/creds.json ] && jq -e '.registered == true' session/creds.json >/dev/null 2>&1
+          }
 
-          if [ -f session/creds.json ] && jq -e '.registered == true' session/creds.json >/dev/null 2>&1; then
+          if registered; then
             echo "Sesi sudah terdaftar, pairing dilewati."
             exit 0
           fi
 
-          if [ -z "$NUM" ]; then
-            echo "::error::Nomor kosong. Isi input pairing_number (628xxx) atau secret WA_NUMBER."
+          echo "=============================="
+          echo "MODE PAIRING: cari kode pairing dari bot di log bawah (maks 10 menit)"
+          echo "=============================="
+
+          # loop restart supaya bot yang keluar setelah kode diterima (restart 515) tetap tersambung lagi
+          setsid bash -c 'while true; do npm start; sleep 2; done' &
+          BOT=$!
+
+          ok=0
+          for i in $(seq 1 1200); do
+            if registered; then ok=1; break; fi
+            sleep 0.5
+          done
+
+          if [ "$ok" = 1 ]; then
+            sleep 5
+            kill -TERM -- "-$BOT" 2>/dev/null || true
+            echo "=============================="
+            echo "PAIRING BERHASIL"
+            echo "=============================="
+            echo "paired=true" >> "$GITHUB_OUTPUT"
+          else
+            kill -TERM -- "-$BOT" 2>/dev/null || true
+            echo "::error::Pairing belum terpasang dalam 10 menit. Jalankan ulang workflow dan masukkan kode lebih cepat."
             exit 1
           fi
-
-          LIB=$(node -p "const p=require('./package.json');Object.keys({...p.dependencies,...p.devDependencies}).find(d=>/baileys/i.test(d))||''")
-          if [ -z "$LIB" ]; then
-            echo "::error::Library Baileys tidak ada di package.json. Pairing otomatis hanya mendukung Baileys."
-            exit 1
-          fi
-          echo "Library pairing: $LIB"
-
-          LIB="$LIB" PAIRING_NUMBER="$NUM" node --input-type=module <<'EOJS'
-          const LIB = process.env.LIB;
-          const NUMBER = process.env.PAIRING_NUMBER;
-
-          const m = await import(LIB);
-          const pick = (k) => m[k] ?? m.default?.[k];
-          const makeWASocket = typeof m.default === 'function'
-            ? m.default
-            : (m.makeWASocket ?? m.default?.default ?? m.default?.makeWASocket);
-          const useMultiFileAuthState = pick('useMultiFileAuthState');
-          const fetchLatestBaileysVersion = pick('fetchLatestBaileysVersion');
-          const Browsers = pick('Browsers');
-          if (!makeWASocket || !useMultiFileAuthState) {
-            console.error(`::error::API ${LIB} tidak dikenali (makeWASocket/useMultiFileAuthState tidak ada).`);
-            process.exit(1);
-          }
-
-          const silent = { level: 'silent', child() { return silent; }, trace() {}, debug() {}, info() {}, warn() {}, error() {} };
-          const wib = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta', hour12: false });
-
-          const { state, saveCreds } = await useMultiFileAuthState('session');
-          const version = fetchLatestBaileysVersion ? (await fetchLatestBaileysVersion()).version : undefined;
-
-          setTimeout(() => {
-            console.error('::error::Pairing belum terpasang setelah 9,5 menit. Jalankan ulang workflow dan masukkan kode lebih cepat.');
-            process.exit(1);
-          }, 570000);
-
-          function start() {
-            const sock = makeWASocket({
-              ...(version && { version }),
-              auth: state,
-              logger: silent,
-              printQRInTerminal: false,
-              browser: Browsers ? Browsers.ubuntu('Chrome') : ['Ubuntu', 'Chrome', '22.04.4'],
-            });
-            let timer;
-
-            const request = async () => {
-              try {
-                const raw = await sock.requestPairingCode(NUMBER);
-                const code = String(raw).match(/.{1,4}/g).join('-');
-                const t = wib();
-                console.log('==============================');
-                console.log(`PAIRING CODE: ${code}  (dibuat ${t} WIB)`);
-                console.log('Buka WhatsApp > Perangkat tertaut > Tautkan dengan nomor telepon');
-                console.log('==============================');
-                console.log(`::notice title=PAIRING CODE::${code} (dibuat ${t} WIB)`);
-              } catch (e) {
-                console.log('Gagal membuat kode: ' + e.message);
-              }
-            };
-
-            sock.ev.on('creds.update', saveCreds);
-
-            sock.ev.on('connection.update', async (u) => {
-              if (u.qr && !state.creds.registered && !timer) {
-                await request();
-                timer = setInterval(() => {
-                  if (!state.creds.registered) request();
-                }, 120000);
-              }
-              if (u.connection === 'open') {
-                clearInterval(timer);
-                await saveCreds();
-                console.log('==============================');
-                console.log('PAIRING BERHASIL');
-                console.log('==============================');
-                setTimeout(() => process.exit(0), 3000);
-              }
-              if (u.connection === 'close') {
-                clearInterval(timer);
-                const status = u.lastDisconnect?.error?.output?.statusCode;
-                if (status === 401) {
-                  console.error('::error::Pairing ditolak (logged out, 401).');
-                  process.exit(1);
-                }
-                // 515 (restartRequired) normal setelah kode diterima: sambung ulang dengan kredensial baru
-                setTimeout(start, 2000);
-              }
-            });
-          }
-
-          start();
-          EOJS
-
-          echo "paired=true" >> "$GITHUB_OUTPUT"
 
       - name: Simpan Sesi Hasil Pairing
         if: steps.pairing.outputs.paired == 'true'
