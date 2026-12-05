@@ -168,45 +168,92 @@ jobs:
             echo "- Total setup: **${ELAPSED} detik**"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Run pertama (tanpa session_run_id): bot dijalankan apa adanya, bot sendiri yang
-      # mencetak kode pairing ke log. Step ini hanya menunggu sesi terdaftar, maks 10 menit.
-      - name: Pairing WhatsApp (kode dicetak bot di log)
-        id: pairing
+      # Pairing dipecah jadi beberapa step pendek supaya log-nya bisa dibuka (step yang
+      # sudah selesai selalu bisa dibuka, step yang masih jalan sering tidak mau tampil).
+      # Bot jalan di background, tiap step "Lihat kode" mencetak kode terbaru lalu selesai.
+      - name: Mulai bot pairing
         if: env.SESSION_RUN_ID == ''
-        timeout-minutes: 11
         run: |
+          cat > /tmp/pair-show.sh <<'EOS'
+          LOG=/tmp/pair-bot.log
           registered() {
             [ -f session/creds.json ] && jq -e '.registered == true' session/creds.json >/dev/null 2>&1
           }
-
+          clean() { sed -E 's/\x1B\[[0-9;]*[A-Za-z]//g'; }
+          [ -f /tmp/pair.skip ] && { echo "Sesi sudah terdaftar, pairing dilewati."; exit 0; }
+          last=$(cat /tmp/pair.last 2>/dev/null || true)
+          code=""
+          for i in $(seq 1 300); do
+            registered && break
+            code=$(clean < "$LOG" | grep -iE 'code|kode' | grep -oE '\b[A-Z0-9]{4}-?[A-Z0-9]{4}\b' | tail -n1 || true)
+            [ -n "$code" ] && [ "$code" != "$last" ] && break
+            code=""
+            sleep 0.5
+          done
           if registered; then
+            echo "Sesi sudah terdaftar. Tidak perlu kode."
+            exit 0
+          fi
+          if [ -n "$code" ]; then
+            echo "$code" > /tmp/pair.last
+            T=$(TZ=Asia/Jakarta date '+%H:%M:%S')
+            echo "=============================="
+            echo "PAIRING CODE: $code  (dibuat $T WIB)"
+            echo "Buka WhatsApp > Perangkat tertaut > Tautkan dengan nomor telepon"
+            echo "=============================="
+            echo "::notice title=PAIRING CODE::$code (dibuat $T WIB)"
+          else
+            echo "Belum ada kode baru di log bot dalam 150 detik."
+          fi
+          echo "---- 40 baris terakhir log bot ----"
+          clean < "$LOG" | tail -n 40
+          EOS
+
+          if [ -f session/creds.json ] && jq -e '.registered == true' session/creds.json >/dev/null 2>&1; then
+            touch /tmp/pair.skip
             echo "Sesi sudah terdaftar, pairing dilewati."
             exit 0
           fi
 
-          echo "=============================="
-          echo "MODE PAIRING: cari kode pairing dari bot di log bawah (maks 10 menit)"
-          echo "=============================="
+          # loop restart supaya bot yang keluar setelah kode diterima (restart 515) tersambung lagi
+          setsid bash -c 'while true; do npm start; sleep 2; done' > /tmp/pair-bot.log 2>&1 < /dev/null &
+          echo $! > /tmp/pair.pid
+          echo "Bot pairing jalan di background. Kode muncul di step 'Lihat kode pairing' di bawah."
 
-          # loop restart supaya bot yang keluar setelah kode diterima (restart 515) tetap tersambung lagi
-          setsid bash -c 'while true; do npm start; sleep 2; done' &
-          BOT=$!
+      - name: Lihat kode pairing (1)
+        if: env.SESSION_RUN_ID == ''
+        run: bash /tmp/pair-show.sh
 
-          ok=0
-          for i in $(seq 1 1200); do
-            if registered; then ok=1; break; fi
-            sleep 0.5
-          done
+      - name: Lihat kode pairing (2)
+        if: env.SESSION_RUN_ID == ''
+        run: bash /tmp/pair-show.sh
 
-          if [ "$ok" = 1 ]; then
+      - name: Lihat kode pairing (3)
+        if: env.SESSION_RUN_ID == ''
+        run: bash /tmp/pair-show.sh
+
+      - name: Lihat kode pairing (4)
+        if: env.SESSION_RUN_ID == ''
+        run: bash /tmp/pair-show.sh
+
+      - name: Selesaikan pairing
+        id: pairing
+        if: env.SESSION_RUN_ID == ''
+        run: |
+          [ -f /tmp/pair.skip ] && exit 0
+          registered() {
+            [ -f session/creds.json ] && jq -e '.registered == true' session/creds.json >/dev/null 2>&1
+          }
+          PID=$(cat /tmp/pair.pid 2>/dev/null || true)
+          if registered; then
             sleep 5
-            kill -TERM -- "-$BOT" 2>/dev/null || true
+            [ -n "$PID" ] && kill -TERM -- "-$PID" 2>/dev/null || true
             echo "=============================="
             echo "PAIRING BERHASIL"
             echo "=============================="
             echo "paired=true" >> "$GITHUB_OUTPUT"
           else
-            kill -TERM -- "-$BOT" 2>/dev/null || true
+            [ -n "$PID" ] && kill -TERM -- "-$PID" 2>/dev/null || true
             echo "::error::Pairing belum terpasang dalam 10 menit. Jalankan ulang workflow dan masukkan kode lebih cepat."
             exit 1
           fi
