@@ -1,15 +1,15 @@
 # ─────────────────────────────────────────────────────────────────────────────
-#  PROMISE · WhatsApp bot runner
+#  PROMISE · WhatsApp bot runner (versi BACKUP SEMUA)
 #
-#  Alur:  WARP (background)  →  checkout / node / npm  →  restore sesi
-#         →  pairing (hanya run pertama)  →  bot 5 jam  →  backup  →  simpan sesi
-#         →  auto restart (memicu run baru dengan sesi run ini)
+#  Perbedaan dari versi lama:
+#   • Backup SEMUA file di repo (termasuk yang ada di .gitignore) kecuali node_modules.
+#   • Hanya file yang BERUBAH yang di-commit (git otomatis melewati file yang sama).
+#     Tidak ada perubahan = tidak ada commit.
+#   • Backup berkala tiap 30 menit selama bot jalan + backup akhir saat run selesai.
+#   • File > 95 MB dilewati (batas GitHub 100 MB) dan diberi warning.
 #
-#  Run pertama : kosongkan session_run_id → pairing jalan SEKALI.
-#  Run lanjutan: sesi dipulihkan dari repo (backup) atau dari artifact run sebelumnya.
-#  Backup sesi: folder session/ ikut di-commit ke repo (setelah terdaftar), jadi run
-#               manual tanpa session_run_id tidak perlu pairing lagi.
-#  PERINGATAN : di repo public, session/ bisa dibaca siapa saja = akun WhatsApp bisa diambil alih.
+#  PERINGATAN: karena .gitignore ikut dibackup, file seperti .env / token ikut ter-commit.
+#  Gunakan repo PRIVATE. Di repo public, semua isi (termasuk session/) bisa dibaca siapa saja.
 # ─────────────────────────────────────────────────────────────────────────────
 name: PROMISE
 
@@ -25,9 +25,6 @@ permissions:
   contents: write
   actions: write
 
-# Run lama TIDAK boleh dibatalkan: Auto Restart memicu run baru dari dalam run lama,
-# dan cancel-in-progress membunuh run lama saat "Post job cleanup" ("operation was canceled").
-# Run baru cukup antre beberapa detik sampai run lama selesai.
 concurrency:
   group: promise-bot
   cancel-in-progress: false
@@ -41,16 +38,16 @@ jobs:
     env:
       SESSION_RUN_ID: ${{ inputs.session_run_id }}
       TARGET_BRANCH: ${{ github.ref_name }}
+      BACKUP_INTERVAL: "1800"   # detik; 1800 = 30 menit
 
     steps:
-      # ═══════════ 1 · WARP (jalan di background, paralel dengan setup) ═══════════
+      # ═══════════ 1 · WARP (background) ═══════════
       - name: ⏱️ Catat waktu mulai
         id: clock
         run: |
           echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
           echo "ym=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
 
-      # Cache hanya paket .deb (key ganti tiap bulan). Registrasi WARP tidak di-cache.
       - name: 📦 Cache paket WARP
         uses: actions/cache@v4
         with:
@@ -76,7 +73,6 @@ jobs:
               sudo gpg --yes --dearmor -o /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
             echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ $(. /etc/os-release && echo "$VERSION_CODENAME") main" |
               sudo tee /etc/apt/sources.list.d/cloudflare-client.list >/dev/null
-            # update hanya repo Cloudflare, bukan semua repo
             sudo apt-get update \
               -o Dir::Etc::sourcelist="sources.list.d/cloudflare-client.list" \
               -o Dir::Etc::sourceparts="-" \
@@ -86,7 +82,6 @@ jobs:
           fi
 
           if ! sudo dpkg -i "$DEB"; then
-            # dependensi kurang; list apt di runner bisa basi (404), jadi update penuh dulu
             sudo apt-get update
             sudo apt-get install -f -y --no-install-recommends
           fi
@@ -185,8 +180,63 @@ jobs:
             echo "- Total setup: **${ELAPSED} detik**"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # ═══════════ 2b · Script backup (dipakai berkala + akhir) ═══════════
+      - name: 🗄️ Siapkan script backup
+        run: |
+          cat > /tmp/backup.sh <<'EOS'
+          #!/usr/bin/env bash
+          # Backup semua file kecuali node_modules. Hanya yang berubah yang masuk commit.
+          cd "$GITHUB_WORKSPACE" || exit 0
+          exec 9>/tmp/backup.lock
+          flock 9   # cegah backup berkala & backup akhir jalan bersamaan
+
+          git config user.name "PAIS AUTO BACKUP"
+          git config user.email "bot@users.noreply.github.com"
+
+          # -f = ikut file yang ada di .gitignore; node_modules dikecualikan
+          git add -A -f -- . ':(exclude,glob)**/node_modules/**'
+
+          # lewati file > 95 MB (GitHub menolak > 100 MB)
+          find . \( -path ./.git -o -path '*/node_modules' \) -prune -o -type f -size +95M -print0 |
+            while IFS= read -r -d '' f; do
+              git reset -q -- "$f" || true
+              echo "::warning::Dilewati dari backup (>95MB): $f"
+            done
+
+          # sesi hanya ikut kalau sudah terdaftar
+          if jq -e '.registered == true' session/creds.json >/dev/null 2>&1; then
+            echo "Sesi ikut di-backup."
+          else
+            git reset -q -- session 2>/dev/null || true
+            echo "Sesi belum terdaftar, tidak di-backup."
+          fi
+
+          if git diff --cached --quiet; then
+            echo "Tidak ada file berubah, backup dilewati."
+            exit 0
+          fi
+
+          echo "File yang di-backup:"
+          git diff --cached --name-status | head -n 50
+
+          git commit -qm "PROMISE Auto Backup"
+
+          for i in 1 2 3; do
+            if git fetch -q origin "$TARGET_BRANCH" \
+               && git rebase -q --autostash "origin/$TARGET_BRANCH" \
+               && git push -q origin "HEAD:refs/heads/$TARGET_BRANCH"; then
+              echo "Backup terkirim."
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            sleep 3
+          done
+          echo "::warning::Backup GAGAL di-push setelah 3 percobaan."
+          exit 1
+          EOS
+          chmod +x /tmp/backup.sh
+
       # ═══════════ 3 · Pairing (SEKALI, hanya run pertama) ═══════════
-      # Dua step: step ini selesai begitu kode muncul, jadi log-nya bisa langsung dibuka.
       - name: 🔐 Pairing · ambil kode
         if: env.SESSION_RUN_ID == ''
         run: |
@@ -213,7 +263,6 @@ jobs:
             exit 0
           fi
 
-          # loop restart: bot yang keluar setelah kode diterima (restart 515) tersambung lagi
           setsid bash -c 'while true; do npm start; sleep 2; done' > "$LOG" 2>&1 < /dev/null &
           echo $! > /tmp/pair.pid
           echo "Bot pairing jalan. Menunggu kode (maks 150 detik)..."
@@ -275,9 +324,15 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-      # ═══════════ 4 · Bot ═══════════
+      # ═══════════ 4 · Bot (+ backup berkala di background) ═══════════
       - name: 🚀 Start bot (restart otomatis, maks 5 jam)
         run: |
+          # backup berkala; hanya commit kalau ada file berubah
+          setsid nohup bash -c 'while true; do sleep "$BACKUP_INTERVAL"; bash /tmp/backup.sh; done' \
+            > /tmp/backup-loop.log 2>&1 < /dev/null &
+          echo $! > /tmp/backup-loop.pid
+          echo "Backup berkala aktif tiap ${BACKUP_INTERVAL} detik."
+
           timeout 5h bash -c '
           while true; do
             echo "=============================="
@@ -293,33 +348,15 @@ jobs:
           ' || true
 
       # ═══════════ 5 · Penutup ═══════════
-      - name: 🗄️ Backup repository
+      - name: 🗄️ Backup akhir (semua kecuali node_modules)
         if: always()
         continue-on-error: true
         run: |
-          git config user.name "PAIS AUTO BACKUP"
-          git config user.email "bot@users.noreply.github.com"
+          # hentikan backup berkala dulu
+          kill -TERM -- "-$(cat /tmp/backup-loop.pid 2>/dev/null)" 2>/dev/null || true
+          [ -f /tmp/backup.sh ] || { echo "Script backup belum dibuat, dilewati."; exit 0; }
+          bash /tmp/backup.sh || echo "::warning::Backup akhir gagal, cek log di atas."
 
-          git add -A
-          git reset -q -- node_modules
-
-          # Sesi hanya di-commit kalau sudah terdaftar (sesi setengah jadi tidak ikut).
-          if jq -e '.registered == true' session/creds.json >/dev/null 2>&1; then
-            git add -f session
-            echo "Sesi ikut di-backup ke repo."
-          else
-            git reset -q -- session
-            echo "Sesi belum terdaftar, tidak di-backup."
-          fi
-
-          if ! git diff --cached --quiet; then
-            git commit -m "PROMISE Auto Backup"
-            git fetch origin "$TARGET_BRANCH"
-            git rebase "origin/$TARGET_BRANCH"
-            git push origin "HEAD:refs/heads/$TARGET_BRANCH"
-          fi
-
-      # Jangan upload sesi setengah jadi kalau pairing gagal.
       - name: 💾 Simpan sesi WhatsApp
         if: always() && steps.pairing.outcome != 'failure'
         uses: actions/upload-artifact@v4
@@ -339,7 +376,6 @@ jobs:
             exit 1
           fi
 
-          # nama file workflow diambil otomatis, jadi aman kalau file di-rename
           WF="${GITHUB_WORKFLOW_REF#*/.github/workflows/}"
           WF="${WF%%@*}"
           echo "Memicu ulang: $WF @ $TARGET_BRANCH (sesi dari run $GITHUB_RUN_ID)"
