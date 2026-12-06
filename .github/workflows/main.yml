@@ -320,6 +320,6 @@ jobs:
             exit 1
           fi
 
-          gh workflow run PROMISE.yml \
+          gh workflow run main.yml \
             --ref "$TARGET_BRANCH" \
             -f session_run_id="${{ github.run_id }}"
