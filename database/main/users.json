@@ -31,13 +31,13 @@
   },
   "6285187343572": {
     "name": "idk",
-    "lastSeen": "2026-12-01T17:02:17.347Z",
+    "lastSeen": "2026-12-06T04:24:58.765Z",
     "jid": "6285187343572",
     "number": "6285187343572",
     "energi": 99999,
     "isPremium": false,
     "isBanned": false,
-    "exp": 15,
+    "exp": 30,
     "level": 1,
     "koin": 0,
     "saldo": 0,
@@ -56,8 +56,8 @@
     "rpg": {},
     "inventory": {},
     "access": [],
-    "lastActiveDate": "2/12/2026",
-    "activeDays": 1
+    "lastActiveDate": "6/12/2026",
+    "activeDays": 2
   },
   "6288212949095": {
     "name": "idk",
@@ -118,5 +118,33 @@
     "access": [],
     "lastActiveDate": "6/12/2026",
     "activeDays": 1
+  },
+  "6287739055569": {
+    "jid": "6287739055569",
+    "name": "Unknown",
+    "number": "6287739055569",
+    "energi": 99999,
+    "isPremium": false,
+    "isBanned": false,
+    "exp": 15,
+    "level": 1,
+    "koin": 0,
+    "saldo": 0,
+    "unlockedFeatures": [],
+    "registeredAt": null,
+    "lastRegisteredAt": null,
+    "registrationCount": 0,
+    "hasClaimedRegisterReward": false,
+    "unregisteredAt": null,
+    "lastSeen": "2026-12-06T04:24:29.291Z",
+    "cooldowns": {},
+    "clanId": null,
+    "isRegistered": false,
+    "regName": null,
+    "regAge": null,
+    "regGender": null,
+    "rpg": {},
+    "inventory": {},
+    "access": []
   }
 }

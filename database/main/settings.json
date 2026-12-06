@@ -66,7 +66,12 @@
   "ownerNames": {},
   "publicGroups": [],
   "autoRead": false,
-  "contacts": {},
+  "contacts": {
+    "6287739055569@s.whatsapp.net": {
+      "jid": "6287739055569@s.whatsapp.net",
+      "name": "Putra Utama Nope Tiga"
+    }
+  },
   "notiflimit": false,
   "pgTopups": {},
   "pgPayments": {},

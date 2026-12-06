@@ -1,1 +1,23 @@
-{}
+{
+  "120363407000822542@g.us": {
+    "chatStats": {
+      "6287739055569@s.whatsapp.net": {
+        "count": 1,
+        "lastChat": 1796531069289,
+        "name": "Putra Utama Nope Tiga"
+      }
+    },
+    "jid": "120363407000822542@g.us",
+    "name": "𝗦𝗧𝗢𝗞 𝗥𝗘𝗦𝗦 𝟮 𝗗𝗜𝗠𝗔𝗦",
+    "welcome": false,
+    "leave": false,
+    "goodbye": false,
+    "antilink": false,
+    "antitoxic": false,
+    "mute": false,
+    "game": true,
+    "rpg": true,
+    "warnings": [],
+    "chat": {}
+  }
+}
