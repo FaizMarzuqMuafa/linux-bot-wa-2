@@ -91,13 +91,13 @@
   },
   "62887435190192": {
     "name": "kelontong",
-    "lastSeen": "2026-12-05T18:03:32.309Z",
+    "lastSeen": "2026-12-06T21:19:53.904Z",
     "jid": "62887435190192",
     "number": "62887435190192",
     "energi": 99999,
     "isPremium": false,
     "isBanned": false,
-    "exp": 15,
+    "exp": 60,
     "level": 1,
     "koin": 0,
     "saldo": 0,
@@ -116,8 +116,8 @@
     "rpg": {},
     "inventory": {},
     "access": [],
-    "lastActiveDate": "6/12/2026",
-    "activeDays": 1
+    "lastActiveDate": "7/12/2026",
+    "activeDays": 2
   },
   "6287739055569": {
     "jid": "6287739055569",
