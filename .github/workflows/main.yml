@@ -6,8 +6,10 @@
 #         →  auto restart (memicu run baru dengan sesi run ini)
 #
 #  Run pertama : kosongkan session_run_id → pairing jalan SEKALI.
-#  Run lanjutan: diisi otomatis oleh Auto Restart → sesi dipulihkan, tanpa pairing.
-#  Disarankan  : repo PRIVATE (artifact sesi = akses ke akun WhatsApp).
+#  Run lanjutan: sesi dipulihkan dari repo (backup) atau dari artifact run sebelumnya.
+#  Backup sesi: folder session/ ikut di-commit ke repo (setelah terdaftar), jadi run
+#               manual tanpa session_run_id tidak perlu pairing lagi.
+#  PERINGATAN : di repo public, session/ bisa dibaca siapa saja = akun WhatsApp bisa diambil alih.
 # ─────────────────────────────────────────────────────────────────────────────
 name: PROMISE
 
@@ -299,7 +301,16 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
 
           git add -A
-          git reset -- session node_modules
+          git reset -q -- node_modules
+
+          # Sesi hanya di-commit kalau sudah terdaftar (sesi setengah jadi tidak ikut).
+          if jq -e '.registered == true' session/creds.json >/dev/null 2>&1; then
+            git add -f session
+            echo "Sesi ikut di-backup ke repo."
+          else
+            git reset -q -- session
+            echo "Sesi belum terdaftar, tidak di-backup."
+          fi
 
           if ! git diff --cached --quiet; then
             git commit -m "PROMISE Auto Backup"
