@@ -1,10 +1,21 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  PROMISE · WhatsApp bot runner
+#
+#  Alur:  WARP (background)  →  checkout / node / npm  →  restore sesi
+#         →  pairing (hanya run pertama)  →  bot 5 jam  →  backup  →  simpan sesi
+#         →  auto restart (memicu run baru dengan sesi run ini)
+#
+#  Run pertama : kosongkan session_run_id → pairing jalan SEKALI.
+#  Run lanjutan: diisi otomatis oleh Auto Restart → sesi dipulihkan, tanpa pairing.
+#  Disarankan  : repo PRIVATE (artifact sesi = akses ke akun WhatsApp).
+# ─────────────────────────────────────────────────────────────────────────────
 name: PROMISE
 
 on:
   workflow_dispatch:
     inputs:
       session_run_id:
-        description: "Kosongkan saat pairing pertama"
+        description: "Run ID sesi sebelumnya. KOSONGKAN hanya untuk pairing pertama."
         required: false
         type: string
 
@@ -12,12 +23,16 @@ permissions:
   contents: write
   actions: write
 
+# Run lama TIDAK boleh dibatalkan: Auto Restart memicu run baru dari dalam run lama,
+# dan cancel-in-progress membunuh run lama saat "Post job cleanup" ("operation was canceled").
+# Run baru cukup antre beberapa detik sampai run lama selesai.
 concurrency:
   group: promise-bot
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   promise:
+    name: Jalankan bot
     runs-on: ubuntu-latest
     timeout-minutes: 360
 
@@ -26,21 +41,21 @@ jobs:
       TARGET_BRANCH: ${{ github.ref_name }}
 
     steps:
-      - name: Catat Waktu Mulai
+      # ═══════════ 1 · WARP (jalan di background, paralel dengan setup) ═══════════
+      - name: ⏱️ Catat waktu mulai
         id: clock
         run: |
           echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
           echo "ym=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
 
-      # Cache .deb WARP (bukan registrasi). Key ganti tiap bulan supaya versi tidak basi.
-      - name: Cache paket WARP
+      # Cache hanya paket .deb (key ganti tiap bulan). Registrasi WARP tidak di-cache.
+      - name: 📦 Cache paket WARP
         uses: actions/cache@v4
         with:
           path: /home/runner/warp-deb
           key: warp-deb-${{ runner.os }}-${{ steps.clock.outputs.ym }}
 
-      # Langkah paling awal: install + konek WARP di background.
-      - name: Mulai WARP (background)
+      - name: 🌐 WARP · mulai (background)
         run: |
           cat > /tmp/warp-setup.sh <<'EOS'
           set -e
@@ -56,8 +71,7 @@ jobs:
           else
             echo "Cache .deb kosong, pakai repo Cloudflare"
             curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg |
-              sudo gpg --yes --dearmor \
-                -o /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
+              sudo gpg --yes --dearmor -o /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
             echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ $(. /etc/os-release && echo "$VERSION_CODENAME") main" |
               sudo tee /etc/apt/sources.list.d/cloudflare-client.list >/dev/null
             # update hanya repo Cloudflare, bukan semua repo
@@ -101,20 +115,21 @@ jobs:
           setsid nohup bash /tmp/warp-setup.sh > /tmp/warp.log 2>&1 < /dev/null &
           echo "WARP jalan di background (pid $!)"
 
-      - name: Checkout
+      # ═══════════ 2 · Setup proyek ═══════════
+      - name: 📥 Checkout
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
           token: ${{ secrets.PAT_TOKEN || github.token }}
           fetch-depth: 0
 
-      - name: Setup Node.js
+      - name: 🟢 Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
 
-      - name: Restore WhatsApp Session
+      - name: ♻️ Restore sesi WhatsApp
         if: env.SESSION_RUN_ID != ''
         uses: actions/download-artifact@v4
         with:
@@ -124,14 +139,14 @@ jobs:
           repository: ${{ github.repository }}
           run-id: ${{ inputs.session_run_id }}
 
-      - name: Install Dependencies
+      - name: 📚 Install dependencies
         run: |
           T=$(date +%s)
           npm ci --no-audit --no-fund --prefer-offline \
             || npm install --no-audit --no-fund
           echo "NPM_SEC=$(( $(date +%s) - T ))" >> "$GITHUB_ENV"
 
-      - name: Tunggu WARP
+      - name: 🌐 WARP · tunggu connected
         run: |
           for i in $(seq 1 240); do
             [ -f /tmp/warp.done ] && break
@@ -147,7 +162,7 @@ jobs:
           echo "WARP_SEC=$(cat /tmp/warp.sec)" >> "$GITHUB_ENV"
           warp-cli --accept-tos status
 
-      - name: Info Bot
+      - name: 🤖 Info bot
         run: |
           NAME=$(jq -r '.name // "tanpa-nama"' package.json)
           VERSION=$(jq -r '.version // "-"' package.json)
@@ -155,9 +170,9 @@ jobs:
           WAKTU=$(TZ=Asia/Jakarta date '+%H:%M:%S WIB')
 
           echo "=============================="
-          echo "Nama bot  : $NAME v$VERSION"
+          echo "Nama bot   : $NAME v$VERSION"
           echo "Mulai jalan: $WAKTU"
-          echo "WARP: ${WARP_SEC} detik | npm: ${NPM_SEC} detik | total setup: ${ELAPSED} detik"
+          echo "WARP: ${WARP_SEC} dtk | npm: ${NPM_SEC} dtk | total setup: ${ELAPSED} dtk"
           echo "=============================="
 
           {
@@ -168,97 +183,88 @@ jobs:
             echo "- Total setup: **${ELAPSED} detik**"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Pairing dipecah jadi beberapa step pendek supaya log-nya bisa dibuka (step yang
-      # sudah selesai selalu bisa dibuka, step yang masih jalan sering tidak mau tampil).
-      # Bot jalan di background, tiap step "Lihat kode" mencetak kode terbaru lalu selesai.
-      - name: Mulai bot pairing
+      # ═══════════ 3 · Pairing (SEKALI, hanya run pertama) ═══════════
+      # Dua step: step ini selesai begitu kode muncul, jadi log-nya bisa langsung dibuka.
+      - name: 🔐 Pairing · ambil kode
         if: env.SESSION_RUN_ID == ''
         run: |
-          cat > /tmp/pair-show.sh <<'EOS'
+          cat > /tmp/pair-lib.sh <<'EOS'
           LOG=/tmp/pair-bot.log
-          registered() {
-            [ -f session/creds.json ] && jq -e '.registered == true' session/creds.json >/dev/null 2>&1
-          }
-          clean() { sed -E 's/\x1B\[[0-9;]*[A-Za-z]//g'; }
-          [ -f /tmp/pair.skip ] && { echo "Sesi sudah terdaftar, pairing dilewati."; exit 0; }
-          last=$(cat /tmp/pair.last 2>/dev/null || true)
-          code=""
-          for i in $(seq 1 300); do
-            registered && break
-            code=$(clean < "$LOG" | grep -iE 'code|kode' | grep -oE '\b[A-Z0-9]{4}-?[A-Z0-9]{4}\b' | tail -n1 || true)
-            [ -n "$code" ] && [ "$code" != "$last" ] && break
-            code=""
-            sleep 0.5
-          done
-          if registered; then
-            echo "Sesi sudah terdaftar. Tidak perlu kode."
-            exit 0
-          fi
-          if [ -n "$code" ]; then
-            echo "$code" > /tmp/pair.last
-            T=$(TZ=Asia/Jakarta date '+%H:%M:%S')
+          registered()  { [ -f session/creds.json ] && jq -e '.registered == true' session/creds.json >/dev/null 2>&1; }
+          clean()       { sed -E 's/\x1B\[[0-9;]*[A-Za-z]//g'; }
+          latest_code() { clean < "$LOG" | grep -iE 'code|kode' | grep -oE '\b[A-Z0-9]{4}-?[A-Z0-9]{4}\b' | tail -n1 || true; }
+          stop_bot()    { local pid; pid=$(cat /tmp/pair.pid 2>/dev/null || true); [ -n "$pid" ] && kill -TERM -- "-$pid" 2>/dev/null || true; }
+          banner() {
+            local t; t=$(TZ=Asia/Jakarta date '+%H:%M:%S')
             echo "=============================="
-            echo "PAIRING CODE: $code  (dibuat $T WIB)"
+            echo "PAIRING CODE: $1  (dibuat $t WIB)"
             echo "Buka WhatsApp > Perangkat tertaut > Tautkan dengan nomor telepon"
             echo "=============================="
-            echo "::notice title=PAIRING CODE::$code (dibuat $T WIB)"
-          else
-            echo "Belum ada kode baru di log bot dalam 150 detik."
-          fi
-          echo "---- 40 baris terakhir log bot ----"
-          clean < "$LOG" | tail -n 40
+            echo "::notice title=PAIRING CODE::$1 (dibuat $t WIB)"
+          }
           EOS
+          source /tmp/pair-lib.sh
 
-          if [ -f session/creds.json ] && jq -e '.registered == true' session/creds.json >/dev/null 2>&1; then
+          if registered; then
             touch /tmp/pair.skip
             echo "Sesi sudah terdaftar, pairing dilewati."
             exit 0
           fi
 
-          # loop restart supaya bot yang keluar setelah kode diterima (restart 515) tersambung lagi
-          setsid bash -c 'while true; do npm start; sleep 2; done' > /tmp/pair-bot.log 2>&1 < /dev/null &
+          # loop restart: bot yang keluar setelah kode diterima (restart 515) tersambung lagi
+          setsid bash -c 'while true; do npm start; sleep 2; done' > "$LOG" 2>&1 < /dev/null &
           echo $! > /tmp/pair.pid
-          echo "Bot pairing jalan di background. Kode muncul di step 'Lihat kode pairing' di bawah."
+          echo "Bot pairing jalan. Menunggu kode (maks 150 detik)..."
 
-      - name: Lihat kode pairing (1)
-        if: env.SESSION_RUN_ID == ''
-        run: bash /tmp/pair-show.sh
+          for i in $(seq 1 300); do
+            registered && break
+            code=$(latest_code)
+            if [ -n "$code" ]; then
+              echo "$code" > /tmp/pair.last
+              banner "$code"
+              break
+            fi
+            sleep 0.5
+          done
 
-      - name: Lihat kode pairing (2)
-        if: env.SESSION_RUN_ID == ''
-        run: bash /tmp/pair-show.sh
+          if [ ! -f /tmp/pair.last ]; then
+            echo "Belum ada kode dalam 150 detik. 40 baris terakhir log bot:"
+            clean < "$LOG" | tail -n 40
+          fi
 
-      - name: Lihat kode pairing (3)
-        if: env.SESSION_RUN_ID == ''
-        run: bash /tmp/pair-show.sh
-
-      - name: Lihat kode pairing (4)
-        if: env.SESSION_RUN_ID == ''
-        run: bash /tmp/pair-show.sh
-
-      - name: Selesaikan pairing
+      - name: 🔐 Pairing · tunggu terpasang
         id: pairing
         if: env.SESSION_RUN_ID == ''
+        timeout-minutes: 9
         run: |
           [ -f /tmp/pair.skip ] && exit 0
-          registered() {
-            [ -f session/creds.json ] && jq -e '.registered == true' session/creds.json >/dev/null 2>&1
-          }
-          PID=$(cat /tmp/pair.pid 2>/dev/null || true)
+          source /tmp/pair-lib.sh
+          last=$(cat /tmp/pair.last 2>/dev/null || true)
+
+          for i in $(seq 1 900); do
+            registered && break
+            code=$(latest_code)
+            if [ -n "$code" ] && [ "$code" != "$last" ]; then
+              last="$code"
+              banner "$code"
+            fi
+            sleep 0.5
+          done
+
           if registered; then
             sleep 5
-            [ -n "$PID" ] && kill -TERM -- "-$PID" 2>/dev/null || true
+            stop_bot
             echo "=============================="
             echo "PAIRING BERHASIL"
             echo "=============================="
             echo "paired=true" >> "$GITHUB_OUTPUT"
           else
-            [ -n "$PID" ] && kill -TERM -- "-$PID" 2>/dev/null || true
+            stop_bot
             echo "::error::Pairing belum terpasang dalam 10 menit. Jalankan ulang workflow dan masukkan kode lebih cepat."
             exit 1
           fi
 
-      - name: Simpan Sesi Hasil Pairing
+      - name: 💾 Simpan sesi hasil pairing
         if: steps.pairing.outputs.paired == 'true'
         uses: actions/upload-artifact@v4
         with:
@@ -267,7 +273,8 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-      - name: Start Bot
+      # ═══════════ 4 · Bot ═══════════
+      - name: 🚀 Start bot (restart otomatis, maks 5 jam)
         run: |
           timeout 5h bash -c '
           while true; do
@@ -283,7 +290,8 @@ jobs:
           done
           ' || true
 
-      - name: Backup Repository
+      # ═══════════ 5 · Penutup ═══════════
+      - name: 🗄️ Backup repository
         if: always()
         continue-on-error: true
         run: |
@@ -301,7 +309,7 @@ jobs:
           fi
 
       # Jangan upload sesi setengah jadi kalau pairing gagal.
-      - name: Save WhatsApp Session
+      - name: 💾 Simpan sesi WhatsApp
         if: always() && steps.pairing.outcome != 'failure'
         uses: actions/upload-artifact@v4
         with:
@@ -310,16 +318,21 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-      - name: Auto Restart
+      - name: 🔁 Auto restart
         if: success()
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
-            echo "PAT_TOKEN belum tersedia."
+            echo "::error::Secret PAT_TOKEN belum diisi."
             exit 1
           fi
 
-          gh workflow run main.yml \
+          # nama file workflow diambil otomatis, jadi aman kalau file di-rename
+          WF="${GITHUB_WORKFLOW_REF#*/.github/workflows/}"
+          WF="${WF%%@*}"
+          echo "Memicu ulang: $WF @ $TARGET_BRANCH (sesi dari run $GITHUB_RUN_ID)"
+
+          gh workflow run "$WF" \
             --ref "$TARGET_BRANCH" \
-            -f session_run_id="${{ github.run_id }}"
+            -f session_run_id="$GITHUB_RUN_ID"
