@@ -19,5 +19,103 @@
     "rpg": true,
     "warnings": [],
     "chat": {}
+  },
+  "120363431038284775@g.us": {
+    "welcome": false,
+    "goodbye": false,
+    "leave": false,
+    "jid": "120363431038284775@g.us",
+    "name": "Unknown Group",
+    "antilink": false,
+    "antitoxic": false,
+    "mute": false,
+    "game": true,
+    "rpg": true,
+    "warnings": [],
+    "chat": {}
+  },
+  "120363427912160117@g.us": {
+    "welcome": false,
+    "goodbye": false,
+    "leave": false,
+    "jid": "120363427912160117@g.us",
+    "name": "Unknown Group",
+    "antilink": false,
+    "antitoxic": false,
+    "mute": false,
+    "game": true,
+    "rpg": true,
+    "warnings": [],
+    "chat": {}
+  },
+  "120363426679023828@g.us": {
+    "welcome": false,
+    "goodbye": false,
+    "leave": false,
+    "jid": "120363426679023828@g.us",
+    "name": "Unknown Group",
+    "antilink": false,
+    "antitoxic": false,
+    "mute": false,
+    "game": true,
+    "rpg": true,
+    "warnings": [],
+    "chat": {}
+  },
+  "120363414723952512@g.us": {
+    "chatStats": {
+      "6285645740308@s.whatsapp.net": {
+        "count": 1,
+        "lastChat": 1796675978019,
+        "name": "~"
+      }
+    },
+    "jid": "120363414723952512@g.us",
+    "name": "🌸 𝙅𝙐𝘽𝙀𝙇 𝙍𝙊𝘽𝙇𝙊𝙓 𝙎𝘼𝙇𝙇 [𝟴-𝗕!𝗧] 𝙓 𝙊𝙒𝙉 🪷 ୭ ˚. ᵎᵎ",
+    "welcome": false,
+    "leave": false,
+    "goodbye": false,
+    "antilink": false,
+    "antitoxic": false,
+    "mute": false,
+    "game": true,
+    "rpg": true,
+    "warnings": [],
+    "chat": {}
+  },
+  "120363404795240444@g.us": {
+    "welcome": false,
+    "goodbye": false,
+    "leave": false,
+    "jid": "120363404795240444@g.us",
+    "name": "Unknown Group",
+    "antilink": false,
+    "antitoxic": false,
+    "mute": false,
+    "game": true,
+    "rpg": true,
+    "warnings": [],
+    "chat": {}
+  },
+  "120363430661251179@g.us": {
+    "chatStats": {
+      "6285139774662@s.whatsapp.net": {
+        "count": 1,
+        "lastChat": 1796676782262,
+        "name": "HANZ"
+      }
+    },
+    "jid": "120363430661251179@g.us",
+    "name": "𝐈𝐍𝐅𝐎 𝐉𝐀𝐒𝐇𝐄𝐑𝐄|| 𝐉𝐔𝐀𝐋 𝐁𝐄𝐋𝐈 𝐆𝐁 𝐁𝐘 𝗪𝗜𝗭𝗔#4✨",
+    "welcome": false,
+    "leave": false,
+    "goodbye": false,
+    "antilink": false,
+    "antitoxic": false,
+    "mute": false,
+    "game": true,
+    "rpg": true,
+    "warnings": [],
+    "chat": {}
   }
 }
