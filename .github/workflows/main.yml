@@ -1,25 +1,26 @@
 # ─────────────────────────────────────────────────────────────────────────────
-#  PROMISE · WhatsApp bot runner (versi BACKUP SEMUA)
+#  PROMISE · WhatsApp bot runner (UNIVERSAL)
 #
-#  Perbedaan dari versi lama:
-#   • Backup SEMUA file di repo (termasuk yang ada di .gitignore) kecuali node_modules.
-#   • Hanya file yang BERUBAH yang di-commit (git otomatis melewati file yang sama).
-#     Tidak ada perubahan = tidak ada commit.
-#   • Backup berkala tiap 30 menit selama bot jalan + backup akhir saat run selesai.
-#   • File > 95 MB dilewati (batas GitHub 100 MB) dan diberi warning.
+#  • Bisa dipakai untuk script bot WA apa saja (Baileys, whatsapp-web.js, dll).
+#  • Session + storage + semua file lain dibackup BERSAMA dalam satu commit di repo
+#    (tidak ada lagi artifact terpisah / session_run_id).
+#  • Yang di-commit HANYA file yang berubah / baru / terhapus. Tidak ada perubahan = tidak ada commit.
+#  • Semua file ikut (termasuk yang ada di .gitignore) kecuali node_modules.
+#  • File > 95 MB dilewati (batas GitHub 100 MB).
+#  • Backup berkala tiap 30 menit + backup akhir + backup langsung setelah pairing.
 #
-#  PERINGATAN: karena .gitignore ikut dibackup, file seperti .env / token ikut ter-commit.
-#  Gunakan repo PRIVATE. Di repo public, semua isi (termasuk session/) bisa dibaca siapa saja.
+#  Cara pakai:
+#   1. Taruh file ini di .github/workflows/promise.yml
+#   2. (Opsional) Buat secret PAT_TOKEN untuk auto restart.
+#   3. Jalankan workflow. Run pertama otomatis minta pairing (lihat kode di log).
+#      Run berikutnya otomatis memakai session yang sudah ada di repo.
+#
+#  PERINGATAN: session, .env, token ikut ter-commit. WAJIB pakai repo PRIVATE.
 # ─────────────────────────────────────────────────────────────────────────────
 name: PROMISE
 
 on:
   workflow_dispatch:
-    inputs:
-      session_run_id:
-        description: "Run ID sesi sebelumnya. KOSONGKAN hanya untuk pairing pertama."
-        required: false
-        type: string
 
 permissions:
   contents: write
@@ -36,12 +37,15 @@ jobs:
     timeout-minutes: 360
 
     env:
-      SESSION_RUN_ID: ${{ inputs.session_run_id }}
       TARGET_BRANCH: ${{ github.ref_name }}
+      NODE_VERSION: "24"
       BACKUP_INTERVAL: "1800"   # detik; 1800 = 30 menit
+      USE_WARP: "true"          # "false" kalau tidak butuh Cloudflare WARP
+      START_CMD: ""             # kosong = otomatis (npm start / node <main> / node index.js)
+      SESSION_DIR: ""           # opsional, mis. "session". Kosong = deteksi otomatis
 
     steps:
-      # ═══════════ 1 · WARP (background) ═══════════
+      # ═══════════ 1 · WARP (background, opsional) ═══════════
       - name: ⏱️ Catat waktu mulai
         id: clock
         run: |
@@ -49,12 +53,14 @@ jobs:
           echo "ym=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
 
       - name: 📦 Cache paket WARP
+        if: env.USE_WARP == 'true'
         uses: actions/cache@v4
         with:
           path: /home/runner/warp-deb
           key: warp-deb-${{ runner.os }}-${{ steps.clock.outputs.ym }}
 
       - name: 🌐 WARP · mulai (background)
+        if: env.USE_WARP == 'true'
         run: |
           cat > /tmp/warp-setup.sh <<'EOS'
           set -e
@@ -113,6 +119,7 @@ jobs:
           echo "WARP jalan di background (pid $!)"
 
       # ═══════════ 2 · Setup proyek ═══════════
+      # Checkout sudah membawa session + storage yang dibackup run sebelumnya.
       - name: 📥 Checkout
         uses: actions/checkout@v4
         with:
@@ -123,27 +130,30 @@ jobs:
       - name: 🟢 Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
-          cache: npm
+          node-version: ${{ env.NODE_VERSION }}
 
-      - name: ♻️ Restore sesi WhatsApp
-        if: env.SESSION_RUN_ID != ''
-        uses: actions/download-artifact@v4
+      - name: 📦 Cache npm
+        uses: actions/cache@v4
         with:
-          name: whatsapp-session
-          path: session/
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: ${{ inputs.session_run_id }}
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-
 
       - name: 📚 Install dependencies
         run: |
           T=$(date +%s)
-          npm ci --no-audit --no-fund --prefer-offline \
-            || npm install --no-audit --no-fund
+          if [ -f pnpm-lock.yaml ]; then
+            corepack enable && pnpm install --frozen-lockfile || pnpm install
+          elif [ -f yarn.lock ]; then
+            corepack enable && yarn install --frozen-lockfile || yarn install
+          else
+            npm ci --no-audit --no-fund --prefer-offline \
+              || npm install --no-audit --no-fund
+          fi
           echo "NPM_SEC=$(( $(date +%s) - T ))" >> "$GITHUB_ENV"
 
       - name: 🌐 WARP · tunggu connected
+        if: env.USE_WARP == 'true'
         run: |
           for i in $(seq 1 240); do
             [ -f /tmp/warp.done ] && break
@@ -159,33 +169,37 @@ jobs:
           echo "WARP_SEC=$(cat /tmp/warp.sec)" >> "$GITHUB_ENV"
           warp-cli --accept-tos status
 
-      - name: 🤖 Info bot
+      # ═══════════ 2b · Library + script backup (dipakai semua step) ═══════════
+      - name: 🧰 Siapkan library & script backup
         run: |
-          NAME=$(jq -r '.name // "tanpa-nama"' package.json)
-          VERSION=$(jq -r '.version // "-"' package.json)
-          ELAPSED=$(( $(date +%s) - JOB_START ))
-          WAKTU=$(TZ=Asia/Jakarta date '+%H:%M:%S WIB')
+          # ── library umum: deteksi perintah start & deteksi session ──
+          cat > /tmp/lib.sh <<'EOS'
+          resolve_start() {
+            if [ -n "$START_CMD" ]; then echo "$START_CMD"; return; fi
+            if jq -e '.scripts.start' package.json >/dev/null 2>&1; then echo "npm start"; return; fi
+            local m; m=$(jq -r '.main // empty' package.json 2>/dev/null)
+            echo "node ${m:-index.js}"
+          }
 
-          echo "=============================="
-          echo "Nama bot   : $NAME v$VERSION"
-          echo "Mulai jalan: $WAKTU"
-          echo "WARP: ${WARP_SEC} dtk | npm: ${NPM_SEC} dtk | total setup: ${ELAPSED} dtk"
-          echo "=============================="
+          # Session dianggap ada kalau:
+          #  - SESSION_DIR diisi & tidak kosong, atau
+          #  - ada creds.json (Baileys) dengan "registered": true, atau
+          #  - folder .wwebjs_auth (whatsapp-web.js) tidak kosong
+          has_session() {
+            cd "$GITHUB_WORKSPACE" || return 1
+            if [ -n "$SESSION_DIR" ] && [ -n "$(ls -A "$SESSION_DIR" 2>/dev/null)" ]; then return 0; fi
+            local f
+            while IFS= read -r -d '' f; do
+              jq -e '.registered == true' "$f" >/dev/null 2>&1 && return 0
+            done < <(find . \( -path ./.git -o -path '*/node_modules' \) -prune -o -type f -name creds.json -print0)
+            [ -n "$(ls -A .wwebjs_auth 2>/dev/null)" ] && return 0
+            return 1
+          }
+          EOS
 
-          {
-            echo "### 🤖 $NAME v$VERSION"
-            echo "- Mulai jalan: **$WAKTU**"
-            echo "- Fase WARP (paralel): **${WARP_SEC} detik**"
-            echo "- Fase npm: **${NPM_SEC} detik**"
-            echo "- Total setup: **${ELAPSED} detik**"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      # ═══════════ 2b · Script backup (dipakai berkala + akhir) ═══════════
-      - name: 🗄️ Siapkan script backup
-        run: |
+          # ── script backup: semua file (session + storage + lainnya), hanya yang berubah ──
           cat > /tmp/backup.sh <<'EOS'
           #!/usr/bin/env bash
-          # Backup semua file kecuali node_modules. Hanya yang berubah yang masuk commit.
           cd "$GITHUB_WORKSPACE" || exit 0
           exec 9>/tmp/backup.lock
           flock 9   # cegah backup berkala & backup akhir jalan bersamaan
@@ -193,33 +207,28 @@ jobs:
           git config user.name "PAIS AUTO BACKUP"
           git config user.email "bot@users.noreply.github.com"
 
-          # -f = ikut file yang ada di .gitignore; node_modules dikecualikan
+          # -A = tambah/ubah/hapus yang berubah saja; -f = ikut file di .gitignore
           git add -A -f -- . ':(exclude,glob)**/node_modules/**'
 
-          # lewati file > 95 MB (GitHub menolak > 100 MB)
+          # lewati file > 95 MB
           find . \( -path ./.git -o -path '*/node_modules' \) -prune -o -type f -size +95M -print0 |
             while IFS= read -r -d '' f; do
               git reset -q -- "$f" || true
               echo "::warning::Dilewati dari backup (>95MB): $f"
             done
 
-          # sesi hanya ikut kalau sudah terdaftar
-          if jq -e '.registered == true' session/creds.json >/dev/null 2>&1; then
-            echo "Sesi ikut di-backup."
-          else
-            git reset -q -- session 2>/dev/null || true
-            echo "Sesi belum terdaftar, tidak di-backup."
-          fi
-
+          # tidak ada yang berubah = tidak ada commit
           if git diff --cached --quiet; then
             echo "Tidak ada file berubah, backup dilewati."
             exit 0
           fi
 
-          echo "File yang di-backup:"
+          echo "File yang di-backup (hanya yang berubah):"
           git diff --cached --name-status | head -n 50
+          TOTAL=$(git diff --cached --name-only | wc -l)
+          echo "Total file berubah: $TOTAL"
 
-          git commit -qm "PROMISE Auto Backup"
+          git commit -qm "PROMISE Auto Backup ($TOTAL file) [skip ci]"
 
           for i in 1 2 3; do
             if git fetch -q origin "$TARGET_BRANCH" \
@@ -236,13 +245,47 @@ jobs:
           EOS
           chmod +x /tmp/backup.sh
 
-      # ═══════════ 3 · Pairing (SEKALI, hanya run pertama) ═══════════
+      - name: 🤖 Info bot
+        id: sess
+        run: |
+          source /tmp/lib.sh
+          BOT_CMD=$(resolve_start)
+          echo "BOT_CMD=$BOT_CMD" >> "$GITHUB_ENV"
+
+          if has_session; then
+            echo "has=true" >> "$GITHUB_OUTPUT"
+            SESI="ADA (dipulihkan dari repo)"
+          else
+            echo "has=false" >> "$GITHUB_OUTPUT"
+            SESI="BELUM ADA (pairing diperlukan)"
+          fi
+
+          NAME=$(jq -r '.name // "tanpa-nama"' package.json)
+          VERSION=$(jq -r '.version // "-"' package.json)
+          ELAPSED=$(( $(date +%s) - JOB_START ))
+          WAKTU=$(TZ=Asia/Jakarta date '+%H:%M:%S WIB')
+
+          echo "=============================="
+          echo "Nama bot   : $NAME v$VERSION"
+          echo "Perintah   : $BOT_CMD"
+          echo "Session    : $SESI"
+          echo "Mulai jalan: $WAKTU"
+          echo "=============================="
+
+          {
+            echo "### 🤖 $NAME v$VERSION"
+            echo "- Mulai jalan: **$WAKTU**"
+            echo "- Perintah start: \`$BOT_CMD\`"
+            echo "- Session: **$SESI**"
+            echo "- WARP: **${WARP_SEC:--} detik** | npm: **${NPM_SEC:--} detik** | total setup: **${ELAPSED} detik**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # ═══════════ 3 · Pairing (hanya kalau session belum ada) ═══════════
       - name: 🔐 Pairing · ambil kode
-        if: env.SESSION_RUN_ID == ''
+        if: steps.sess.outputs.has == 'false'
         run: |
           cat > /tmp/pair-lib.sh <<'EOS'
           LOG=/tmp/pair-bot.log
-          registered()  { [ -f session/creds.json ] && jq -e '.registered == true' session/creds.json >/dev/null 2>&1; }
           clean()       { sed -E 's/\x1B\[[0-9;]*[A-Za-z]//g'; }
           latest_code() { clean < "$LOG" | grep -iE 'code|kode' | grep -oE '\b[A-Z0-9]{4}-?[A-Z0-9]{4}\b' | tail -n1 || true; }
           stop_bot()    { local pid; pid=$(cat /tmp/pair.pid 2>/dev/null || true); [ -n "$pid" ] && kill -TERM -- "-$pid" 2>/dev/null || true; }
@@ -255,20 +298,15 @@ jobs:
             echo "::notice title=PAIRING CODE::$1 (dibuat $t WIB)"
           }
           EOS
+          source /tmp/lib.sh
           source /tmp/pair-lib.sh
 
-          if registered; then
-            touch /tmp/pair.skip
-            echo "Sesi sudah terdaftar, pairing dilewati."
-            exit 0
-          fi
-
-          setsid bash -c 'while true; do npm start; sleep 2; done' > "$LOG" 2>&1 < /dev/null &
+          setsid bash -c "while true; do $BOT_CMD; sleep 2; done" > "$LOG" 2>&1 < /dev/null &
           echo $! > /tmp/pair.pid
           echo "Bot pairing jalan. Menunggu kode (maks 150 detik)..."
 
           for i in $(seq 1 300); do
-            registered && break
+            has_session && break
             code=$(latest_code)
             if [ -n "$code" ]; then
               echo "$code" > /tmp/pair.last
@@ -285,15 +323,15 @@ jobs:
 
       - name: 🔐 Pairing · tunggu terpasang
         id: pairing
-        if: env.SESSION_RUN_ID == ''
+        if: steps.sess.outputs.has == 'false'
         timeout-minutes: 9
         run: |
-          [ -f /tmp/pair.skip ] && exit 0
+          source /tmp/lib.sh
           source /tmp/pair-lib.sh
           last=$(cat /tmp/pair.last 2>/dev/null || true)
 
           for i in $(seq 1 900); do
-            registered && break
+            has_session && break
             code=$(latest_code)
             if [ -n "$code" ] && [ "$code" != "$last" ]; then
               last="$code"
@@ -302,7 +340,7 @@ jobs:
             sleep 0.5
           done
 
-          if registered; then
+          if has_session; then
             sleep 5
             stop_bot
             echo "=============================="
@@ -315,14 +353,9 @@ jobs:
             exit 1
           fi
 
-      - name: 💾 Simpan sesi hasil pairing
+      - name: 💾 Backup langsung setelah pairing
         if: steps.pairing.outputs.paired == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: whatsapp-session-paired
-          path: session/
-          retention-days: 90
-          if-no-files-found: error
+        run: bash /tmp/backup.sh
 
       # ═══════════ 4 · Bot (+ backup berkala di background) ═══════════
       - name: 🚀 Start bot (restart otomatis, maks 5 jam)
@@ -336,11 +369,11 @@ jobs:
           timeout 5h bash -c '
           while true; do
             echo "=============================="
-            echo "PROMISE BOT START"
+            echo "PROMISE BOT START: $BOT_CMD"
             date
             echo "=============================="
 
-            npm start
+            $BOT_CMD
 
             echo "Bot berhenti. Restart dalam 2 detik..."
             sleep 2
@@ -348,7 +381,7 @@ jobs:
           ' || true
 
       # ═══════════ 5 · Penutup ═══════════
-      - name: 🗄️ Backup akhir (semua kecuali node_modules)
+      - name: 🗄️ Backup akhir (session + storage + semua, hanya yang berubah)
         if: always()
         continue-on-error: true
         run: |
@@ -356,15 +389,6 @@ jobs:
           kill -TERM -- "-$(cat /tmp/backup-loop.pid 2>/dev/null)" 2>/dev/null || true
           [ -f /tmp/backup.sh ] || { echo "Script backup belum dibuat, dilewati."; exit 0; }
           bash /tmp/backup.sh || echo "::warning::Backup akhir gagal, cek log di atas."
-
-      - name: 💾 Simpan sesi WhatsApp
-        if: always() && steps.pairing.outcome != 'failure'
-        uses: actions/upload-artifact@v4
-        with:
-          name: whatsapp-session
-          path: session/
-          retention-days: 90
-          if-no-files-found: error
 
       - name: 🔁 Auto restart
         if: success()
@@ -378,8 +402,6 @@ jobs:
 
           WF="${GITHUB_WORKFLOW_REF#*/.github/workflows/}"
           WF="${WF%%@*}"
-          echo "Memicu ulang: $WF @ $TARGET_BRANCH (sesi dari run $GITHUB_RUN_ID)"
+          echo "Memicu ulang: $WF @ $TARGET_BRANCH"
 
-          gh workflow run "$WF" \
-            --ref "$TARGET_BRANCH" \
-            -f session_run_id="$GITHUB_RUN_ID"
+          gh workflow run "$WF" --ref "$TARGET_BRANCH"
