@@ -15,7 +15,7 @@ const config = {
 
   session: {
     dir: "./session", // Lokasi penyimpanan session WhatsApp
-    pairingNumber: "62887435190192⁩", // Masukkan nomor WhatsApp aktif (contoh: 6281234567890 tanpa +)
+    pairingNumber: "6285187343572⁩", // Masukkan nomor WhatsApp aktif (contoh: 6281234567890 tanpa +)
     usePairingCode: true, // true = Pairing Code, false = QR Code
     maxReconnectAttempts: 5,
     reconnectInterval: 15000,
