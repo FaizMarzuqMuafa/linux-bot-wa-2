@@ -7,20 +7,20 @@ const config = {
     },
 
     owner: {
-        name: 'AlwaysLennz',                    // Nama owner~ orang spesialnya いつき～なかの✨
-        number: ['6285791368765']         // Format: 628xxx (tanpa + atau 0)
+        name: 'pais',                    // Nama owner~ orang spesialnya いつき～なかの✨
+        number: ['6288212949095']         // Format: 628xxx (tanpa + atau 0)
     },
 
     session: {
-        pairingNumber: '6285791368765',   // Nomor WA yang akan di-pair sama いつき～なかの✨
-        pairingCode: 'ITSUKIMD',          // Kode pairing custom, WAJIB 8 karakter (huruf/angka)
+        pairingNumber: '6285187343572',   // Nomor WA yang akan di-pair sama いつき～なかの✨
+        pairingCode: 'PAISTZYY',          // Kode pairing custom, WAJIB 8 karakter (huruf/angka)
         usePairingCode: true              // true = Pairing Code, false = QR Code
     },
 
         bot: {
-    name: 'いつき～なかの✨',
+    name: 'JUSTFRIEND MANIA',
     version: '5.1.0',
-    developer: 'AlwaysLennz (didukung oleh いつき～なかの✨)',
+    developer: 'ofcourse fais',
     tqtoStyle: 'v1'
     },
 
@@ -34,7 +34,7 @@ const config = {
             aura: true          // aura di border PP pas video tampil
         },
         owners: {
-            main:   { name: 'AlwaysLennz',    number: '6285165823662', photo: 'https://u.pone.rs/huhwycuf.jpg' },
+            main:   { name: 'pais',    number: '6288212949095', photo: 'https://u.pone.rs/huhwycuf.jpg' },
             owner1: { name: '-', number: '', photo: '' },
             owner2: { name: '-',  number: '', photo: '' }
         }
