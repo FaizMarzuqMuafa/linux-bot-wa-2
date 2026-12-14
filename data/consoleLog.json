@@ -1,35 +1,5 @@
 [
   {
-    "timestamp": "2026-12-06T10:53:20.180Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"A5188D007665EC974513A910EEBEE688\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"AC25826002F51AE7894989464929F124\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:54:05.214Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363423268084722@g.us\",\n    \"fromMe\": false,\n    \"id\": \"ACC9D41DA2FC3ABF519205D803B73D53\",\n    \"participant\": \"120032222826627@lid\"\n  },\n  \"messageTimestamp\": 1796554445,\n  \"pushName\": \"~ ᴋʏᴢᴢ ɪᴅ — @KyzzOTPBot\",\n  \"broadcast\": false,\n  \"messageStubType\": 2,\n  \"messageStubParameters\": [\n    \"No session found to decrypt message\"\n  ]\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:54:05.743Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363423268084722@g.us\",\n    \"fromMe\": false,\n    \"id\": \"ACAC0B8E150BD78D18F6FA6944EA1988\",\n    \"participant\": \"120032222826627@lid\"\n  },\n  \"messageTimestamp\": 1796554445,\n  \"pushName\": \"~ ᴋʏᴢᴢ ɪᴅ — @KyzzOTPBot\",\n  \"broadcast\": false,\n  \"messageStubType\": 2,\n  \"messageStubParameters\": [\n    \"No session found to decrypt message\"\n  ]\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:54:07.437Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363428453032815@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC2A52972F9B8F8173AAAA1C28F0719D\",\n    \"participant\": \"120032222826627@lid\"\n  },\n  \"messageTimestamp\": 1796554447,\n  \"pushName\": \"~ ᴋʏᴢᴢ ɪᴅ — @KyzzOTPBot\",\n  \"broadcast\": false,\n  \"messageStubType\": 2,\n  \"messageStubParameters\": [\n    \"No session found to decrypt message\"\n  ]\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:54:07.832Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363428453032815@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC0DE3B29D6916EF2C1FAD1B71A5A7DB\",\n    \"participant\": \"120032222826627@lid\"\n  },\n  \"messageTimestamp\": 1796554447,\n  \"pushName\": \"~ ᴋʏᴢᴢ ɪᴅ — @KyzzOTPBot\",\n  \"broadcast\": false,\n  \"messageStubType\": 2,\n  \"messageStubParameters\": [\n    \"No session found to decrypt message\"\n  ]\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:54:15.812Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"6285165823662@s.whatsapp.net\",\n    \"fromMe\": true,\n    \"id\": \"Z4PH-C3E68B245DAB\"\n  },\n  \"update\": {\n    \"status\": 0,\n    \"messageStubParameters\": [\n      \"479\"\n    ]\n  }\n}"
-  },
-  {
     "timestamp": "2026-12-06T10:54:21.006Z",
     "file": "openvo.js",
     "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"6285165823662@s.whatsapp.net\",\n    \"fromMe\": true,\n    \"id\": \"Z4PH-4A5FF905637A\"\n  },\n  \"update\": {\n    \"status\": 0,\n    \"messageStubParameters\": [\n      \"479\"\n    ]\n  }\n}"
@@ -2498,5 +2468,35 @@
     "timestamp": "2026-12-14T12:06:07.079Z",
     "file": "openvo.js",
     "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"A576CC040D22407ED0F566B6783763F7\",\n    \"fromMe\": true\n  },\n  \"update\": {\n    \"status\": 3\n  }\n}"
+  },
+  {
+    "timestamp": "2026-12-14T12:11:52.329Z",
+    "file": "fakeml.js",
+    "message": "INI COMMAND"
+  },
+  {
+    "timestamp": "2026-12-14T12:11:52.417Z",
+    "file": "faketiktok.js",
+    "message": "[faketiktok] Library @zenaveline/scraper berhasil di-patch otomatis."
+  },
+  {
+    "timestamp": "2026-12-14T12:11:53.365Z",
+    "file": "openvo.js",
+    "message": "  ! system       ExperimentalWarning: SQLite is an experimental feature and might change at any time"
+  },
+  {
+    "timestamp": "2026-12-14T12:11:57.465Z",
+    "file": "openvo.js",
+    "message": "  › pairing      meminta kode untuk 6288231625715"
+  },
+  {
+    "timestamp": "2026-12-14T12:13:13.142Z",
+    "file": "openvo.js",
+    "message": "  ! whatsapp     terputus — 🔁 Restart Required — WhatsApp minta restart koneksi~ oke oke~"
+  },
+  {
+    "timestamp": "2026-12-14T12:13:13.143Z",
+    "file": "openvo.js",
+    "message": "  › whatsapp     Sebentar ya~ aku coba nyambung lagi~ percobaan 1/10 🌸"
   }
 ]
