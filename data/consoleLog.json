@@ -1,240 +1,5 @@
 [
   {
-    "timestamp": "2026-12-06T10:39:58.986Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363355745748208@g.us\",\n    \"fromMe\": false,\n    \"id\": \"231500722\",\n    \"participant\": \"209250857013452@lid\"\n  },\n  \"messageTimestamp\": \"1796553598\",\n  \"participant\": \"209250857013452@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_LEAVE\",\n  \"messageStubParameters\": [\n    \"209250857013452@lid\"\n  ]\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:43:32.559Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363431775252125@g.us\",\n    \"fromMe\": false,\n    \"id\": \"ACE1E956FC05C7DB0CFAD67772888C39\",\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553812,\n  \"pushName\": \"NaA\",\n  \"broadcast\": false,\n  \"message\": {\n    \"senderKeyDistributionMessage\": {\n      \"groupId\": \"120363431775252125@g.us\",\n      \"axolotlSenderKeyDistributionMessage\": \"Mwjc4JzVARAAGiBqF1Rp99pzcT5twGv0yJkeqdBm6xZVMmdv6Gd5k3uRVCIhBdGcF2mI5Z9BBnOegxaWW+yrF0P57K5jCmrXi1cCUosd\"\n    },\n    \"protocolMessage\": {\n      \"type\": \"GROUP_MEMBER_LABEL_CHANGE\",\n      \"memberLabel\": {\n        \"label\": \"\",\n        \"labelTimestamp\": \"1796553804\"\n      }\n    },\n    \"messageContextInfo\": {\n      \"deviceListMetadata\": {\n        \"receiverAccountType\": \"HOSTED\",\n        \"recipientKeyHash\": \"V/m7AX9IwJ6Vvg==\",\n        \"recipientTimestamp\": \"1796543890\",\n        \"recipientKeyIndexes\": [\n          0,\n          3,\n          4,\n          5\n        ]\n    "
-  },
-  {
-    "timestamp": "2026-12-06T10:46:03.918Z",
-    "file": "openvo.js",
-    "message": "  ! whatsapp     terputus — 💥 Internal Server Error — Server WhatsApp-nya lagi error~ bukan salah aku ya~"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:03.928Z",
-    "file": "openvo.js",
-    "message": "  › whatsapp     Sebentar ya~ aku coba nyambung lagi~ percobaan 1/10 🌸"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.778Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363425281725693@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A574FA0CC424CB7EA9A577D51E6F6BCE\",\"sts\":\"1796549025404465\",\"offline\":\"0\",\"server_id\":\"6081\",\"t\":\"1796549024\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1796549012\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.787Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363425441374177@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A5D2A9100AC148AAD78CF2D47129C32F\",\"sts\":\"1796552566560613\",\"offline\":\"0\",\"server_id\":\"1142\",\"t\":\"1796552565\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1796552552\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.795Z",
-    "file": "openvo.js",
-    "message": "  › bot          Itsuki (6285165823662) · WA v2.3000.1056616254"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.798Z",
-    "file": "openvo.js",
-    "message": "  ✓ watchdog     aktif, batas waktu 10 menit"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.801Z",
-    "file": "openvo.js",
-    "message": "  ✓ whatsapp     siap menerima pesan"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.804Z",
-    "file": "openvo.js",
-    "message": "[AutoBackup] Auto backup dinonaktifkan"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.807Z",
-    "file": "autosholat.js",
-    "message": "[AutoSholat] Scheduler started"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.810Z",
-    "file": "openvo.js",
-    "message": ""
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.813Z",
-    "file": "openvo.js",
-    "message": "╭──── ✦ ITSUKI NETWORK ✦ ────╮"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.815Z",
-    "file": "openvo.js",
-    "message": "│ 🌟 Stage Opened"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.818Z",
-    "file": "openvo.js",
-    "message": "│ lennzmaniakrich"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.820Z",
-    "file": "openvo.js",
-    "message": "│ 17:46:11"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.823Z",
-    "file": "openvo.js",
-    "message": "╰────────────────────────────────╯"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.825Z",
-    "file": "openvo.js",
-    "message": "[AutoBackup] Auto backup dinonaktifkan"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.829Z",
-    "file": "openvo.js",
-    "message": "  › scheduler    Loaded 0 scheduled messages"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.832Z",
-    "file": "openvo.js",
-    "message": "  · scheduler    Cleared old group schedule interval"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.834Z",
-    "file": "openvo.js",
-    "message": "  › scheduler    Group schedule checker started"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.837Z",
-    "file": "openvo.js",
-    "message": "  › scheduler    Sewa checker enabled (every 10 minutes)"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.840Z",
-    "file": "openvo.js",
-    "message": "  › scheduler    Daily limit reset enabled at 00:00"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.842Z",
-    "file": "openvo.js",
-    "message": "  › scheduler    Loaded 0 scheduled messages"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.845Z",
-    "file": "openvo.js",
-    "message": "  ✓ scheduler    Scheduler initialized"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.847Z",
-    "file": "openvo.js",
-    "message": "  › broadcastscheduler Loaded 0 scheduled broadcast"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.850Z",
-    "file": "openvo.js",
-    "message": "  › sholatscheduler Prayer time scheduler started (real-time API)"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.853Z",
-    "file": "openvo.js",
-    "message": "  ✓ siap         semua sistem aktif • dev"
-  },
-  {
-    "timestamp": "2026-12-06T10:46:11.856Z",
-    "file": "openvo.js",
-    "message": "────────────────────────────────────────────"
-  },
-  {
-    "timestamp": "2026-12-06T10:49:25.307Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363412019704910@g.us\",\n    \"fromMe\": false,\n    \"id\": \"A5D3EE98BEC031530E80C48BDDB1C63E\",\n    \"participant\": \"130799739384059@lid\"\n  },\n  \"messageTimestamp\": 1796554155,\n  \"pushName\": \"Alya Ai Official\",\n  \"broadcast\": false,\n  \"messageStubParameters\": [\n    \"Message absent from node\",\n    \"{\\\"tag\\\":\\\"message\\\",\\\"attrs\\\":{\\\"from\\\":\\\"120363412019704910@g.us\\\",\\\"type\\\":\\\"text\\\",\\\"id\\\":\\\"A5D3EE98BEC031530E80C48BDDB1C63E\\\",\\\"participant\\\":\\\"130799739384059@lid\\\",\\\"sts\\\":\\\"1796554155971198\\\",\\\"verified_level\\\":\\\"unknown\\\",\\\"notify\\\":\\\"Alya Ai Official\\\",\\\"addressing_mode\\\":\\\"lid\\\",\\\"expiration\\\":\\\"86400\\\",\\\"verified_name\\\":\\\"8153409273280185678\\\",\\\"participant_pn\\\":\\\"62881022223777@s.whatsapp.net\\\",\\\"t\\\":\\\"1796554155\\\"},\\\"content\\\":[{\\\"tag\\\":\\\"reporting\\\",\\\"attrs\\\":{\\\"validation_policy\\\":\\\"log_missing_reporting_token\\\"},\\\"content\\\":[{\\\"tag\\\":\\\"reporting_tag\\\",\\\"attrs\\\":{},\\\"content\\\":{\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":\\\"ARkVVS/hr"
-  },
-  {
-    "timestamp": "2026-12-06T10:49:25.313Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363412019704910@g.us\",\n    \"fromMe\": false,\n    \"id\": \"A55CD9294B7D454B3884AC011E2D8543\",\n    \"participant\": \"130799739384059@lid\"\n  },\n  \"messageTimestamp\": 1796554160,\n  \"pushName\": \"Alya Ai Official\",\n  \"broadcast\": false,\n  \"messageStubParameters\": [\n    \"Message absent from node\",\n    \"{\\\"tag\\\":\\\"message\\\",\\\"attrs\\\":{\\\"from\\\":\\\"120363412019704910@g.us\\\",\\\"type\\\":\\\"text\\\",\\\"id\\\":\\\"A55CD9294B7D454B3884AC011E2D8543\\\",\\\"participant\\\":\\\"130799739384059@lid\\\",\\\"sts\\\":\\\"1796554160164034\\\",\\\"verified_level\\\":\\\"unknown\\\",\\\"notify\\\":\\\"Alya Ai Official\\\",\\\"addressing_mode\\\":\\\"lid\\\",\\\"expiration\\\":\\\"86400\\\",\\\"verified_name\\\":\\\"8153409273280185678\\\",\\\"participant_pn\\\":\\\"62881022223777@s.whatsapp.net\\\",\\\"t\\\":\\\"1796554160\\\"},\\\"content\\\":[{\\\"tag\\\":\\\"reporting\\\",\\\"attrs\\\":{\\\"validation_policy\\\":\\\"log_missing_reporting_token\\\"},\\\"content\\\":[{\\\"tag\\\":\\\"reporting_tag\\\",\\\"attrs\\\":{},\\\"content\\\":{\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":\\\"ARkNmUQjZ"
-  },
-  {
-    "timestamp": "2026-12-06T10:49:25.318Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"6285165823662@s.whatsapp.net\",\n    \"fromMe\": true,\n    \"id\": \"Z4PH-56F822E14A71\"\n  },\n  \"update\": {\n    \"status\": 0,\n    \"messageStubParameters\": [\n      \"479\"\n    ]\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:49:25.473Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"6285165823662@s.whatsapp.net\",\n    \"fromMe\": true,\n    \"id\": \"Z4PH-F2EFC7C11842\"\n  },\n  \"update\": {\n    \"status\": 0,\n    \"messageStubParameters\": [\n      \"479\"\n    ]\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:50:54.657Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"ACC09A3B8BA0859DB088B77C857370FB\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:50:54.659Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"AC5460D20F44CAE33DB8E891DF7A8E19\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:50:54.662Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"AC35E0DBC19DD55FDBF7DFF2E5F6594B\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:50:54.664Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"AC2F2DC988774652F1D60D2819DEAE12\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:50:54.666Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"AC563F3B456CCFF18E3A25AD86855291\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:50:54.668Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"AC9081D058A43A4A685DBEC85426A926\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:50:54.670Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"ACDF8D276E70B23C37135EE730059967\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:50:54.672Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"AC927641574C2BD8AA7596A7BE1231FC\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:50:54.675Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"AC5F88DF1E40351FEA7E27D7E17ED673\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:50:54.677Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"AC15238951D985852A0983EB2C52DE8F\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:50:57.393Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"AC29F694466B7F8B739518F1AC3E1165\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:51:03.868Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"AC97622C5637C7B4434D37DC86F42EBF\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:51:19.061Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"ACE72D729E0FFED0B204B5C2E2283856\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:52:25.075Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"AC79E1C18AAB770DC77E76086241FCDE\",\n    \"fromMe\": true,\n    \"participant\": \"6285165823662@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"status\": 4\n  }\n}"
-  },
-  {
     "timestamp": "2026-12-06T10:53:20.144Z",
     "file": "openvo.js",
     "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363405535409650@g.us\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"AC25826002F51AE7894989464929F124\",\"participant\":\"97379961303094@lid\",\"sts\":\"1796554399931219\",\"notify\":\"(Cupz)\",\"addressing_mode\":\"lid\",\"participant_pn\":\"6289529082368@s.whatsapp.net\",\"t\":\"1796554399\"},\"content\":[{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"pkmsg\"},\"content\":\"<buf 311>\"},{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\"},\"content\":\"<buf 170>\"}]}"
@@ -2498,5 +2263,240 @@
     "timestamp": "2026-12-14T11:29:26.769Z",
     "file": "openvo.js",
     "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A52DF7A2BEC3D99B1438AA6EE5BC89F3\",\"sts\":\"1797247766611584\",\"server_id\":\"905\",\"t\":\"1797247764\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797247301\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
+  },
+  {
+    "timestamp": "2026-12-14T11:41:10.495Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363426582415231@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3319563817\"\n  },\n  \"messageTimestamp\": \"1797248470\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_ADD\",\n  \"messageStubParameters\": [\n    \"218425225920643@lid\"\n  ]\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:46:30.148Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A51BFDF1464EFDEC2E5A71F52DD5C7DC\",\"sts\":\"1797248790000949\",\"server_id\":\"906\",\"t\":\"1797248787\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797247764\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
+  },
+  {
+    "timestamp": "2026-12-14T11:47:50.629Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363426582415231@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3538327490\",\n    \"participant\": \"84650030551261@lid\"\n  },\n  \"messageTimestamp\": \"1797248870\",\n  \"participant\": \"84650030551261@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_LEAVE\",\n  \"messageStubParameters\": [\n    \"84650030551261@lid\"\n  ]\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:48:58.557Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363426582415231@g.us\",\n    \"fromMe\": false,\n    \"id\": \"1191980997\",\n    \"participant\": \"77159859228877@lid\"\n  },\n  \"messageTimestamp\": \"1797248938\",\n  \"participant\": \"77159859228877@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_LEAVE\",\n  \"messageStubParameters\": [\n    \"77159859228877@lid\"\n  ]\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:51:55.381Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363426582415231@g.us\",\n    \"fromMe\": false,\n    \"id\": \"1569516753\",\n    \"participant\": \"20998866870409@lid\"\n  },\n  \"messageTimestamp\": \"1797249115\",\n  \"participant\": \"20998866870409@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_LEAVE\",\n  \"messageStubParameters\": [\n    \"20998866870409@lid\"\n  ]\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:57:20.802Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A5458FCBD05A3FB099AAAFD8EAB4BA6F\",\"sts\":\"1797249440644305\",\"server_id\":\"907\",\"t\":\"1797249438\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797248789\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:22.386Z",
+    "file": "openvo.js",
+    "message": "  ! whatsapp     terputus — 💥 Internal Server Error — Server WhatsApp-nya lagi error~ bukan salah aku ya~"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:22.388Z",
+    "file": "openvo.js",
+    "message": "  › whatsapp     Sebentar ya~ aku coba nyambung lagi~ percobaan 1/10 🌸"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.248Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A5ED2927444CED27DFD544DD9A3B6D9E\",\"sts\":\"1797246494092583\",\"offline\":\"1\",\"server_id\":\"903\",\"t\":\"1797246491\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797245776\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.249Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A5EA2B13E050231D1830EFF6951BC1C8\",\"sts\":\"1797247302994937\",\"offline\":\"0\",\"server_id\":\"904\",\"t\":\"1797247300\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797246492\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.251Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A52DF7A2BEC3D99B1438AA6EE5BC89F3\",\"sts\":\"1797247766611584\",\"offline\":\"0\",\"server_id\":\"905\",\"t\":\"1797247764\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797247301\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.253Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A51BFDF1464EFDEC2E5A71F52DD5C7DC\",\"sts\":\"1797248790000949\",\"offline\":\"0\",\"server_id\":\"906\",\"t\":\"1797248787\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797247764\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.254Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A5458FCBD05A3FB099AAAFD8EAB4BA6F\",\"sts\":\"1797249440644305\",\"offline\":\"0\",\"server_id\":\"907\",\"t\":\"1797249438\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797248789\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.341Z",
+    "file": "openvo.js",
+    "message": "  › bot          JUSTFRIEND MANIA (6285187343572) · WA v2.3000.1056616254"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.343Z",
+    "file": "openvo.js",
+    "message": "  ✓ watchdog     aktif, batas waktu 10 menit"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.344Z",
+    "file": "openvo.js",
+    "message": "  ✓ whatsapp     siap menerima pesan"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.345Z",
+    "file": "openvo.js",
+    "message": "[AutoBackup] Auto backup dinonaktifkan"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.346Z",
+    "file": "autosholat.js",
+    "message": "[AutoSholat] Scheduler started"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.347Z",
+    "file": "openvo.js",
+    "message": ""
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.348Z",
+    "file": "openvo.js",
+    "message": "╭──── ✦ ITSUKI NETWORK ✦ ────╮"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.349Z",
+    "file": "openvo.js",
+    "message": "│ 🌟 Stage Opened"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.350Z",
+    "file": "openvo.js",
+    "message": "│ idk"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.351Z",
+    "file": "openvo.js",
+    "message": "│ 18:58:29"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.352Z",
+    "file": "openvo.js",
+    "message": "╰────────────────────────────────╯"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.352Z",
+    "file": "openvo.js",
+    "message": "[AutoBackup] Auto backup dinonaktifkan"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.353Z",
+    "file": "openvo.js",
+    "message": "  › scheduler    Loaded 0 scheduled messages"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.354Z",
+    "file": "openvo.js",
+    "message": "  · scheduler    Cleared old group schedule interval"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.355Z",
+    "file": "openvo.js",
+    "message": "  › scheduler    Group schedule checker started"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.356Z",
+    "file": "openvo.js",
+    "message": "  › scheduler    Sewa checker enabled (every 10 minutes)"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.358Z",
+    "file": "openvo.js",
+    "message": "  › scheduler    Daily limit reset enabled at 00:00"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.358Z",
+    "file": "openvo.js",
+    "message": "  › scheduler    Loaded 0 scheduled messages"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.359Z",
+    "file": "openvo.js",
+    "message": "  ✓ scheduler    Scheduler initialized"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.360Z",
+    "file": "openvo.js",
+    "message": "  › broadcastscheduler Loaded 0 scheduled broadcast"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.361Z",
+    "file": "openvo.js",
+    "message": "  › sholatscheduler Prayer time scheduler started (real-time API)"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.362Z",
+    "file": "openvo.js",
+    "message": "  ✓ siap         semua sistem aktif • dev"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:29.363Z",
+    "file": "openvo.js",
+    "message": "────────────────────────────────────────────"
+  },
+  {
+    "timestamp": "2026-12-14T11:58:50.650Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363426582415231@g.us\",\n    \"fromMe\": false,\n    \"id\": \"1461583334\",\n    \"participant\": \"156578065961179@lid\"\n  },\n  \"messageTimestamp\": \"1797249530\",\n  \"participant\": \"156578065961179@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_LEAVE\",\n  \"messageStubParameters\": [\n    \"156578065961179@lid\"\n  ]\n}"
+  },
+  {
+    "timestamp": "2026-12-14T12:00:13.740Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"\",\n    \"fromMe\": true,\n    \"id\": \"CE810783B7425C8FB991\"\n  },\n  \"messageTimestamp\": 1797249613,\n  \"broadcast\": false,\n  \"status\": 2,\n  \"message\": {\n    \"protocolMessage\": {\n      \"type\": \"CLOUD_API_THREAD_CONTROL_NOTIFICATION\",\n      \"cloudApiThreadControlNotification\": {\n        \"status\": \"CONTROL_TAKEN\",\n        \"senderNotificationTimestampMs\": \"1797249611274\",\n        \"consumerLid\": \"238955387727921\",\n        \"consumerPhoneNumber\": \"6285726785030\",\n        \"notificationContent\": {\n          \"extraJson\": \"{\\\"is_global_thread_state_update\\\":true,\\\"thread_states\\\":[{\\\"consumer_uid\\\":{\\\"pn\\\":\\\"6281263310024\\\",\\\"lid\\\":\\\"157866103189736\\\"},\\\"ai_feature_status\\\":\\\"ENABLED\\\",\\\"ai_feature_status_update_ts\\\":0,\\\"ai_reply_status\\\":\\\"unmuted\\\",\\\"ai_reply_status_update_ts\\\":0,\\\"is_reply_status_set_by_business\\\":false,\\\"last_handoff_actor\\\":\\\"AI\\\",\\\"handoff_reason\\\":null},{\\\"consumer_uid\\\":{\\\"pn\\\":\\\"628381000394\\\",\\\"lid\\\":\\\"2472361182"
+  },
+  {
+    "timestamp": "2026-12-14T12:00:14.058Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"CE810783B7425C8FB991\",\n    \"fromMe\": true\n  },\n  \"update\": {\n    \"status\": 3\n  }\n}"
+  },
+  {
+    "timestamp": "2026-12-14T12:01:13.064Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363430661251179@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC00BAAD6F3CFBF0E2A0708A194ACBCC\",\n    \"participant\": \"63828163346548@lid\"\n  },\n  \"messageTimestamp\": 1797249672,\n  \"pushName\": \"BIXX KANG JOKI ELIT\",\n  \"broadcast\": false,\n  \"messageStubType\": 2,\n  \"messageStubParameters\": [\n    \"No session found to decrypt message\"\n  ]\n}"
+  },
+  {
+    "timestamp": "2026-12-14T12:01:18.166Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"6285187343572@s.whatsapp.net\",\n    \"fromMe\": true,\n    \"id\": \"Z4PH-4A3CE756C428\"\n  },\n  \"update\": {\n    \"status\": 0,\n    \"messageStubParameters\": [\n      \"479\"\n    ]\n  }\n}"
+  },
+  {
+    "timestamp": "2026-12-14T12:01:21.545Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363407000822542@g.us\",\n    \"fromMe\": false,\n    \"id\": \"2418621549\",\n    \"participant\": \"42563830608121@lid\"\n  },\n  \"messageTimestamp\": \"1797249681\",\n  \"participant\": \"42563830608121@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_LEAVE\",\n  \"messageStubParameters\": [\n    \"42563830608121@lid\"\n  ]\n}"
+  },
+  {
+    "timestamp": "2026-12-14T12:02:47.160Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363186130999681@newsletter\",\"type\":\"media\",\"edit\":\"3\",\"id\":\"ACA707559A8904B89BEB25D24DE4330A\",\"sts\":\"1797249766935213\",\"server_id\":\"7112\",\"t\":\"1797249763\"},\"content\":[{\"tag\":\"rcat\",\"attrs\":{},\"content\":\"<buf 155>\"},{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797249728\",\"msg_edit_t\":\"1797249763856\"}},{\"tag\":\"plaintext\",\"attrs\":{\"mediatype\":\"url\"},\"content\":\"<buf 5518>\"}]}"
+  },
+  {
+    "timestamp": "2026-12-14T12:03:20.790Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363426582415231@g.us\",\n    \"fromMe\": false,\n    \"id\": \"2817642453\",\n    \"participant\": \"124000722276513@lid\"\n  },\n  \"messageTimestamp\": \"1797249800\",\n  \"participant\": \"124000722276513@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_LEAVE\",\n  \"messageStubParameters\": [\n    \"124000722276513@lid\"\n  ]\n}"
+  },
+  {
+    "timestamp": "2026-12-14T12:04:05.546Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A5C0B936B395223D706CE942008AE5E8\",\"sts\":\"1797249845340384\",\"server_id\":\"884\",\"t\":\"1797249843\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797230352\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
+  },
+  {
+    "timestamp": "2026-12-14T12:04:06.163Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A54631CC758E31CD7E0DB995CB3699E2\",\"sts\":\"1797249845959743\",\"server_id\":\"908\",\"t\":\"1797249843\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797249438\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
+  },
+  {
+    "timestamp": "2026-12-14T12:04:07.449Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A59755E9AEDA247C3454AD28E5FB516B\",\"sts\":\"1797249847231682\",\"server_id\":\"885\",\"t\":\"1797249844\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797230361\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
   }
 ]
