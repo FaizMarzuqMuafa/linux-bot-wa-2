@@ -1,60 +1,30 @@
-const { getDatabase } = require('../../src/lib/database')
-const { getRpgContextInfo } = require('../../src/lib/contextHelper')
+import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
 
-const pluginConfig = {
-    name: 'heal',
-    alias: ['sembuh', 'recover'],
-    category: 'rpg',
-    description: 'Pulihkan health dengan istirahat (gratis tapi lama)',
-    usage: '.heal',
-    example: '.heal',
-    isOwner: false,
-    isPremium: false,
-    isGroup: false,
-    isPrivate: false,
-    cooldown: 600,
-    energi: 0,
-    isEnabled: true
-}
+export const legacySource = `
+ switch (String(command || '').toLowerCase()) {
+case "heal":
+{
 
-async function handler(m, { sock }) {
-    const db = getDatabase()
-    const user = db.getUser(m.sender)
-    
-    if (!user.rpg) user.rpg = {}
-    user.rpg.health = user.rpg.health || 100
-    user.rpg.maxHealth = user.rpg.maxHealth || 100
-    user.rpg.stamina = user.rpg.stamina || 100
-    user.rpg.maxStamina = user.rpg.maxStamina || 100
-    
-    if (user.rpg.health >= user.rpg.maxHealth && user.rpg.stamina >= user.rpg.maxStamina) {
-        return m.reply(`✅ Health dan Stamina sudah penuh!`)
+      if (!global.db.erpg[m.sender].rpg) return replyV1(\`*Join RPG Terlebih Dahulu*\\n\\nketik _.joinrpg_\`)
+      if (global.db.erpg[m.sender].potion < 1) return replyV1(\`Potion Kamu Habis\\nKetik .buy potion 1\`)
+
+      let health = await randomNomor(34, 89)
+      let stamina = await randomNomor(55, .78)
+
+      global.db.erpg[m.sender].potion -= 1
+      global.db.erpg[m.sender].darahuser += health
+      global.db.erpg[m.sender].stamina += stamina
+      await replyV1(\`Berhasil Memulihkan Dengan Potion
+Health: +\${health}
+Stamina: +\${stamina}\`)
     }
-    
-    await m.reply('💤 *sᴇᴅᴀɴɢ ɪsᴛɪʀᴀʜᴀᴛ...*')
-    await new Promise(r => setTimeout(r, 3000))
-    
-    const healthRecover = 30
-    const staminaRecover = 50
-    
-    const oldHealth = user.rpg.health
-    const oldStamina = user.rpg.stamina
-    
-    user.rpg.health = Math.min(user.rpg.health + healthRecover, user.rpg.maxHealth)
-    user.rpg.stamina = Math.min(user.rpg.stamina + staminaRecover, user.rpg.maxStamina)
-    
-    let txt = `💚 *ʜᴇᴀʟ sᴇʟᴇsᴀɪ*\n\n`
-    txt += `╭┈┈⬡「 ✨ *ʀᴇᴄᴏᴠᴇʀʏ* 」\n`
-    txt += `┃ ❤️ Health: ${oldHealth} → *${user.rpg.health}*\n`
-    txt += `┃ ⚡ Stamina: ${oldStamina} → *${user.rpg.stamina}*\n`
-    txt += `╰┈┈┈┈┈┈┈┈⬡\n\n`
-    txt += `> Tip: Gunakan \`.use potion\` untuk heal instant!`
-    
-    db.save()
-    await m.reply(txt)
-}
+break
+}`;
 
-module.exports = {
-    config: pluginConfig,
-    handler
-}
+export default createLegacyCommandPlugin({
+  name: "command:heal",
+  commands: ["heal"],
+  delegates: [],
+  source: legacySource,
+  fallbackIfUnmatched: false
+});

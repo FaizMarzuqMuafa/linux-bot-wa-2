@@ -1,0 +1,84 @@
+Object.defineProperty(exports, '__esModule', { value: true });
+const __vxDef = (m) => (m && m.__esModule ? m.default : m); __vxDef.req = (s) => require(s);
+const __vx_q9jb4v = __vxDef.req("axios"); const axios = __vxDef(__vx_q9jb4v);const __vx_1i0yph = __vxDef.req("form-data"); const FormData = __vxDef(__vx_1i0yph);const __vx_te4pdj = __vxDef.req("cheerio"); const cheerio = __vx_te4pdj;const EFFECT_URL = 'https://en.ephoto360.com/foggy-rainy-text-effect-75.html'
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/105.0.0.0 Safari/537.36'
+
+async function ephotoEffect(url, textInput) {
+    const formData = new FormData()
+
+    const initialResponse = await axios.get(url, {
+        headers: { 'user-agent': UA }
+    })
+
+    const $ = cheerio.load(initialResponse.data)
+
+    const token = $('input[name=token]').val()
+    const buildServer = $('input[name=build_server]').val()
+    const buildServerId = $('input[name=build_server_id]').val()
+
+    formData.append('text[]', textInput)
+    formData.append('token', token)
+    formData.append('build_server', buildServer)
+    formData.append('build_server_id', buildServerId)
+
+    const postResponse = await axios({
+        url,
+        method: 'POST',
+        data: formData,
+        headers: {
+            'Accept': '*/*',
+            'Accept-Language': 'en-US,en;q=0.9',
+            'user-agent': UA,
+            'cookie': initialResponse.headers['set-cookie']?.join('; '),
+            ...formData.getHeaders()
+        }
+    })
+
+    const $$ = cheerio.load(postResponse.data)
+    const formValueInput = JSON.parse($$('input[name=form_value_input]').val())
+    formValueInput['text[]'] = formValueInput.text
+    delete formValueInput.text
+
+    const { data: finalResponseData } = await axios.post(
+        'https://en.ephoto360.com/effect/create-image',
+        new URLSearchParams(formValueInput),
+        {
+            headers: {
+                'user-agent': UA,
+                'cookie': initialResponse.headers['set-cookie'].join('; ')
+            }
+        }
+    )
+
+    return buildServer + finalResponseData.image
+}
+
+let handler = async (m, { sock, reply, prefix, command, text }) => {
+    if (!text) {
+        return reply(`❌ *ᴇʀʀᴏʀ*\n\n> Masukkan text!\n> *Contoh:* ${prefix}${command} Xeryuu`)
+    }
+
+    await m.react('🕕')
+
+    try {
+        const imageUrl = await ephotoEffect(EFFECT_URL, text)
+
+        await sock.sendMessage(m.chat, {
+            image: { url: imageUrl },
+            caption: `✅ *Foggy Rainy Text*\n\n> Text: ${text}`
+        }, { quoted: m })
+
+        await m.react('✅')
+    } catch (e) {
+        await m.react('❌')
+        await reply(`❌ *Gomen ne~* ✦\n\n> ${e.message}\n\n_Ai udah coba yang terbaik tapi gagal juga... coba lagi nanti ya~ 🌸_`)
+    }
+}
+
+handler.help = ['rainytext <text>']
+handler.tags = ['ephoto']
+handler.command = ['rainytext']
+
+exports.default = handler
+
+;

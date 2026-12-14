@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("group/group-upswgc", {"command": ["up"], "category": "group", "owner": true, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur up (dari vanXone Anya-pack)"})

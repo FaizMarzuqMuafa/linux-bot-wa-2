@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("tools/ttnotif", {"command": ["ttnotif"], "category": "tools", "owner": false, "group": false, "admin": true, "botAdmin": false, "desc": "Fitur ttnotif (dari vanXone Anya-pack)"})

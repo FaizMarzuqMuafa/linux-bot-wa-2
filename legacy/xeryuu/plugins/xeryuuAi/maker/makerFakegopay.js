@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("maker/maker-fakegopay", {"command": ["fgopay", "fakegopay"], "category": "maker", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur fgopay (dari vanXone Anya-pack)"})

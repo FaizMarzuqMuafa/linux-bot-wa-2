@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("tools/tools-kodebahasa", {"command": ["kodebahasa", "kodebhs"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur kodebahasa (dari vanXone Anya-pack)"})

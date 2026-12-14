@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("sticker/stickerly", {"command": ["stly"], "category": "sticker", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur stly (dari vanXone Anya-pack)"})

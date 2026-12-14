@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("game/game-tekateki", {"command": ["tekateki", "whoteka"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur tekateki (dari vanXone Anya-pack)"})

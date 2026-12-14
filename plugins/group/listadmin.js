@@ -1,62 +1,49 @@
-const { getParticipantJid } = require('../../src/lib/lidHelper')
+import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
 
-const pluginConfig = {
-    name: 'listadmin',
-    alias: ['admins', 'adminlist'],
-    category: 'group',
-    description: 'Menampilkan daftar admin grup',
-    usage: '.listadmin',
-    example: '.listadmin',
-    isOwner: false,
-    isPremium: false,
-    isGroup: true,
-    isPrivate: false,
-    cooldown: 10,
-    energi: 0,
-    isEnabled: true,
-    isAdmin: false,
-    isBotAdmin: false
+export const legacySource = `
+ switch (String(command || '').toLowerCase()) {
+case "listadmin":
+{
+if (!isCreator && !isAdmins) return replyV1(mess.owner)
+let cek = await fetch(domain + "/api/application/users?page=1", {
+"method": "GET",
+"headers": {
+"Accept": "application/json",
+"Content-Type": "application/json",
+"Authorization": "Bearer " + apikey
 }
-
-async function handler(m, { sock }) {
-    try {
-        const groupMeta = m.groupMetadata
-        const participants = groupMeta.participants || []
-        const admins = participants.filter(p => p.admin)
-
-        if (admins.length === 0) {
-            await m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Tidak ada admin di grup ini.`)
-            return
-        }
-
-        const owner = admins.find(a => a.admin === 'superadmin')
-        const regularAdmins = admins.filter(a => a.admin === 'admin')
-
-        let adminList = `👑 *ʟɪsᴛ ᴀᴅᴍɪɴ*\n\n`
-
-        if (owner) {
-            adminList += `\`\`\`━━━ ᴏᴡɴᴇʀ ━━━\`\`\`\n`
-            adminList += `\`\`\`👑 @${getParticipantJid(owner).split('@')[0]}\`\`\`\n\n`
-        }
-
-        if (regularAdmins.length > 0) {
-            adminList += `\`\`\`━━━ ᴀᴅᴍɪɴ ━━━\`\`\`\n`
-            regularAdmins.forEach((admin, i) => {
-                adminList += `\`\`\`${i + 1}. @${getParticipantJid(admin).split('@')[0]}\`\`\`\n`
-            })
-        }
-        adminList += `\n\`Total Admin: ${admins.length}\``
-
-        const mentions = admins.map(a => getParticipantJid(a))
-
-        await m.reply(adminList, { mentions })
-
-    } catch (error) {
-        await m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
-    }
+})
+let res2 = await cek.json();
+let users = res2.data;
+if (users.length < 1 ) return replyV1("Tidak ada admin panel")
+var teks = " *乂 List admin panel pterodactyl*\\n"
+await users.forEach((i) => {
+if (i.attributes.root_admin !== true) return
+teks += \`\\n* ID : *\${i.attributes.id}*
+* Nama : *\${i.attributes.first_name}*
+* Created : \${i.attributes.created_at.split("T")[0]}\\n\`
+})
+await conn.sendMessage(m.chat, {
+  buttons: [
+{ buttonId: \`.deladmin\`, buttonText: { displayText: 'Hapus Admin Panel' }, type: 1 }
+  ],
+  footer: \`© 2025 \${botname}\`,
+  headerType: 1,
+  viewOnce: true,
+  text: teks,
+  contextInfo: {
+   isForwarded: true,
+   mentionedJid: [m.sender, global.owner+"@s.whatsapp.net"],
+  },
+}, {quoted: m})
 }
+break
+}`;
 
-module.exports = {
-    config: pluginConfig,
-    handler
-}
+export default createLegacyCommandPlugin({
+  name: "command:listadmin",
+  commands: ["listadmin"],
+  delegates: [],
+  source: legacySource,
+  fallbackIfUnmatched: false
+});

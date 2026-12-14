@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("group/cngroup", {"command": ["cn"], "category": "group", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur cn (dari vanXone Anya-pack)"})

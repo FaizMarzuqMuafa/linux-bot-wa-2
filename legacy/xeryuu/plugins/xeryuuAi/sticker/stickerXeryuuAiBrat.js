@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("sticker/sticker-xeryuu-aibrat", {"command": ["anya", "bratanya"], "category": "sticker", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur bratanya (dari vanXone Anya-pack)"})

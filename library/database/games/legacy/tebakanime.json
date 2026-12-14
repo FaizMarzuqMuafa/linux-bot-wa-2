@@ -1,0 +1,806 @@
+[
+ {
+  "track": "Gurenge",
+  "artist": "LiSA",
+  "jawaban": "Kimetsu no Yaiba/Demon Slayer",
+  "level": 0
+ },
+ {
+  "track": "We Are!",
+  "artist": "Hiroshi Kitadani",
+  "jawaban": "One Piece",
+  "level": 0
+ },
+ {
+  "track": "Blue Bird",
+  "artist": "Ikimono-gakari",
+  "jawaban": "Naruto Shippuden/Naruto",
+  "level": 0
+ },
+ {
+  "track": "Guren no Yumiya",
+  "artist": "Linked Horizon",
+  "jawaban": "Shingeki no Kyojin/Attack on Titan/AOT",
+  "level": 0
+ },
+ {
+  "track": "Kaikai Kitan",
+  "artist": "Eve",
+  "jawaban": "Jujutsu Kaisen/JJK",
+  "level": 0
+ },
+ {
+  "track": "A Cruel Angel's Thesis",
+  "artist": "Yoko Takahashi",
+  "jawaban": "Neon Genesis Evangelion/Evangelion",
+  "level": 0
+ },
+ {
+  "track": "Cha-La Head-Cha-La",
+  "artist": "Hironobu Kageyama",
+  "jawaban": "Dragon Ball Z/Dragon Ball",
+  "level": 0
+ },
+ {
+  "track": "Peace Sign",
+  "artist": "Kenshi Yonezu",
+  "jawaban": "Boku no Hero Academia/My Hero Academia/MHA",
+  "level": 0
+ },
+ {
+  "track": "Pokemon Theme",
+  "artist": "Jason Paige",
+  "jawaban": "Pokemon",
+  "level": 0
+ },
+ {
+  "track": "Unravel",
+  "artist": "TK from Ling tosite sigure",
+  "jawaban": "Tokyo Ghoul",
+  "level": 1
+ },
+ {
+  "track": "Silhouette",
+  "artist": "KANA-BOON",
+  "jawaban": "Naruto Shippuden/Naruto",
+  "level": 1
+ },
+ {
+  "track": "Again",
+  "artist": "YUI",
+  "jawaban": "Fullmetal Alchemist Brotherhood/Fullmetal Alchemist",
+  "level": 1
+ },
+ {
+  "track": "Specialz",
+  "artist": "King Gnu",
+  "jawaban": "Jujutsu Kaisen/JJK",
+  "level": 1
+ },
+ {
+  "track": "Kick Back",
+  "artist": "Kenshi Yonezu",
+  "jawaban": "Chainsaw Man",
+  "level": 1
+ },
+ {
+  "track": "Idol",
+  "artist": "YOASOBI",
+  "jawaban": "Oshi no Ko",
+  "level": 1
+ },
+ {
+  "track": "Zenzenzense",
+  "artist": "RADWIMPS",
+  "jawaban": "Kimi no Na wa/Your Name",
+  "level": 1
+ },
+ {
+  "track": "Sparkle",
+  "artist": "RADWIMPS",
+  "jawaban": "Kimi no Na wa/Your Name",
+  "level": 1
+ },
+ {
+  "track": "Crossing Field",
+  "artist": "LiSA",
+  "jawaban": "Sword Art Online/SAO",
+  "level": 1
+ },
+ {
+  "track": "Butter-Fly",
+  "artist": "Kouji Wada",
+  "jawaban": "Digimon Adventure/Digimon",
+  "level": 1
+ },
+ {
+  "track": "Haruka Kanata",
+  "artist": "ASIAN KUNG-FU GENERATION",
+  "jawaban": "Naruto",
+  "level": 1
+ },
+ {
+  "track": "Shinzou wo Sasageyo",
+  "artist": "Linked Horizon",
+  "jawaban": "Shingeki no Kyojin/Attack on Titan/AOT",
+  "level": 1
+ },
+ {
+  "track": "Tank!",
+  "artist": "The Seatbelts",
+  "jawaban": "Cowboy Bebop",
+  "level": 1
+ },
+ {
+  "track": "Hikaru Nara",
+  "artist": "Goose house",
+  "jawaban": "Shigatsu wa Kimi no Uso/Your Lie in April",
+  "level": 2
+ },
+ {
+  "track": "Renai Circulation",
+  "artist": "Kana Hanazawa",
+  "jawaban": "Bakemonogatari",
+  "level": 2
+ },
+ {
+  "track": "Hare Hare Yukai",
+  "artist": "Aya Hirano",
+  "jawaban": "Suzumiya Haruhi no Yuuutsu/Haruhi Suzumiya/Suzumiya Haruhi",
+  "level": 2
+ },
+ {
+  "track": "Black Catcher",
+  "artist": "Vickeblanka",
+  "jawaban": "Black Clover",
+  "level": 2
+ },
+ {
+  "track": "Haruka Mirai",
+  "artist": "Kankaku Piero",
+  "jawaban": "Black Clover",
+  "level": 2
+ },
+ {
+  "track": "Odd Future",
+  "artist": "UVERworld",
+  "jawaban": "Boku no Hero Academia/My Hero Academia/MHA",
+  "level": 2
+ },
+ {
+  "track": "Brave Shine",
+  "artist": "Aimer",
+  "jawaban": "Fate Stay Night/Fate",
+  "level": 2
+ },
+ {
+  "track": "Kimi no Shiranai Monogatari",
+  "artist": "supercell",
+  "jawaban": "Bakemonogatari",
+  "level": 2
+ },
+ {
+  "track": "Inferno",
+  "artist": "Mrs. GREEN APPLE",
+  "jawaban": "Enen no Shouboutai/Fire Force",
+  "level": 2
+ },
+ {
+  "track": "The Day",
+  "artist": "Porno Graffitti",
+  "jawaban": "Boku no Hero Academia/My Hero Academia/MHA",
+  "level": 2
+ },
+ {
+  "track": "Homura",
+  "artist": "LiSA",
+  "jawaban": "Kimetsu no Yaiba Mugen Train/Demon Slayer Mugen Train/Kimetsu no Yaiba/Demon Slayer",
+  "level": 1
+ },
+ {
+  "track": "Sign",
+  "artist": "FLOW",
+  "jawaban": "Naruto Shippuden/Naruto Shippuuden/Naruto",
+  "level": 1
+ },
+ {
+  "track": "Jiyuu no Tsubasa",
+  "artist": "Linked Horizon",
+  "jawaban": "Shingeki no Kyojin/Attack on Titan/AOT",
+  "level": 0
+ },
+ {
+  "track": "The Rumbling",
+  "artist": "SiM",
+  "jawaban": "Shingeki no Kyojin/Attack on Titan/AOT",
+  "level": 1
+ },
+ {
+  "track": "Ao no Sumika",
+  "artist": "Tatsuya Kitani",
+  "jawaban": "Jujutsu Kaisen",
+  "level": 1
+ },
+ {
+  "track": "Melissa",
+  "artist": "Porno Graffitti",
+  "jawaban": "Fullmetal Alchemist/Fullmetal Alchemist: Brotherhood",
+  "level": 1
+ },
+ {
+  "track": "The Real Folk Blues",
+  "artist": "The Seatbelts",
+  "jawaban": "Cowboy Bebop",
+  "level": 2
+ },
+ {
+  "track": "Pegasus Fantasy",
+  "artist": "Make-Up",
+  "jawaban": "Saint Seiya/Knights of the Zodiac",
+  "level": 2
+ },
+ {
+  "track": "We Gotta Power",
+  "artist": "Hironobu Kageyama",
+  "jawaban": "Dragon Ball Z/Dragon Ball",
+  "level": 1
+ },
+ {
+  "track": "Dragon Soul",
+  "artist": "Takayoshi Tanimoto",
+  "jawaban": "Dragon Ball Z Kai/Dragon Ball Z/Dragon Ball",
+  "level": 2
+ },
+ {
+  "track": "Kyokugen Dynamism",
+  "artist": "Kiyoshi Hikawa",
+  "jawaban": "Dragon Ball Super/Dragon Ball",
+  "level": 2
+ },
+ {
+  "track": "Limit Break x Survivor",
+  "artist": "Kiyoshi Hikawa",
+  "jawaban": "Dragon Ball Super/Dragon Ball",
+  "level": 2
+ },
+ {
+  "track": "Blizzard",
+  "artist": "Daichi Miura",
+  "jawaban": "Dragon Ball Super: Broly/Dragon Ball",
+  "level": 2
+ },
+ {
+  "track": "Rock the Dragon",
+  "artist": "Hironobu Kageyama",
+  "jawaban": "Dragon Ball Z/Dragon Ball",
+  "level": 2
+ },
+ {
+  "track": "Detective Conan Main Theme",
+  "artist": "Katsuo Ohno",
+  "jawaban": "Detective Conan/Case Closed",
+  "level": 1
+ },
+ {
+  "track": "Doraemon no Uta",
+  "artist": "Kumiko Osugi",
+  "jawaban": "Doraemon",
+  "level": 0
+ },
+ {
+  "track": "Yume wo Kanaete Doraemon",
+  "artist": "mao",
+  "jawaban": "Doraemon",
+  "level": 1
+ },
+ {
+  "track": "Himawari no Yakusoku",
+  "artist": "Motohiro Hata",
+  "jawaban": "Doraemon",
+  "level": 1
+ },
+ {
+  "track": "Cruel Angel's Thesis",
+  "artist": "Yoko Takahashi",
+  "jawaban": "Neon Genesis Evangelion/Evangelion",
+  "level": 0
+ },
+ {
+  "track": "Fly Me to the Moon",
+  "artist": "Claire",
+  "jawaban": "Neon Genesis Evangelion/Evangelion",
+  "level": 1
+ },
+ {
+  "track": "Beautiful World",
+  "artist": "Hikaru Utada",
+  "jawaban": "Evangelion/Neon Genesis Evangelion",
+  "level": 2
+ },
+ {
+  "track": "One Last Kiss",
+  "artist": "Hikaru Utada",
+  "jawaban": "Evangelion/Neon Genesis Evangelion",
+  "level": 2
+ },
+ {
+  "track": "Hacking to the Gate",
+  "artist": "Kanako Itou",
+  "jawaban": "Steins;Gate",
+  "level": 1
+ },
+ {
+  "track": "Rolling Star",
+  "artist": "Yui",
+  "jawaban": "Bleach",
+  "level": 1
+ },
+ {
+  "track": "Asterisk",
+  "artist": "Orange Range",
+  "jawaban": "Bleach",
+  "level": 0
+ },
+ {
+  "track": "Fly High!!",
+  "artist": "BURNOUT SYNDROMES",
+  "jawaban": "Haikyuu!!/Haikyuu",
+  "level": 1
+ },
+ {
+  "track": "Grand Escape",
+  "artist": "RADWIMPS",
+  "jawaban": "Tenki no Ko/Weathering with You",
+  "level": 0
+ },
+ {
+  "track": "Zen Zen Zense",
+  "artist": "RADWIMPS",
+  "jawaban": "Kimi no Na wa/Your Name",
+  "level": 1
+ },
+ {
+  "track": "Nandemonaiya",
+  "artist": "RADWIMPS",
+  "jawaban": "Kimi no Na wa/Your Name",
+  "level": 1
+ },
+ {
+  "track": "Suzume",
+  "artist": "RADWIMPS",
+  "jawaban": "Suzume no Tojimari/Suzume",
+  "level": 1
+ },
+ {
+  "track": "Secret Base",
+  "artist": "ZONE",
+  "jawaban": "Anohana",
+  "level": 1
+ },
+ {
+  "track": "Zankoku na Tenshi no These",
+  "artist": "Yoko Takahashi",
+  "jawaban": "Neon Genesis Evangelion",
+  "level": 2
+ },
+ {
+  "track": "Uchiage Hanabi",
+  "artist": "DAOKO x Kenshi Yonezu",
+  "jawaban": "Uchiage Hanabi/Fireworks",
+  "level": 2
+ },
+ {
+  "track": "Lemon",
+  "artist": "Kenshi Yonezu",
+  "jawaban": "Unnatural",
+  "level": 2
+ },
+ {
+  "track": "Mixed Nuts",
+  "artist": "Official HIGE DANdism",
+  "jawaban": "Spy x Family/Spy Family",
+  "level": 0
+ },
+ {
+  "track": "Shinunoga E-Wa",
+  "artist": "Fujii Kaze",
+  "jawaban": "Spy x Family/Spy Family",
+  "level": 2
+ },
+ {
+  "track": "Bling-Bang-Bang-Born",
+  "artist": "Creepy Nuts",
+  "jawaban": "Dandadan/Dan Da Dan",
+  "level": 0
+ },
+ {
+  "track": "Otonoke",
+  "artist": "Creepy Nuts",
+  "jawaban": "Dandadan/Dan Da Dan",
+  "level": 1
+ },
+ {
+  "track": "Yofukashi no Uta",
+  "artist": "Creepy Nuts",
+  "jawaban": "Call of the Night/Yofukashi no Uta",
+  "level": 1
+ },
+ {
+  "track": "Kaibutsu",
+  "artist": "YOASOBI",
+  "jawaban": "Beastars",
+  "level": 1
+ },
+ {
+  "track": "Yasashii Suisei",
+  "artist": "YOASOBI",
+  "jawaban": "Beastars",
+  "level": 2
+ },
+ {
+  "track": "My Dearest",
+  "artist": "supercell",
+  "jawaban": "Guilty Crown",
+  "level": 1
+ },
+ {
+  "track": "The Everlasting Guilty Crown",
+  "artist": "EGOIST",
+  "jawaban": "Guilty Crown",
+  "level": 2
+ },
+ {
+  "track": "Departures",
+  "artist": "EGOIST",
+  "jawaban": "Guilty Crown",
+  "level": 2
+ },
+ {
+  "track": "Judgement",
+  "artist": "EGOIST",
+  "jawaban": "Psycho-Pass",
+  "level": 2
+ },
+ {
+  "track": "Out of Control",
+  "artist": "Nothing's Carved in Stone",
+  "jawaban": "Psycho-Pass",
+  "level": 2
+ },
+ {
+  "track": "Abnormalize",
+  "artist": "Ling tosite sigure",
+  "jawaban": "Psycho-Pass",
+  "level": 2
+ },
+ {
+  "track": "Super Driver",
+  "artist": "Aya Hirano",
+  "jawaban": "Suzumiya Haruhi no Yuutsu/Haruhi Suzumiya/Suzumiya Haruhi",
+  "level": 2
+ },
+ {
+  "track": "Cagayake! GIRLS",
+  "artist": "Aki Toyosaki",
+  "jawaban": "K-On!/K-On",
+  "level": 1
+ },
+ {
+  "track": "Fuwa Fuwa Time",
+  "artist": "K-ON!! Band",
+  "jawaban": "K-On!/K-On",
+  "level": 2
+ },
+ {
+  "track": "Go! Go! Maniac",
+  "artist": "Aki Toyosaki",
+  "jawaban": "K-On!/K-On",
+  "level": 2
+ },
+ {
+  "track": "Snow Halation",
+  "artist": "μ's",
+  "jawaban": "Love Live!/Love Live",
+  "level": 2
+ },
+ {
+  "track": "Bokura wa Ima no Naka de",
+  "artist": "μ's",
+  "jawaban": "Love Live!/Love Live",
+  "level": 2
+ },
+ {
+  "track": "Aozora Jumping Heart",
+  "artist": "Aqours",
+  "jawaban": "Love Live! Sunshine!!/Love Live Sunshine/Love Live",
+  "level": 2
+ },
+ {
+  "track": "Kimi no Kokoro wa Kagayaiteru kai?",
+  "artist": "Aqours",
+  "jawaban": "Love Live! Sunshine!!/Love Live Sunshine/Love Live",
+  "level": 2
+ },
+ {
+  "track": "Sunny Day Song",
+  "artist": "μ's",
+  "jawaban": "Love Live!/Love Live",
+  "level": 2
+ },
+ {
+  "track": "Daydream Cafe",
+  "artist": "Petit Rabbit's",
+  "jawaban": "Gochuumon wa Usagi Desu ka?/Is the Order a Rabbit/GochiUsa",
+  "level": 1
+ },
+ {
+  "track": "Hoshi ga Kirameku Toki",
+  "artist": "Rabbit House Tea Party",
+  "jawaban": "GochiUsa",
+  "level": 2
+ },
+ {
+  "track": "Tamashii no Refrain",
+  "artist": "Aoi Eir",
+  "jawaban": "Re:Zero/Re Zero",
+  "level": 0
+ },
+ {
+  "track": "Redo",
+  "artist": "Konomi Suzuki",
+  "jawaban": "Re:Zero/Re Zero",
+  "level": 1
+ },
+ {
+  "track": "Paradisus-Paradoxum",
+  "artist": "MYTH & ROID",
+  "jawaban": "Re:Zero/Re Zero",
+  "level": 1
+ },
+ {
+  "track": "Stay Alive",
+  "artist": "Rie Takahashi",
+  "jawaban": "Re:Zero/Re Zero",
+  "level": 1
+ },
+ {
+  "track": "Styx Helix",
+  "artist": "MYTH & ROID",
+  "jawaban": "Re:Zero/Re Zero",
+  "level": 1
+ },
+ {
+  "track": "Rise",
+  "artist": "Hiroyuki Sawano",
+  "jawaban": "Black Clover",
+  "level": 2
+ },
+ {
+  "track": "Haruka Mirai",
+  "artist": "Kobukuro",
+  "jawaban": "Black Clover",
+  "level": 1
+ },
+ {
+  "track": "Dark Paradise",
+  "artist": "Tomohisa Sako",
+  "jawaban": "Mirai Nikki",
+  "level": 2
+ },
+ {
+  "track": "Always With Me",
+  "artist": "Youmi Kimura",
+  "jawaban": "Spirited Away/Sen to Chihiro",
+  "level": 0
+ },
+ {
+  "track": "Inochi no Namae",
+  "artist": "Joe Hisaishi",
+  "jawaban": "Spirited Away/Sen to Chihiro",
+  "level": 2
+ },
+ {
+  "track": "One Summer's Day",
+  "artist": "Joe Hisaishi",
+  "jawaban": "Spirited Away/Sen to Chihiro",
+  "level": 2
+ },
+ {
+  "track": "Tonari no Totoro",
+  "artist": "Azumi Inoue",
+  "jawaban": "My Neighbor Totoro/Tonari no Totoro/Totoro",
+  "level": 0
+ },
+ {
+  "track": "Kaze no Toorimichi",
+  "artist": "Azumi Inoue",
+  "jawaban": "My Neighbor Totoro/Tonari no Totoro/Totoro",
+  "level": 1
+ },
+ {
+  "track": "Sanpo",
+  "artist": "Azumi Inoue",
+  "jawaban": "My Neighbor Totoro/Tonari no Totoro/Totoro",
+  "level": 2
+ },
+ {
+  "track": "Ponyo",
+  "artist": "Nozomi Ohashi",
+  "jawaban": "Ponyo",
+  "level": 1
+ },
+ {
+  "track": "Ponyo on the Cliff by the Sea",
+  "artist": "Fujioka Fujimaki",
+  "jawaban": "Ponyo",
+  "level": 1
+ },
+ {
+  "track": "Itsumo Nando Demo",
+  "artist": "Youmi Kimura",
+  "jawaban": "Spirited Away/Sen to Chihiro",
+  "level": 2
+ },
+ {
+  "track": "Gake no Ue no Ponyo",
+  "artist": "Nozomi Oohashi",
+  "jawaban": "Ponyo",
+  "level": 1
+ },
+ {
+  "track": "Nanairo Symphony",
+  "artist": "Coalamode.",
+  "jawaban": "Shigatsu wa Kimi no Uso/Your Lie in April",
+  "level": 1
+ },
+ {
+  "track": "Ichiban no Takaramono",
+  "artist": "Yui Horie",
+  "jawaban": "Toradora!/Toradora",
+  "level": 0
+ },
+ {
+  "track": "Lilium",
+  "artist": "Kumiko Noma",
+  "jawaban": "Elfen Lied",
+  "level": 0
+ },
+ {
+  "track": "Departure!",
+  "artist": "Masatoshi Ono",
+  "jawaban": "Hunter x Hunter",
+  "level": 0
+ },
+ {
+  "track": "Rewrite",
+  "artist": "Asian Kung-Fu Generation",
+  "jawaban": "Fullmetal Alchemist: Brotherhood/Fullmetal Alchemist",
+  "level": 1
+ },
+ {
+  "track": "Go!!!",
+  "artist": "FLOW",
+  "jawaban": "Naruto",
+  "level": 1
+ },
+ {
+  "track": "Ignite",
+  "artist": "Eir Aoi",
+  "jawaban": "Sword Art Online/SAO",
+  "level": 1
+ },
+ {
+  "track": "Innocence",
+  "artist": "Eir Aoi",
+  "jawaban": "Sword Art Online/SAO",
+  "level": 2
+ },
+ {
+  "track": "Catch the Moment",
+  "artist": "LiSA",
+  "jawaban": "Sword Art Online/SAO",
+  "level": 2
+ },
+ {
+  "track": "Adamas",
+  "artist": "LiSA",
+  "jawaban": "Sword Art Online/SAO",
+  "level": 2
+ },
+ {
+  "track": "Sirius",
+  "artist": "Eir Aoi",
+  "jawaban": "Bleach",
+  "level": 2
+ },
+ {
+  "track": "Velonica",
+  "artist": "Aqua Timez",
+  "jawaban": "Bleach",
+  "level": 2
+ },
+ {
+  "track": "Ichirin no Hana",
+  "artist": "HIGH and MIGHTY COLOR",
+  "jawaban": "Bleach",
+  "level": 2
+ },
+ {
+  "track": "Samurai Heart (Some Like It Hot!!)",
+  "artist": "SPYAIR",
+  "jawaban": "Gintama",
+  "level": 1
+ },
+ {
+  "track": "Phoenix",
+  "artist": "BURNOUT SYNDROMES",
+  "jawaban": "Haikyuu!!/Haikyuu",
+  "level": 2
+ },
+ {
+  "track": "Imagination",
+  "artist": "SPYAIR",
+  "jawaban": "Haikyuu!!/Haikyuu",
+  "level": 1
+ },
+ {
+  "track": "Lost in Paradise",
+  "artist": "ALI",
+  "jawaban": "Jujutsu Kaisen",
+  "level": 1
+ },
+ {
+  "track": "Vivid Vice",
+  "artist": "Who-ya Extended",
+  "jawaban": "Jujutsu Kaisen",
+  "level": 2
+ },
+ {
+  "track": "Zankyou Sanka",
+  "artist": "Aimer",
+  "jawaban": "Kimetsu no Yaiba/Demon Slayer",
+  "level": 1
+ },
+ {
+  "track": "Red Swan",
+  "artist": "YOSHIKI feat. HYDE",
+  "jawaban": "Shingeki no Kyojin/Attack on Titan/AOT",
+  "level": 1
+ },
+ {
+  "track": "My War",
+  "artist": "Shinsei Kamattechan",
+  "jawaban": "Shingeki no Kyojin/Attack on Titan/AOT",
+  "level": 1
+ },
+ {
+  "track": "Akuma no Ko",
+  "artist": "Ai Higuchi",
+  "jawaban": "Shingeki no Kyojin/Attack on Titan/AOT",
+  "level": 2
+ },
+ {
+  "track": "Katharsis",
+  "artist": "TK from Ling tosite sigure",
+  "jawaban": "Tokyo Ghoul/Tokyo Ghoul:re",
+  "level": 2
+ },
+ {
+  "track": "Asphyxia",
+  "artist": "Cö shu Nie",
+  "jawaban": "Tokyo Ghoul/Tokyo Ghoul:re",
+  "level": 2
+ },
+ {
+  "track": "Hikari e",
+  "artist": "The Babystars",
+  "jawaban": "One Piece",
+  "level": 2
+ },
+ {
+  "track": "Tabun",
+  "artist": "YOASOBI",
+  "jawaban": "Tabun",
+  "level": 2
+ }
+]

@@ -1,90 +1,41 @@
-const config = require('../../config')
-const fs = require('fs')
-const path = require('path')
-const fetch = require('node-fetch')
+import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
 
-const pluginConfig = {
-    name: 'payment',
-    alias: ['bayar', 'pay', 'rekening', 'rek'],
-    category: 'store',
-    description: 'Tampilkan metode pembayaran dengan QRIS',
-    usage: '.payment',
-    example: '.payment',
-    isOwner: false,
-    isPremium: false,
-    isGroup: false,
-    isPrivate: false,
-    cooldown: 5,
-    energi: 0,
-    isEnabled: true
-}
+export const legacySource = `
+ switch (String(command || '').toLowerCase()) {
+case "payment":
+{
+    const settings = {
+        dana: global.dana,
+        ovo: global.ovo,
+        gopay: global.gopay,
+        shopeepay: global.shopeepay,
+        linkaja: global.linkaja
+    }
+    const paymentResult = await sendXeryuuPaymentCarousel(conn, m, settings, {
+        qrisPath: projectPath('qris.jpg'),
+        brandPath: projectPath('media', 'XeryuMd-thumbnail.jpg')
+    })
+    if (paymentResult.mode !== 'carousel') {
+        console.warn('[XERYUU PAYMENT] Carousel tidak berhasil; metode fallback sudah dikirim.')
+    }
 
-async function handler(m, { sock }) {
-    const payments = config.store?.payment || []
-    const qrisUrl = config.store?.qris || ''
-    
-    if (payments.length === 0) {
-        return m.reply(
-            `💳 *ᴍᴇᴛᴏᴅᴇ ᴘᴇᴍʙᴀʏᴀʀᴀɴ*\n\n` +
-            `> Belum ada metode pembayaran yang dikonfigurasi\n\n` +
-            `> Owner dapat menambahkan di \`config.js\`:\n` +
-            `\`\`\`\nstore: {\n  payment: [\n    { name: 'Dana', number: '08xxx', holder: 'Nama' }\n  ],\n  qris: 'https://link/qris.jpg'\n}\n\`\`\``
-        )
-    }
-    
-    let txt = `💳 *ᴍᴇᴛᴏᴅᴇ ᴘᴇᴍʙᴀʏᴀʀᴀɴ*\n\n`
-    txt += `╭─「 💰 *ᴘɪʟɪʜᴀɴ* 」\n`
-    
-    for (const pay of payments) {
-        txt += `┃\n`
-        txt += `┃ 🏦 *${pay.name}*\n`
-        txt += `┃ └ 📱 ${pay.number}\n`
-        txt += `┃ └ 👤 a/n ${pay.holder}\n`
-    }
-    
-    txt += `┃\n`
-    txt += `╰───────────────\n\n`
-    txt += `> Setelah transfer, kirim bukti pembayaran\n`
-    txt += `> Konfirmasi ke owner untuk proses order`
-    
-    m.react('💳')
-    
-    const copyButtons = payments.map(pay => ({
-        name: 'cta_copy',
-        buttonParamsJson: JSON.stringify({
-            display_text: `📋 Copy No. ${pay.name}`,
-            copy_code: pay.number
-        })
-    }))
-    
-    if (qrisUrl) {
-        try {
-            const response = await fetch(qrisUrl)
-            const qrisBuffer = Buffer.from(await response.arrayBuffer())
-            
-            await sock.sendMessage(m.chat, {
-                image: qrisBuffer,
-                caption: txt,
-                footer: config.bot?.name || 'Ourin Store',
-                interactiveButtons: copyButtons
-            }, { quoted: m })
-        } catch (e) {
-            await sock.sendMessage(m.chat, {
-                text: txt,
-                footer: config.bot?.name || 'Ourin Store',
-                interactiveButtons: copyButtons
-            }, { quoted: m })
-        }
-    } else {
-        await sock.sendMessage(m.chat, {
-            text: txt,
-            footer: config.bot?.name || 'Ourin Store',
-            interactiveButtons: copyButtons
+    const paymentAudio = readProjectAsset('media/menu3.mp3')
+    if (paymentAudio?.length) {
+        await new Promise(resolve => setTimeout(resolve, 500))
+        await conn.sendMessage(m.chat, {
+            audio: paymentAudio,
+            mimetype: 'audio/mpeg',
+            ptt: true
         }, { quoted: m })
     }
 }
+break
+}`;
 
-module.exports = {
-    config: pluginConfig,
-    handler
-}
+export default createLegacyCommandPlugin({
+  name: "command:payment",
+  commands: ["payment"],
+  delegates: [],
+  source: legacySource,
+  fallbackIfUnmatched: false
+});

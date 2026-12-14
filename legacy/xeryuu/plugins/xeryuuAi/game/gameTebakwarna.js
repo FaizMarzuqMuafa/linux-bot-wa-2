@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("game/game-tebakwarna", {"command": ["whowarna"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur whowarna (dari vanXone Anya-pack)"})

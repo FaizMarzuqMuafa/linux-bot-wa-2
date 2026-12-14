@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("game/gachapet", {"command": ["gachapet", "petgacha", "petstatus", "reroll"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur petstatus (dari vanXone Anya-pack)"})

@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("fun/fun-cekwatak", {"command": ["watakcheck"], "category": "fun", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur watakcheck (dari vanXone Anya-pack)"})

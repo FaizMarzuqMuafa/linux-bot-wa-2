@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("maker/maker-fakestory", {"command": ["story"], "category": "maker", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur story (dari vanXone Anya-pack)"})

@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("maker/maker-wacall", {"command": ["wacall"], "category": "maker", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur wacall (dari vanXone Anya-pack)"})

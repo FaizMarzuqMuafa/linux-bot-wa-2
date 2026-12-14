@@ -1,77 +1,33 @@
-const { getParticipantJid, getParticipantJids } = require('../../src/lib/lidHelper')
+import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
 
-const pluginConfig = {
-    name: 'tagall',
-    alias: ['all', 'everyone'],
-    category: 'group',
-    description: 'Tag semua member grup kecuali bot & pengirim, dengan info pengumuman (pengirim di-mention, style Itsuki)',
-    usage: '.tagall <pesan>',
-    example: '.tagall Halo semua!',
-    isOwner: false,
-    isPremium: false,
-    isGroup: true,
-    isPrivate: false,
-    cooldown: 30,
-    energi: 0,
-    isEnabled: true,
-    isAdmin: true,
-    isBotAdmin: true
+export const legacySource = `
+ switch (String(command || '').toLowerCase()) {
+case "tagall":
+{
+   if (mess.group) {
+    if (!m.isGroup) return replyV1(mess.group)
+   }
+
+  if (mess.botAdmin) {
+    if (!isBotAdmins) return replyV1(mess.botAdmin)
+   }
+
+  if (!isCreator && !isAdmins) return replyV1(mess.admin)
+if (!text) return replyV1(example("pesannya"))
+let teks = text+"\\n\\n"
+let member = await m.metadata.participants.map(v => v.id).filter(e => e !== botNumber && e !== m.sender)
+await member.forEach((e) => {
+teks += \`@\${e.split("@")[0]}\\n\`
+})
+await conn.sendMessage(m.chat, {text: teks, mentions: [...member]}, {quoted: m})
 }
+break
+}`;
 
-async function handler(m, { sock }) {
-    const text = m.text || 'Halo semua!'
-    const botId = sock.user.id.split(':')[0] + '@s.whatsapp.net'
-    const senderId = m.sender
-
-    try {
-        const groupMeta = m.groupMetadata
-        const participants = groupMeta.participants || []
-
-        if (!participants.length) {
-            return await m.reply(`❌ *GAGAL*\n\n> Tidak ada member di grup ini.`)
-        }
-
-        // Filter member: hapus bot & pengirim
-        const memberMentions = getParticipantJids(participants)
-            .filter(jid => jid !== botId && jid !== senderId)
-
-        const memberList = participants
-            .filter(p => {
-                const jid = getParticipantJid(p)
-                return jid !== botId && jid !== senderId
-            })
-            .map(p => `> @${getParticipantJid(p).split('@')[0]}`)
-            .join('\n')
-            .trim()
-
-        // Nama pengirim
-        const senderObj = participants.find(p => getParticipantJid(p) === senderId)
-        const senderName = senderObj?.name || `@${senderId.split('@')[0]}`
-
-        // Gabungkan mentions (pengirim + member)
-        const allMentions = [senderId, ...memberMentions]
-
-        // Border & style Itsuki Idol (lebih rapi)
-        const topBorder = '╔═══════════════════╗'
-        const midBorder = '╠═══════════════════╣'
-        const bottomBorder = '╚═══════════════════╝'
-
-        const message = `${topBorder}\n` +
-                        `*_--📢 Pengumuman oleh @${senderId.split('@')[0]} --_*\n` +
-                        `${midBorder}\n\n` +
-                        `${text}\n\n` +
-                        `\`\`\`━━━ ${memberMentions.length} MEMBER ━━━\`\`\`\n` +
-                        `${memberList}\n` +
-                        `${bottomBorder}`
-
-        await m.reply(message, { mentions: allMentions })
-
-    } catch (err) {
-        await m.reply(`❌ *ERROR*\n\n> ${err.message}`)
-    }
-}
-
-module.exports = {
-    config: pluginConfig,
-    handler
-}
+export default createLegacyCommandPlugin({
+  name: "command:tagall",
+  commands: ["tagall"],
+  delegates: [],
+  source: legacySource,
+  fallbackIfUnmatched: false
+});

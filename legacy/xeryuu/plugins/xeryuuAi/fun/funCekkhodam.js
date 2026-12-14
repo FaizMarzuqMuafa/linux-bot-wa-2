@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("fun/fun-cekkhodam", {"command": ["cekkodam", "kodam"], "category": "fun", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur kodam (dari vanXone Anya-pack)"})

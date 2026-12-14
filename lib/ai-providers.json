@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Groq",
+    "baseURL": "https://api.groq.com/openai/v1",
+    "apiKey": "",
+    "env": "GROQ_API_KEY",
+    "model": "openai/gpt-oss-120b"
+  },
+  {
+    "name": "OpenRouter",
+    "baseURL": "https://openrouter.ai/api/v1",
+    "apiKey": "",
+    "env": "OPENROUTER_API_KEY",
+    "model": "openai/gpt-4o-mini"
+  }
+]

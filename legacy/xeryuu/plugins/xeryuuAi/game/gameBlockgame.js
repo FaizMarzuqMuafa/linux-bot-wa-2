@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("game/game-blockgame", {"command": ["blockblast", "blockgame", "blockpuzzle"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur blockblast (dari vanXone Anya-pack)"})

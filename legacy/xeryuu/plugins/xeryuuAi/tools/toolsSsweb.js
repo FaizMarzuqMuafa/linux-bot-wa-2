@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("tools/tools-ssweb", {"command": ["recordweb"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur recordweb (dari vanXone Anya-pack)"})

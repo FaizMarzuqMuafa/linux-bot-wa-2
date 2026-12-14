@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("group/group-manage", {"command": ["closegc", "opengc"], "category": "group", "owner": false, "group": true, "admin": true, "botAdmin": true, "desc": "Fitur opengc (dari vanXone Anya-pack)"})

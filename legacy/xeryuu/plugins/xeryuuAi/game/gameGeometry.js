@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("game/game-geometry", {"command": ["gd", "gdmini", "geometrydash", "geometrygame"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur geometrydash (dari vanXone Anya-pack)"})

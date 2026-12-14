@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("fun/fun-cekbucin", {"command": ["bucincheck"], "category": "fun", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur bucincheck (dari vanXone Anya-pack)"})

@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("maker/typogaleri", {"command": ["tg2", "typogaleri", "typogaleri2"], "category": "maker", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur typogaleri2 (dari vanXone Anya-pack)"})

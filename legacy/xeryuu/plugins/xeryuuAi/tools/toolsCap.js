@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("tools/tools-cap", {"command": ["cap"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur cap (dari vanXone Anya-pack)"})

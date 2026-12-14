@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("game/game-sambungkata", {"command": ["sambungkata", "skata"], "category": "game", "owner": false, "group": true, "admin": false, "botAdmin": false, "desc": "Fitur sambungkata (dari vanXone Anya-pack)"})

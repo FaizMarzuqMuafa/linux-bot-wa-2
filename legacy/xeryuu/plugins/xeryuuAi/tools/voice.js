@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("tools/voice", {"command": ["ptt", "vn", "voice"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur voice (dari vanXone Anya-pack)"})

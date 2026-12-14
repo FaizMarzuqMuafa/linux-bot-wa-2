@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("fun/fun-cekbego", {"command": ["cekbego"], "category": "fun", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur cekbego (dari vanXone Anya-pack)"})

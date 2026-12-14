@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("fun/fun-cekstres", {"command": ["cekstres"], "category": "fun", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur cekstres (dari vanXone Anya-pack)"})

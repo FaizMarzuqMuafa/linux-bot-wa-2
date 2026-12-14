@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("game/game-tebakbendera", {"command": ["tbendera", "who", "whoflag"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur tbendera (dari vanXone Anya-pack)"})

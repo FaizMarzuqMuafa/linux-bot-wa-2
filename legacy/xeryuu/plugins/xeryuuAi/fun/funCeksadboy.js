@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("fun/fun-ceksadboy", {"command": ["ceksadboy"], "category": "fun", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur ceksadboy (dari vanXone Anya-pack)"})

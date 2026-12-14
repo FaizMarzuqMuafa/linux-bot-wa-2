@@ -1,0 +1,40 @@
+{
+  "title": "𓂀 XERYUU",
+  "body": "THE ANCIENT ASSISTANT\nGeser kartu ke samping ➜",
+  "footer": "© XERYUU • PIX",
+  "cards": [
+    {
+      "file": "card1.jpg",
+      "art": { "title": "XERYUU", "sub": "The Ancient Assistant", "tag": "WHATSAPP BOT" },
+      "title": "𓂀 WELCOME",
+      "body": "XERYUU — The Ancient Assistant\nSistem otomatis serba bisa di dalam WhatsApp.\n\n◈ Status : Active\n◈ Realm  : WhatsApp",
+      "footer": "Kartu 1 • Foto",
+      "buttons": [
+        { "type": "reply", "text": "𓂀 Menu Utama", "id": ".menu" },
+        { "type": "url", "text": "🌐 Website", "url": "https://whatsapp.com" }
+      ]
+    },
+    {
+      "file": "card2.mp4",
+      "gif": true,
+      "title": "𓆩 SHOWCASE",
+      "body": "Kartu Video\nTaruh video kamu sebagai card2.mp4 di assets/carousel/ — tampil auto-play loop.\n\n◈ Dashboard semua fitur ada di tombol bawah",
+      "footer": "Kartu 2 • Video",
+      "buttons": [
+        { "type": "reply", "text": "⚡ Dashboard", "id": ".xeryuu" },
+        { "type": "copy", "text": "📋 Salin Kode", "code": "XERYUU" }
+      ]
+    },
+    {
+      "file": "card3.jpg",
+      "art": { "title": "PING", "sub": "Denyut sistem real-time", "tag": "CEK BOT" },
+      "title": "𓋹 STATUS",
+      "body": "Cek Denyut Bot\nLatensi, memori, uptime, Vault & Shield dalam satu tap.\n\n◈ Edit semua teks di cards.json",
+      "footer": "Kartu 3 • Foto",
+      "buttons": [
+        { "type": "reply", "text": "🏓 Ping", "id": ".ping" },
+        { "type": "url", "text": "📢 Channel", "url": "https://whatsapp.com/channel/0029Vb9fW5h4SpkOTwa5An1l" }
+      ]
+    }
+  ]
+}

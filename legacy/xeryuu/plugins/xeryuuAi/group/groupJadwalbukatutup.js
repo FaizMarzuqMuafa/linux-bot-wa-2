@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("group/group-jadwalbukatutup", {"command": ["bukajam", "hapusbukajam", "hapusjadwal", "hapustutupjam", "tutupjam"], "category": "group", "owner": false, "group": true, "admin": true, "botAdmin": true, "desc": "Fitur bukajam (dari vanXone Anya-pack)"})

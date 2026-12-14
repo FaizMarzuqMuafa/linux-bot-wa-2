@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("fun/sound-sad", {"command": ["sad"], "category": "fun", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur sad (dari vanXone Anya-pack)"})

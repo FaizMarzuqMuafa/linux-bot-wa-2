@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("tools/tools-tomp3", {"command": ["mp3"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur mp3 (dari vanXone Anya-pack)"})

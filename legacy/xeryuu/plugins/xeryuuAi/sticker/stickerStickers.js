@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("sticker/sticker-stickers", {"command": ["sgif", "stickergif", "stikergif"], "category": "sticker", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur stickergif (dari vanXone Anya-pack)"})

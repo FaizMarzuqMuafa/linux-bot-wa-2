@@ -1,197 +1,45 @@
-const hsAsset = require('../../src/lib/assets')
-const { getDatabase } = require('../../src/lib/database')
-const { generateWAMessageFromContent, proto } = require('nakano')
-const fs = require('fs')
-const path = require('path')
+import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
 
-const pluginConfig = {
-    name: 'store',
-    alias: ['toko', 'shop', 'katalog'],
-    category: 'store',
-    description: 'Lihat katalog produk store',
-    usage: '.store',
-    example: '.store',
-    isOwner: false,
-    isPremium: false,
-    isGroup: true,
-    isPrivate: false,
-    cooldown: 5,
-    energi: 0,
-    isEnabled: true
-}
+export const legacySource = `
+ switch (String(command || '').toLowerCase()) {
+case "store":
+{
+    const menuText =
+        \`🛍️ XERYUU DIGITAL STORE\\n\\n\` +
+        \`Pilih kategori dari menu pilihan di bawah untuk membuka katalog.\\n\\n\` +
+        \`📱 NOKOS • Nomor virtual & OTP\\n\` +
+        \`🎮 TOP UP • Free Fire, Mobile Legends, Roblox\\n\` +
+        \`🖥️ PANEL • Paket server Pterodactyl\\n\` +
+        \`🤖 JADIBOT • Bot WhatsApp pribadi\\n\` +
+        \`👥 SEWA BOT • Pilihan sewa bot\\n\` +
+        \`📦 KATALOG • Semua produk dan stok\\n\` +
+        \`💳 DEPOSIT • Isi saldo wallet\\n\\n\` +
+        \`Harga dan stok mengikuti katalog/provider. Invoice baru dianggap lunas setelah pembayaran terverifikasi.\`
 
-async function handler(m, { sock, config }) {
-    const db = getDatabase()
-    const groupData = db.getGroup(m.chat) || {}
-    
-    if (groupData.botMode !== 'store') {
-        return m.reply(
-            `⚠️ *Mode Store Tidak Aktif*\n\n` +
-            `Admin aktifkan:\n` +
-            `\`${m.prefix}botmode store\``
-        )
-    }
-    
-    if (!groupData.storeConfig) {
-        groupData.storeConfig = { products: [] }
-        db.setGroup(m.chat, groupData)
-    }
-    
-    const products = groupData.storeConfig.products || []
-    const storeName = groupData.storeName || '𝙊𝙐𝙍𝙄𝙉 𝙎𝙏𝙊𝙍𝙀'
-    
-    if (products.length === 0) {
-        return m.reply(
-            `📦 *${storeName}*\n\n` +
-            `Belum ada produk.\n\n` +
-            `*Admin:*\n` +
-            `\`${m.prefix}addproduct\``
-        )
-    }
-    
-    let txt = `╔══════════════════════════╗\n`
-    txt += `      🛒 *${storeName}*\n`
-    txt += `╚══════════════════════════╝\n\n`
-    txt += `> *${products.length} Produk Tersedia*\n\n`
-    
-    txt += `┌─────────────────────────┐\n`
-    products.forEach((p, i) => {
-        const stock = p.stock === -1 ? '∞' : (p.stockItems?.length || p.stock || 0)
-        txt += `│ *${i+1}.* ${p.name}\n`
-        txt += `│    💰 Rp ${formatPrice(p.price)}\n`
-        txt += `│    📦 Stok: ${stock}\n`
-        if (p.description) txt += `│    📝 ${p.description.substring(0, 30)}${p.description.length > 30 ? '...' : ''}\n`
-        if (i < products.length - 1) txt += `│\n`
+    return sendWaListMenu({
+        text: menuText,
+        title: 'Pilih layanan',
+        artworkKey: 'store',
+        footer: 'Xeryuu Store • Digital services',
+        sections: [{ title: 'Layanan tersedia', rows: [
+            { title: '📱 NOKOS / OTP', description: 'Nomor virtual dan layanan SMS', id: \`\${prefix}nokos\` },
+            { title: '🎮 Top Up Game', description: 'Lihat harga dan pilih nominal', id: \`\${prefix}topup\` },
+            { title: '🖥️ Panel Pterodactyl', description: 'RAM, paket, harga, dan stok', id: \`\${prefix}panelmenu\` },
+            { title: '🤖 JadiBot', description: 'Pilih durasi paket Jadibot', id: \`\${prefix}jadibotmenu\` },
+            { title: '👥 Sewa Bot', description: 'Pilih masa aktif sewa bot', id: \`\${prefix}sewabomenu\` },
+            { title: '📦 Semua produk', description: 'Buka katalog dan stok produk', id: \`\${prefix}listproduk\` },
+            { title: '💳 Deposit saldo', description: 'Isi saldo untuk transaksi', id: \`\${prefix}deposit\` }
+        ] }],
+        fallbackText: \`\${menuText}\\n\\n\${prefix}nokos • \${prefix}topup • \${prefix}panelmenu • \${prefix}jadibotmenu • \${prefix}sewabomenu • \${prefix}listproduk • \${prefix}deposit\`
     })
-    txt += `└─────────────────────────┘\n\n`
-    
-    txt += `*━━━━ ᴄᴀʀᴀ ᴏʀᴅᴇʀ ━━━━*\n`
-    txt += `> Klik tombol di bawah atau ketik:\n`
-    txt += `> \`${m.prefix}order [nomor]\`\n`
-    txt += `> Contoh: \`${m.prefix}order 1\``
-    
-
-    let imageBuffer = null
-    if (hsAsset.has('images/nakano-store')) {
-        imageBuffer = (await hsAsset.buffer('images/nakano-store'))
-    }
-    
-    const productRows = products.map((p, i) => ({
-        title: `${i + 1}. ${p.name}`,
-        description: `💰 Rp ${formatPrice(p.price)} | 📦 ${p.stockItems?.length || p.stock || 0}`,
-        id: `${m.prefix}order ${i + 1}`
-    }))
-    
-    try {
-        const { prepareWAMessageMedia } = require('nakano')
-        
-        let headerMedia = null
-        if (imageBuffer) {
-            try {
-                headerMedia = await prepareWAMessageMedia({
-                    image: imageBuffer
-                }, {
-                    upload: sock.waUploadToServer
-                })
-            } catch (e) {}
-        }
-        
-        const interactiveButtons = [
-            {
-                name: 'single_select',
-                buttonParamsJson: JSON.stringify({
-                    title: '🛒 ᴘɪʟɪʜ ᴘʀᴏᴅᴜᴋ',
-                    sections: [{
-                        title: 'ᴅᴀꜰᴛᴀʀ ᴘʀᴏᴅᴜᴋ',
-                        rows: productRows
-                    }]
-                })
-            },
-            {
-                name: 'quick_reply',
-                buttonParamsJson: JSON.stringify({
-                    display_text: '💳 ʙᴇʟɪ ᴅᴇɴɢᴀɴ sᴀʟᴅᴏ',
-                    id: `${m.prefix}beliproduk`
-                })
-            },
-            {
-                name: 'quick_reply',
-                buttonParamsJson: JSON.stringify({
-                    display_text: '📊 ᴄᴇᴋ sᴛᴏᴋ',
-                    id: `${m.prefix}products`
-                })
-            }
-        ]
-        
-        const msg = generateWAMessageFromContent(m.chat, {
-            viewOnceMessage: {
-                message: {
-                    messageContextInfo: {
-                        deviceListMetadata: {},
-                        deviceListMetadataVersion: 2
-                    },
-                    interactiveMessage: proto.Message.InteractiveMessage.fromObject({
-                        body: proto.Message.InteractiveMessage.Body.fromObject({
-                            text: txt
-                        }),
-                        footer: proto.Message.InteractiveMessage.Footer.fromObject({
-                            text: `© ${storeName} | ${config?.bot?.name || 'Ourin-AI'}`
-                        }),
-                        header: proto.Message.InteractiveMessage.Header.fromObject({
-                            title: storeName,
-                            subtitle: `${products.length} Produk`,
-                            hasMediaAttachment: !!headerMedia,
-                            ...(headerMedia || {})
-                        }),
-                        nativeFlowMessage: proto.Message.InteractiveMessage.NativeFlowMessage.fromObject({
-                            buttons: interactiveButtons
-                        }),
-                        contextInfo: {
-                            forwardingScore: 9999,
-                            isForwarded: true,
-                            forwardedNewsletterMessageInfo: {
-                                newsletterJid: config?.saluran?.id || 'https://whatsapp.com/channel/0029VbDytkmBqbrF0rFKr12w',
-                                newsletterName: storeName,
-                                serverMessageId: 127
-                            }
-                        }
-                    })
-                }
-            }
-        }, { userJid: m.sender, quoted: m })
-        
-        await sock.relayMessage(m.chat, msg.message, { messageId: msg.key.id })
-        
-    } catch (btnError) {
-        console.error('[Store] Interactive button error:', btnError.message)
-        
-        if (imageBuffer) {
-            await sock.sendMessage(m.chat, {
-                image: imageBuffer,
-                caption: txt,
-                contextInfo: {
-                    forwardingScore: 9999,
-                    isForwarded: true,
-                    forwardedNewsletterMessageInfo: {
-                        newsletterJid: config?.saluran?.id || 'https://whatsapp.com/channel/0029VbDytkmBqbrF0rFKr12w',
-                        newsletterName: storeName,
-                        serverMessageId: 127
-                    }
-                }
-            }, { quoted: m })
-        } else {
-            await m.reply(txt)
-        }
-    }
 }
+break
+}`;
 
-function formatPrice(num) {
-    if (num >= 1000000) return (num/1000000).toFixed(1).replace('.0','') + 'jt'
-    if (num >= 1000) return (num/1000).toFixed(0) + 'rb'
-    return num.toLocaleString('id-ID')
-}
-
-module.exports = {
-    config: pluginConfig,
-    handler
-}
+export default createLegacyCommandPlugin({
+  name: "command:store",
+  commands: ["store"],
+  delegates: [],
+  source: legacySource,
+  fallbackIfUnmatched: false
+});

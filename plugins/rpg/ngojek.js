@@ -1,114 +1,105 @@
-const hsAsset = require('../../src/lib/assets')
-const { getDatabase } = require('../../src/lib/database')
-const { applyBonus, battleBonus, petLine } = require('../../src/lib/petHelper')
-const { addExpWithLevelCheck } = require('../../src/lib/levelHelper')
-const config = require('../../config')
-const path = require('path')
-const fs = require('fs')
+import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
 
-const pluginConfig = {
-    name: 'ngojek',
-    alias: ['ojek', 'gojek', 'ojol'],
-    category: 'rpg',
-    description: 'Ngojek untuk mendapat uang',
-    usage: '.ngojek',
-    example: '.ngojek',
-    isOwner: false,
-    isPremium: false,
-    isGroup: false,
-    isPrivate: false,
-    cooldown: 120,
-    energi: 1,
-    isEnabled: true
-}
+export const legacySource = `
+ switch (String(command || '').toLowerCase()) {
+case "ngojek":
+{
 
-let thumbRpg = null
-hsAsset.tryBuffer('images/nakano-rpg').then(b => { if (b) thumbRpg = b }).catch(() => {})
+      if (!global.db.erpg[m.sender].rpg) return replyV1(\`*Join RPG Terlebih Dahulu*\\n\\nketik _.joinrpg_\`)
+      if (!text) return replyV1(\`Contoh: \${command} lampung|Jakarta\\n\\n*PENJELASAN*\\n\${command} [dari]|[tujuan] / Lampung ke Jakarta\`)
+      if (global.db.erpg[m.sender].stamina < 1) return replyV1(\`Kamu Lemah, stamina kamu \${global.db.erpg[m.sender].stamina}%\\n\\nKetik _.heal_\`)
+      const arg1 = args.join(" ")
+      const arg2 = arg1.split("|")[0];
+      const arg3 = arg1.split("|")[1];
+      if (!arg2) return !0
+      if (!arg3) return !0
+      let hah = ["Udin", "Yono", "Agus", "Asep", "Yanto", "Ahmad", "Riski", "Ridho", "Egy", "Pegi", "Rehan", "Yanti", "Putri", "Rahma", "Ica", "Caca", "Ayu", "Rini", "Lani", "Cika", "Nisa", "Alya", "Fikri", "Edo", "Angga", "Putra", "Yahya", "Fahri", "Fadil", "Aldo", "Resky", "Bela", "Kiki", "Zaki", "Reza", "Kak gem", "Uni bakwan"]
+      let orgnya = hah[Math.floor(Math.random() * hah.length)]
+      let tk1 = \`\${arg3}
+⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
+⬛⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬛
+⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
+▫️▫️▫️▫️▫️▫️▫️▫️▫️▫️⬛⬜⬜⬛
+⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
+⬛⬜👤⬜⬜⬜⬜⬜⬅️🏍️⬜⬜⬜⬛
+⬛🌳🏠⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
+\${arg2}
 
-function getContextInfo(title = '🏍️ *ɴɢᴏᴊᴇᴋ*', body = 'Ojek Online') {
-    const saluranId = config.saluran?.id || 'https://whatsapp.com/channel/0029VbDytkmBqbrF0rFKr12w'
-    const saluranName = config.saluran?.name || config.bot?.name || 'Ourin-AI'
-    
-    const contextInfo = {
-        forwardingScore: 9999,
-        isForwarded: true,
-        forwardedNewsletterMessageInfo: {
-            newsletterJid: saluranId,
-            newsletterName: saluranName,
-            serverMessageId: 127
-        }
+*INFORMASI*
+Lokasi awal: \${arg2}
+Lokasi tujuan: \${arg3}
+
+\${orgnya}: 👤 (penumpang)
+Ojek: 🏍️ \${db.users[m.sender].nama}
+Status: Ojek sedang diperjalanan\`
+      let tk2 = \`\${arg3}
+⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
+⬛⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬛
+⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
+▫️▫️▫️▫️▫️▫️▫️▫️▫️▫️⬛⬜⬜⬛
+⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
+⬛⬜⬜⬜⬜🏍️➡️⬜⬜⬜⬜⬜⬜⬛
+⬛🌳🏠⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
+\${arg2}
+
+*INFORMASI*
+Lokasi awal: \${arg2}
+Lokasi tujuan: \${arg3}
+
+\${orgnya}: 👤 (penumpang)
+Ojek: 🏍️ \${db.users[m.sender].nama}
+Status: Mau ke lokasi tujuan (\${randomNomor(17, 22)}%)\`
+      let tk3 = \`\${arg3}
+⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
+⬛⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬛
+⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
+▫️▫️▫️▫️▫️▫️▫️▫️▫️▫️⬛⬆️⬜⬛
+⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛🏍️⬜⬛
+⬛⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬛
+⬛🌳🏠⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
+\${arg2}
+
+*INFORMASI*
+Lokasi awal: \${arg2}
+Lokasi tujuan: \${arg3}
+
+\${orgnya}: 👤 (penumpang)
+Ojek: 🏍️ \${db.users[m.sender].nama}
+Status: Mau ke lokasi tujuan (\${randomNomor(50, 57)}%)\`
+      let tk4 = \`\${arg3}
+⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
+⬛⬜👤🏍️⬜⬜⬜⬜⬜⬜⬜⬜⬜⬛
+⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
+▫️▫️▫️▫️▫️▫️▫️▫️▫️▫️⬛⬜⬜⬛
+⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
+⬛⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬛
+⬛🌳🏠⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
+\${arg2}
+
+*INFORMASI*
+Lokasi awal: \${arg2}
+Lokasi tujuan: \${arg3}
+Status: Sampai ke tujuan\`
+      let ong = randomNomor(500, 1000)
+      let tk5 = \`*BERHASIL NGOJEK*
+
+Informasi penumpang
+Nama: \${orgnya}
+Ongkos: \${toRupiah(ong)}
+
+Pendapatan Ngojek
+Nama: \${db.users[m.sender].nama}
+Money: \${toRupiah(ong)}\`
+      db.users[m.sender].saldo += ong
+      edit5(tk1, tk2, tk3, tk4, tk5)
     }
-    
-    
-    return contextInfo
-}
+break
+}`;
 
-async function handler(m, { sock }) {
-    const db = getDatabase()
-    const user = db.getUser(m.sender)
-    
-    if (!user.rpg) user.rpg = {}
-    
-    const staminaCost = 15
-    user.rpg.stamina = user.rpg.stamina ?? 100
-    
-    if (user.rpg.stamina < staminaCost) {
-        return m.reply(
-            `⚡ *sᴛᴀᴍɪɴᴀ ʜᴀʙɪs*\n\n` +
-            `> Butuh ${staminaCost} stamina untuk ngojek\n` +
-            `> Stamina kamu: ${user.rpg.stamina}`
-        )
-    }
-    
-    user.rpg.stamina -= staminaCost
-    
-    await m.react('🏍️')
-    
-    const orders = [
-        { type: '🍔 GoFood', distance: '2km', min: 5000, max: 15000 },
-        { type: '👤 GoRide', distance: '5km', min: 10000, max: 25000 },
-        { type: '📦 GoSend', distance: '3km', min: 8000, max: 20000 },
-        { type: '🛒 GoMart', distance: '4km', min: 12000, max: 30000 },
-        { type: '👥 GoRide Plus', distance: '10km', min: 20000, max: 50000 }
-    ]
-    
-    const order = orders[Math.floor(Math.random() * orders.length)]
-    const earning = Math.floor(Math.random() * (order.max - order.min + 1)) + order.min
-    const tips = Math.random() > 0.7 ? Math.floor(Math.random() * 5000) + 1000 : 0
-    const totalEarning = applyBonus(user, 'work', 'koin', earning + tips)
-    
-    await m.reply(`🏍️ *sᴇᴅᴀɴɢ ɴɢᴏᴊᴇᴋ...*\n\n> ${order.type} - ${order.distance}`)
-    await new Promise(r => setTimeout(r, 2500))
-    
-    user.koin = (user.koin || 0) + totalEarning
-    
-    const expGain = applyBonus(user, 'work', 'exp', Math.floor(totalEarning / 20))
-    const levelResult = await addExpWithLevelCheck(sock, m, db, user, expGain)
-    
-    db.save()
-    
-    await m.react('✅')
-    
-    let txt = `🏍️ *ɴɢᴏᴊᴇᴋ sᴇʟᴇsᴀɪ*\n\n`
-    txt += `╭┈┈⬡「 📋 *ᴏʀᴅᴇʀ* 」\n`
-    txt += `┃ 📱 Tipe: ${order.type}\n`
-    txt += `┃ 📍 Jarak: ${order.distance}\n`
-    txt += `┃ ─────────\n`
-    txt += `┃ 💵 Tarif: *+Rp ${earning.toLocaleString('id-ID')}*\n`
-    if (tips > 0) {
-        txt += `┃ 🎁 Tips: *+Rp ${tips.toLocaleString('id-ID')}*\n`
-    }
-    txt += `┃ 🚄 Exp: *+${expGain}*\n`
-    txt += `┃ ⚡ Stamina: *-${staminaCost}*\n`
-    txt += `╰┈┈┈┈┈┈┈┈⬡`
-    
-    await sock.sendMessage(m.chat, {
-        text: txt,
-        contextInfo: getContextInfo('🏍️ *ɴɢᴏᴊᴇᴋ*', `+Rp ${totalEarning.toLocaleString('id-ID')}`)
-    }, { quoted: m })
-}
-
-module.exports = {
-    config: pluginConfig,
-    handler
-}
+export default createLegacyCommandPlugin({
+  name: "command:ngojek",
+  commands: ["ngojek"],
+  delegates: [],
+  source: legacySource,
+  fallbackIfUnmatched: false
+});

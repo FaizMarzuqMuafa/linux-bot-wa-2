@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("fun/fun-cekalim", {"command": ["cekalim"], "category": "fun", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur cekalim (dari vanXone Anya-pack)"})

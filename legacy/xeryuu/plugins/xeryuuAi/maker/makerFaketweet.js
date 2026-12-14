@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("maker/maker-faketweet", {"command": ["faketweet"], "category": "maker", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur faketweet (dari vanXone Anya-pack)"})

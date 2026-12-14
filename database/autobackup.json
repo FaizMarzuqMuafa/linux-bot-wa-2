@@ -1,7 +1,0 @@
-{
-  "enabled": false,
-  "intervalMs": 3600000,
-  "intervalStr": "1h",
-  "lastBackup": null,
-  "backupCount": 0
-}

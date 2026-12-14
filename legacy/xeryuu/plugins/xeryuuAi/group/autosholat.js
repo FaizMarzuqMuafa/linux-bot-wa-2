@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("group/autosholat", {"command": ["setkota"], "category": "group", "owner": false, "group": true, "admin": true, "botAdmin": true, "desc": "Fitur setkota (dari vanXone Anya-pack)"})

@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("fun/fun-cektt", {"command": ["cekpentil"], "category": "fun", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur cekpentil (dari vanXone Anya-pack)"})

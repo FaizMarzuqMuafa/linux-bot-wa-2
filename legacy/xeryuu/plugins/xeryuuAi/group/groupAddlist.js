@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("group/group-addlist", {"command": ["addlist", "dellist", "list"], "category": "group", "owner": false, "group": true, "admin": true, "botAdmin": false, "desc": "Fitur addlist (dari vanXone Anya-pack)"})

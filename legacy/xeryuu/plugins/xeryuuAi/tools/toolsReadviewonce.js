@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("tools/tools-readviewonce", {"command": ["read"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur read (dari vanXone Anya-pack)"})

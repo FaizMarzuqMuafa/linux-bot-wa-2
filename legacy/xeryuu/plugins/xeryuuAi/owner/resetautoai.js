@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("owner/resetautoai", {"command": ["resetautoai"], "category": "owner", "owner": true, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur resetautoai (dari vanXone Anya-pack)"})

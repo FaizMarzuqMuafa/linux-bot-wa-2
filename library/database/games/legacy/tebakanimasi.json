@@ -1,0 +1,758 @@
+[
+ {
+  "track": "Let It Go",
+  "artist": "Idina Menzel",
+  "jawaban": "Frozen",
+  "level": 0
+ },
+ {
+  "track": "How Far I'll Go",
+  "artist": "Auli'i Cravalho",
+  "jawaban": "Moana",
+  "level": 0
+ },
+ {
+  "track": "You've Got a Friend in Me",
+  "artist": "Randy Newman",
+  "jawaban": "Toy Story",
+  "level": 0
+ },
+ {
+  "track": "Circle of Life",
+  "artist": "Carmen Twillie",
+  "jawaban": "The Lion King/Lion King/Raja Singa",
+  "level": 0
+ },
+ {
+  "track": "A Whole New World",
+  "artist": "Peabo Bryson",
+  "jawaban": "Aladdin",
+  "level": 0
+ },
+ {
+  "track": "Under the Sea",
+  "artist": "Samuel E. Wright",
+  "jawaban": "The Little Mermaid/Little Mermaid/Putri Duyung",
+  "level": 0
+ },
+ {
+  "track": "Remember Me",
+  "artist": "Miguel",
+  "jawaban": "Coco",
+  "level": 0
+ },
+ {
+  "track": "We Don't Talk About Bruno",
+  "artist": "Carolina Gaitan",
+  "jawaban": "Encanto",
+  "level": 0
+ },
+ {
+  "track": "Beauty and the Beast",
+  "artist": "Angela Lansbury",
+  "jawaban": "Beauty and the Beast",
+  "level": 0
+ },
+ {
+  "track": "I See the Light",
+  "artist": "Mandy Moore",
+  "jawaban": "Tangled/Rapunzel",
+  "level": 1
+ },
+ {
+  "track": "Reflection",
+  "artist": "Lea Salonga",
+  "jawaban": "Mulan",
+  "level": 1
+ },
+ {
+  "track": "Colors of the Wind",
+  "artist": "Judy Kuhn",
+  "jawaban": "Pocahontas",
+  "level": 1
+ },
+ {
+  "track": "The Bare Necessities",
+  "artist": "Phil Harris",
+  "jawaban": "The Jungle Book/Jungle Book",
+  "level": 1
+ },
+ {
+  "track": "You'll Be in My Heart",
+  "artist": "Phil Collins",
+  "jawaban": "Tarzan",
+  "level": 1
+ },
+ {
+  "track": "Go the Distance",
+  "artist": "Michael Bolton",
+  "jawaban": "Hercules",
+  "level": 1
+ },
+ {
+  "track": "Hakuna Matata",
+  "artist": "Jimmy Cliff",
+  "jawaban": "The Lion King/Lion King/Raja Singa",
+  "level": 1
+ },
+ {
+  "track": "Do You Want to Build a Snowman",
+  "artist": "Kristen Bell",
+  "jawaban": "Frozen",
+  "level": 1
+ },
+ {
+  "track": "You're Welcome",
+  "artist": "Dwayne Johnson",
+  "jawaban": "Moana",
+  "level": 1
+ },
+ {
+  "track": "Friend Like Me",
+  "artist": "Robin Williams",
+  "jawaban": "Aladdin",
+  "level": 1
+ },
+ {
+  "track": "Be Our Guest",
+  "artist": "Angela Lansbury",
+  "jawaban": "Beauty and the Beast",
+  "level": 1
+ },
+ {
+  "track": "Kiss the Girl",
+  "artist": "Samuel E. Wright",
+  "jawaban": "The Little Mermaid/Little Mermaid/Putri Duyung",
+  "level": 1
+ },
+ {
+  "track": "Surface Pressure",
+  "artist": "Jessica Darrow",
+  "jawaban": "Encanto",
+  "level": 1
+ },
+ {
+  "track": "Shiny",
+  "artist": "Jemaine Clement",
+  "jawaban": "Moana",
+  "level": 1
+ },
+ {
+  "track": "SpongeBob SquarePants",
+  "artist": "Patrick Pinney",
+  "jawaban": "SpongeBob SquarePants/SpongeBob",
+  "level": 1
+ },
+ {
+  "track": "I'm a Believer",
+  "artist": "Smash Mouth",
+  "jawaban": "Shrek",
+  "level": 2
+ },
+ {
+  "track": "Happy",
+  "artist": "Pharrell Williams",
+  "jawaban": "Despicable Me/Despicable Me 2/Minions",
+  "level": 2
+ },
+ {
+  "track": "I Like to Move It",
+  "artist": "Reel 2 Real",
+  "jawaban": "Madagascar",
+  "level": 2
+ },
+ {
+  "track": "Beyond the Sea",
+  "artist": "Bobby Darin",
+  "jawaban": "Finding Nemo",
+  "level": 2
+ },
+ {
+  "track": "Try Everything",
+  "artist": "Shakira",
+  "jawaban": "Zootopia/Zootropolis",
+  "level": 2
+ },
+ {
+  "track": "Can't Stop the Feeling",
+  "artist": "Justin Timberlake",
+  "jawaban": "Trolls",
+  "level": 2
+ },
+ {
+  "track": "Sunflower",
+  "artist": "Post Malone",
+  "jawaban": "Spider-Man Into the Spider-Verse/Into the Spider-Verse/Spider-Verse/Spider Verse",
+  "level": 2
+ },
+ {
+  "track": "Immortals",
+  "artist": "Fall Out Boy",
+  "jawaban": "Big Hero 6",
+  "level": 2
+ },
+ {
+  "track": "When You Wish Upon a Star",
+  "artist": "Cliff Edwards",
+  "jawaban": "Pinocchio",
+  "level": 2
+ },
+ {
+  "track": "Le Festin",
+  "artist": "Camille",
+  "jawaban": "Ratatouille",
+  "level": 2
+ },
+ {
+  "track": "Into the Unknown",
+  "artist": "Idina Menzel",
+  "jawaban": "Frozen 2/Frozen",
+  "level": 2
+ },
+ {
+  "track": "The Pink Panther Theme",
+  "artist": "Henry Mancini",
+  "jawaban": "The Pink Panther/Pink Panther",
+  "level": 2
+ },
+ {
+  "track": "Do You Want to Build a Snowman?",
+  "artist": "Kristen Bell",
+  "jawaban": "Frozen",
+  "level": 0
+ },
+ {
+  "track": "For the First Time in Forever",
+  "artist": "Kristen Bell",
+  "jawaban": "Frozen",
+  "level": 1
+ },
+ {
+  "track": "Show Yourself",
+  "artist": "Idina Menzel",
+  "jawaban": "Frozen 2/Frozen II",
+  "level": 2
+ },
+ {
+  "track": "Love Is an Open Door",
+  "artist": "Kristen Bell",
+  "jawaban": "Frozen",
+  "level": 1
+ },
+ {
+  "track": "We Know the Way",
+  "artist": "Opetaia Foa'i",
+  "jawaban": "Moana",
+  "level": 2
+ },
+ {
+  "track": "I Will Go Sailing No More",
+  "artist": "Randy Newman",
+  "jawaban": "Toy Story",
+  "level": 2
+ },
+ {
+  "track": "Strange Things",
+  "artist": "Randy Newman",
+  "jawaban": "Toy Story",
+  "level": 2
+ },
+ {
+  "track": "When She Loved Me",
+  "artist": "Sarah McLachlan",
+  "jawaban": "Toy Story 2",
+  "level": 2
+ },
+ {
+  "track": "We Belong Together",
+  "artist": "Randy Newman",
+  "jawaban": "Toy Story 3",
+  "level": 2
+ },
+ {
+  "track": "Can You Feel the Love Tonight",
+  "artist": "Elton John",
+  "jawaban": "The Lion King/Lion King/Raja Singa",
+  "level": 0
+ },
+ {
+  "track": "I Just Can't Wait to Be King",
+  "artist": "Jason Weaver",
+  "jawaban": "The Lion King/Lion King/Raja Singa",
+  "level": 1
+ },
+ {
+  "track": "Be Prepared",
+  "artist": "Jeremy Irons",
+  "jawaban": "The Lion King/Lion King/Raja Singa",
+  "level": 2
+ },
+ {
+  "track": "Prince Ali",
+  "artist": "Robin Williams",
+  "jawaban": "Aladdin",
+  "level": 1
+ },
+ {
+  "track": "Arabian Nights",
+  "artist": "Bruce Adler",
+  "jawaban": "Aladdin",
+  "level": 2
+ },
+ {
+  "track": "Beauty and the Beast",
+  "artist": "Celine Dion",
+  "jawaban": "Beauty and the Beast",
+  "level": 0
+ },
+ {
+  "track": "Belle",
+  "artist": "Paige O'Hara",
+  "jawaban": "Beauty and the Beast",
+  "level": 2
+ },
+ {
+  "track": "Part of Your World",
+  "artist": "Jodi Benson",
+  "jawaban": "The Little Mermaid/Little Mermaid",
+  "level": 1
+ },
+ {
+  "track": "Poor Unfortunate Souls",
+  "artist": "Pat Carroll",
+  "jawaban": "The Little Mermaid/Little Mermaid",
+  "level": 2
+ },
+ {
+  "track": "Just Around the Riverbend",
+  "artist": "Judy Kuhn",
+  "jawaban": "Pocahontas",
+  "level": 2
+ },
+ {
+  "track": "Reflection",
+  "artist": "Christina Aguilera",
+  "jawaban": "Mulan",
+  "level": 0
+ },
+ {
+  "track": "I'll Make a Man Out of You",
+  "artist": "Donny Osmond",
+  "jawaban": "Mulan",
+  "level": 1
+ },
+ {
+  "track": "Honor to Us All",
+  "artist": "Beth Fowler",
+  "jawaban": "Mulan",
+  "level": 2
+ },
+ {
+  "track": "Zero to Hero",
+  "artist": "Hercules Cast",
+  "jawaban": "Hercules",
+  "level": 2
+ },
+ {
+  "track": "I Won't Say (I'm in Love)",
+  "artist": "Susan Egan",
+  "jawaban": "Hercules",
+  "level": 2
+ },
+ {
+  "track": "Two Worlds",
+  "artist": "Phil Collins",
+  "jawaban": "Tarzan",
+  "level": 2
+ },
+ {
+  "track": "Strangers Like Me",
+  "artist": "Phil Collins",
+  "jawaban": "Tarzan",
+  "level": 2
+ },
+ {
+  "track": "Un Poco Loco",
+  "artist": "Anthony Gonzalez",
+  "jawaban": "Coco",
+  "level": 1
+ },
+ {
+  "track": "Proud Corazon",
+  "artist": "Coco Cast",
+  "jawaban": "Coco",
+  "level": 2
+ },
+ {
+  "track": "What Else Can I Do?",
+  "artist": "Stephanie Beatriz",
+  "jawaban": "Encanto",
+  "level": 1
+ },
+ {
+  "track": "The Family Madrigal",
+  "artist": "Encanto Cast",
+  "jawaban": "Encanto",
+  "level": 2
+ },
+ {
+  "track": "Dos Oruguitas",
+  "artist": "Sebastian Yatra",
+  "jawaban": "Encanto",
+  "level": 2
+ },
+ {
+  "track": "Real Gone",
+  "artist": "Sheryl Crow",
+  "jawaban": "Cars",
+  "level": 1
+ },
+ {
+  "track": "Life Is a Highway",
+  "artist": "Rascal Flatts",
+  "jawaban": "Cars",
+  "level": 0
+ },
+ {
+  "track": "Route 66",
+  "artist": "John Mayer",
+  "jawaban": "Cars",
+  "level": 2
+ },
+ {
+  "track": "Our Town",
+  "artist": "James Taylor",
+  "jawaban": "Cars",
+  "level": 2
+ },
+ {
+  "track": "Find Yourself",
+  "artist": "Brad Paisley",
+  "jawaban": "Cars 3",
+  "level": 2
+ },
+ {
+  "track": "Can't Stop the Feeling!",
+  "artist": "Justin Timberlake",
+  "jawaban": "Trolls",
+  "level": 0
+ },
+ {
+  "track": "True Colors",
+  "artist": "Anna Kendrick",
+  "jawaban": "Trolls",
+  "level": 2
+ },
+ {
+  "track": "Better When I'm Dancin'",
+  "artist": "Meghan Trainor",
+  "jawaban": "The Peanuts Movie",
+  "level": 2
+ },
+ {
+  "track": "All Star",
+  "artist": "Smash Mouth",
+  "jawaban": "Shrek",
+  "level": 0
+ },
+ {
+  "track": "Hallelujah",
+  "artist": "Rufus Wainwright",
+  "jawaban": "Shrek",
+  "level": 2
+ },
+ {
+  "track": "Holding Out for a Hero",
+  "artist": "Frou Frou",
+  "jawaban": "Shrek 2",
+  "level": 2
+ },
+ {
+  "track": "Accidentally in Love",
+  "artist": "Counting Crows",
+  "jawaban": "Shrek 2",
+  "level": 2
+ },
+ {
+  "track": "Fairytale",
+  "artist": "Sarah Brightman",
+  "jawaban": "Shrek",
+  "level": 2
+ },
+ {
+  "track": "I Like to Move It",
+  "artist": "Sacha Baron Cohen",
+  "jawaban": "Madagascar",
+  "level": 0
+ },
+ {
+  "track": "Kung Fu Fighting",
+  "artist": "CeeLo Green",
+  "jawaban": "Kung Fu Panda",
+  "level": 1
+ },
+ {
+  "track": "What's Up Danger",
+  "artist": "Blackway",
+  "jawaban": "Spider-Man: Into the Spider-Verse/Spider-Man Into the Spider-Verse/Spider Verse",
+  "level": 1
+ },
+ {
+  "track": "Familia",
+  "artist": "Nicki Minaj",
+  "jawaban": "Spider-Man: Into the Spider-Verse/Spider-Man Into the Spider-Verse/Spider Verse",
+  "level": 2
+ },
+ {
+  "track": "Calling",
+  "artist": "Metro Boomin",
+  "jawaban": "Spider-Man: Across the Spider-Verse/Across the Spider-Verse/Spider Verse",
+  "level": 2
+ },
+ {
+  "track": "Am I Dreaming",
+  "artist": "Metro Boomin",
+  "jawaban": "Spider-Man: Across the Spider-Verse/Across the Spider-Verse/Spider Verse",
+  "level": 2
+ },
+ {
+  "track": "Seal the Deal",
+  "artist": "Boyz II Men",
+  "jawaban": "The Lego Movie/Lego Movie",
+  "level": 2
+ },
+ {
+  "track": "Everything Is Awesome",
+  "artist": "Tegan and Sara",
+  "jawaban": "The Lego Movie/Lego Movie",
+  "level": 0
+ },
+ {
+  "track": "Tale as Old as Time",
+  "artist": "Angela Lansbury",
+  "jawaban": "Beauty and the Beast",
+  "level": 1
+ },
+ {
+  "track": "A Dream Is a Wish Your Heart Makes",
+  "artist": "Ilene Woods",
+  "jawaban": "Cinderella",
+  "level": 1
+ },
+ {
+  "track": "Bibbidi-Bobbidi-Boo",
+  "artist": "Verna Felton",
+  "jawaban": "Cinderella",
+  "level": 2
+ },
+ {
+  "track": "Once Upon a Dream",
+  "artist": "Mary Costa",
+  "jawaban": "Sleeping Beauty",
+  "level": 1
+ },
+ {
+  "track": "Some Day My Prince Will Come",
+  "artist": "Adriana Caselotti",
+  "jawaban": "Snow White and the Seven Dwarfs/Snow White",
+  "level": 2
+ },
+ {
+  "track": "Heigh-Ho",
+  "artist": "Disney",
+  "jawaban": "Snow White and the Seven Dwarfs/Snow White",
+  "level": 1
+ },
+ {
+  "track": "Whistle While You Work",
+  "artist": "Adriana Caselotti",
+  "jawaban": "Snow White and the Seven Dwarfs/Snow White",
+  "level": 2
+ },
+ {
+  "track": "I've Got No Strings",
+  "artist": "Dickie Jones",
+  "jawaban": "Pinocchio",
+  "level": 2
+ },
+ {
+  "track": "Bare Necessities",
+  "artist": "Phil Harris",
+  "jawaban": "The Jungle Book/Jungle Book",
+  "level": 0
+ },
+ {
+  "track": "I Wan'na Be Like You",
+  "artist": "Louis Prima",
+  "jawaban": "The Jungle Book/Jungle Book",
+  "level": 1
+ },
+ {
+  "track": "Trust in Me",
+  "artist": "Sterling Holloway",
+  "jawaban": "The Jungle Book/Jungle Book",
+  "level": 2
+ },
+ {
+  "track": "Everybody Wants to Be a Cat",
+  "artist": "Phil Harris",
+  "jawaban": "The Aristocats/Aristocats",
+  "level": 2
+ },
+ {
+  "track": "Supercalifragilisticexpialidocious",
+  "artist": "Julie Andrews",
+  "jawaban": "Mary Poppins",
+  "level": 1
+ },
+ {
+  "track": "A Spoonful of Sugar",
+  "artist": "Julie Andrews",
+  "jawaban": "Mary Poppins",
+  "level": 2
+ },
+ {
+  "track": "Let's Go Fly a Kite",
+  "artist": "Dick Van Dyke",
+  "jawaban": "Mary Poppins",
+  "level": 2
+ },
+ {
+  "track": "You Can Fly!",
+  "artist": "Disney",
+  "jawaban": "Peter Pan",
+  "level": 2
+ },
+ {
+  "track": "Heffalumps and Woozles",
+  "artist": "Winnie the Pooh",
+  "jawaban": "Winnie the Pooh",
+  "level": 2
+ },
+ {
+  "track": "Burning Love",
+  "artist": "Elvis Presley",
+  "jawaban": "Lilo & Stitch/Lilo and Stitch",
+  "level": 2
+ },
+ {
+  "track": "Hawaiian Roller Coaster Ride",
+  "artist": "Mark Keali'i Ho'omalu",
+  "jawaban": "Lilo & Stitch/Lilo and Stitch",
+  "level": 2
+ },
+ {
+  "track": "Out There",
+  "artist": "Tony Jay",
+  "jawaban": "The Hunchback of Notre Dame/Hunchback of Notre Dame",
+  "level": 2
+ },
+ {
+  "track": "God Help the Outcasts",
+  "artist": "Heidi Mollenhauer",
+  "jawaban": "The Hunchback of Notre Dame/Hunchback of Notre Dame",
+  "level": 2
+ },
+ {
+  "track": "Powerline",
+  "artist": "Tevin Campbell",
+  "jawaban": "A Goofy Movie",
+  "level": 2
+ },
+ {
+  "track": "I2I",
+  "artist": "Tevin Campbell",
+  "jawaban": "A Goofy Movie",
+  "level": 1
+ },
+ {
+  "track": "After Today",
+  "artist": "Aaron Lohr",
+  "jawaban": "A Goofy Movie",
+  "level": 2
+ },
+ {
+  "track": "Almost There",
+  "artist": "Anika Noni Rose",
+  "jawaban": "The Princess and the Frog/Princess and the Frog",
+  "level": 2
+ },
+ {
+  "track": "Down in New Orleans",
+  "artist": "Dr. John",
+  "jawaban": "The Princess and the Frog/Princess and the Frog",
+  "level": 2
+ },
+ {
+  "track": "When Will My Life Begin",
+  "artist": "Mandy Moore",
+  "jawaban": "Tangled",
+  "level": 1
+ },
+ {
+  "track": "Mother Knows Best",
+  "artist": "Donna Murphy",
+  "jawaban": "Tangled",
+  "level": 2
+ },
+ {
+  "track": "I've Got a Dream",
+  "artist": "Brad Garrett",
+  "jawaban": "Tangled",
+  "level": 2
+ },
+ {
+  "track": "Touch the Sky",
+  "artist": "Reese Witherspoon",
+  "jawaban": "Brave",
+  "level": 2
+ },
+ {
+  "track": "Learn Me Right",
+  "artist": "Birdy",
+  "jawaban": "Brave",
+  "level": 2
+ },
+ {
+  "track": "Fly",
+  "artist": "Nicki Minaj",
+  "jawaban": "Rio",
+  "level": 2
+ },
+ {
+  "track": "Real in Rio",
+  "artist": "Sergio Mendes",
+  "jawaban": "Rio",
+  "level": 2
+ },
+ {
+  "track": "Hot Wings",
+  "artist": "Rio Cast",
+  "jawaban": "Rio",
+  "level": 2
+ },
+ {
+  "track": "Test Drive",
+  "artist": "John Powell",
+  "jawaban": "How to Train Your Dragon",
+  "level": 2
+ },
+ {
+  "track": "Romantic Flight",
+  "artist": "John Powell",
+  "jawaban": "How to Train Your Dragon",
+  "level": 2
+ },
+ {
+  "track": "Car Wash",
+  "artist": "Christina Aguilera",
+  "jawaban": "Shark Tale",
+  "level": 2
+ },
+ {
+  "track": "One Jump Ahead",
+  "artist": "Brad Kane",
+  "jawaban": "Aladdin",
+  "level": 2
+ }
+]

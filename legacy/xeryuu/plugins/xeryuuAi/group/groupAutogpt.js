@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("group/group-autogpt", {"command": ["autoanya"], "category": "group", "owner": false, "group": true, "admin": true, "botAdmin": false, "desc": "Fitur autoanya (dari vanXone Anya-pack)"})

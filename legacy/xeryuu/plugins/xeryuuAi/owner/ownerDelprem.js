@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("owner/owner-delprem", {"command": ["delpremuser"], "category": "owner", "owner": true, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur delpremuser (dari vanXone Anya-pack)"})

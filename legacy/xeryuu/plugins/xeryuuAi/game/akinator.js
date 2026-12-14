@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("game/akinator", {"command": ["akinator"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur akinator (dari vanXone Anya-pack)"})

@@ -1,0 +1,20 @@
+// Salin file ini ke kategori yang sesuai, lalu beri nama baru dengan ekstensi .js.
+// Contoh: plugins/tools/cekcontoh.js
+export default {
+  name: 'cekcontoh',
+  commands: ['cekcontoh'],
+  async execute({ replyV1, reply, args = [], text = '', prefix = '.', m, conn }) {
+    const send = typeof replyV1 === 'function' ? replyV1 : reply;
+    if (typeof send !== 'function') {
+      throw new TypeError('Fungsi reply tidak tersedia untuk plugin cekcontoh.');
+    }
+
+    if (!String(text || '').trim()) {
+      await send(`Contoh: ${prefix}cekcontoh halo`);
+      return true;
+    }
+
+    await send(`Plugin aktif. Argumen: ${args.join(' ') || text}`);
+    return true;
+  }
+};

@@ -1,0 +1,136 @@
+
+import * as cheerio from 'cheerio'
+
+const SITE = 'https://alqanime.net'
+
+const headers = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36',
+  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+  'Accept-Language': 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7',
+  'Referer': SITE + '/'
+}
+
+async function getHTML(url) {
+  const res = await fetch(url, {
+    headers,
+    timeout: 30000
+  })
+
+  if (!res.ok)
+    throw new Error(`HTTP ${res.status}`)
+
+  return await res.text()
+}
+
+export async function getLatest() {
+  const html = await getHTML(SITE + '/')
+  const $ = cheerio.load(html)
+
+  const results = []
+  const seen = new Set()
+
+  let section = null
+
+  $('h1, h2, h3, h4, h5, h6').each((i, el) => {
+    const text = $(el).text().trim().toLowerCase()
+
+    if (
+      text.includes('rilisan terbaru') &&
+      !section
+    ) {
+      section = $(el)
+    }
+  })
+
+  let container = section
+
+  if (section && section.length) {
+    for (let i = 0; i < 4; i++) {
+      if (
+        container.parent().length &&
+        container.parent().find('a').length >= 3
+      ) {
+        container = container.parent()
+        break
+      }
+
+      container = container.parent()
+    }
+  }
+
+  const links = container && container.length
+    ? container.find('a[href]')
+    : $('a[href]')
+
+  links.each((i, el) => {
+    const a = $(el)
+
+    const href = a.attr('href')
+    if (!href)
+      return
+
+    let url
+
+    try {
+      url = new URL(href, SITE).href
+    } catch {
+      return
+    }
+
+    if (!url.startsWith(SITE))
+      return
+
+    if (
+      url === SITE ||
+      url === SITE + '/' ||
+      url.includes('/category/') ||
+      url.includes('/genre/') ||
+      url.includes('/season/') ||
+      url.includes('/studio/') ||
+      url.includes('/page/') ||
+      url.includes('/tag/') ||
+      url.includes('/jadwal-rilis') ||
+      url.includes('/advanced-search')
+    ) {
+      return
+    }
+
+    const title = a.text()
+      .replace(/\s+/g, ' ')
+      .trim()
+
+    if (!title)
+      return
+
+    if (
+      title.length < 3 ||
+      title.toLowerCase() === 'lihat semua'
+    ) {
+      return
+    }
+
+    if (seen.has(url))
+      return
+
+    seen.add(url)
+
+    const parent = a.closest('article, li, .bs, .bsx, .item')
+
+    const poster =
+      parent.find('img').first().attr('src') ||
+      parent.find('img').first().attr('data-src') ||
+      ''
+
+    results.push({
+      title,
+      url,
+      poster
+    })
+  })
+
+  return results.slice(0, 30)
+}
+
+export default {
+  getLatest
+};

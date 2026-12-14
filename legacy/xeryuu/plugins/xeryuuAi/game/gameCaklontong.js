@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("game/game-caklontong", {"command": ["caklontong"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur caklontong (dari vanXone Anya-pack)"})

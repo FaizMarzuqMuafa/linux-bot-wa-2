@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("game/game-tebakkata", {"command": ["tk"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur tk (dari vanXone Anya-pack)"})

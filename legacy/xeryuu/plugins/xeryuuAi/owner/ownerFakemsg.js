@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("owner/owner-fakemsg", {"command": ["fakemsg"], "category": "owner", "owner": false, "group": true, "admin": false, "botAdmin": false, "desc": "Fitur fakemsg (dari vanXone Anya-pack)"})

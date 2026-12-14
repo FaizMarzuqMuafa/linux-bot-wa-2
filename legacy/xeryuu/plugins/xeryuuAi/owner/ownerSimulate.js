@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("owner/owner-simulate", {"command": ["simulasi", "simulate"], "category": "owner", "owner": true, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur simulate (dari vanXone Anya-pack)"})

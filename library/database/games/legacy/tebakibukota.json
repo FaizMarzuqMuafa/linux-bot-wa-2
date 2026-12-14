@@ -1,0 +1,572 @@
+[
+  {
+    "soal": "Apa ibu kota negara *Indonesia*?",
+    "jawaban": "jakarta",
+    "negara": "Indonesia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Jepang*?",
+    "jawaban": "tokyo/tokio",
+    "negara": "Jepang"
+  },
+  {
+    "soal": "Apa ibu kota negara *Prancis*?",
+    "jawaban": "paris",
+    "negara": "Prancis"
+  },
+  {
+    "soal": "Apa ibu kota negara *Inggris*?",
+    "jawaban": "london",
+    "negara": "Inggris"
+  },
+  {
+    "soal": "Apa ibu kota negara *Jerman*?",
+    "jawaban": "berlin",
+    "negara": "Jerman"
+  },
+  {
+    "soal": "Apa ibu kota negara *Italia*?",
+    "jawaban": "roma/rome",
+    "negara": "Italia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Spanyol*?",
+    "jawaban": "madrid",
+    "negara": "Spanyol"
+  },
+  {
+    "soal": "Apa ibu kota negara *Mesir*?",
+    "jawaban": "kairo/cairo",
+    "negara": "Mesir"
+  },
+  {
+    "soal": "Apa ibu kota negara *Thailand*?",
+    "jawaban": "bangkok",
+    "negara": "Thailand"
+  },
+  {
+    "soal": "Apa ibu kota negara *Malaysia*?",
+    "jawaban": "kuala lumpur",
+    "negara": "Malaysia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Singapura*?",
+    "jawaban": "singapura/singapore",
+    "negara": "Singapura"
+  },
+  {
+    "soal": "Apa ibu kota negara *Filipina*?",
+    "jawaban": "manila",
+    "negara": "Filipina"
+  },
+  {
+    "soal": "Apa ibu kota negara *Vietnam*?",
+    "jawaban": "hanoi",
+    "negara": "Vietnam"
+  },
+  {
+    "soal": "Apa ibu kota negara *Korea Selatan*?",
+    "jawaban": "seoul",
+    "negara": "Korea Selatan"
+  },
+  {
+    "soal": "Apa ibu kota negara *Korea Utara*?",
+    "jawaban": "pyongyang",
+    "negara": "Korea Utara"
+  },
+  {
+    "soal": "Apa ibu kota negara *India*?",
+    "jawaban": "new delhi/delhi",
+    "negara": "India"
+  },
+  {
+    "soal": "Apa ibu kota negara *Tiongkok*?",
+    "jawaban": "beijing/peking",
+    "negara": "Tiongkok"
+  },
+  {
+    "soal": "Apa ibu kota negara *Australia*?",
+    "jawaban": "canberra",
+    "negara": "Australia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Kanada*?",
+    "jawaban": "ottawa",
+    "negara": "Kanada"
+  },
+  {
+    "soal": "Apa ibu kota negara *Brasil*?",
+    "jawaban": "brasilia",
+    "negara": "Brasil"
+  },
+  {
+    "soal": "Apa ibu kota negara *Argentina*?",
+    "jawaban": "buenos aires",
+    "negara": "Argentina"
+  },
+  {
+    "soal": "Apa ibu kota negara *Rusia*?",
+    "jawaban": "moskow/moskwa/moscow",
+    "negara": "Rusia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Turki*?",
+    "jawaban": "ankara",
+    "negara": "Turki"
+  },
+  {
+    "soal": "Apa ibu kota negara *Arab Saudi*?",
+    "jawaban": "riyadh/riyad",
+    "negara": "Arab Saudi"
+  },
+  {
+    "soal": "Apa ibu kota negara *Belanda*?",
+    "jawaban": "amsterdam",
+    "negara": "Belanda"
+  },
+  {
+    "soal": "Apa ibu kota negara *Portugal*?",
+    "jawaban": "lisboa/lisbon",
+    "negara": "Portugal"
+  },
+  {
+    "soal": "Apa ibu kota negara *Yunani*?",
+    "jawaban": "athena/athens",
+    "negara": "Yunani"
+  },
+  {
+    "soal": "Apa ibu kota negara *Kuba*?",
+    "jawaban": "havana",
+    "negara": "Kuba"
+  },
+  {
+    "soal": "Apa ibu kota negara *Peru*?",
+    "jawaban": "lima",
+    "negara": "Peru"
+  },
+  {
+    "soal": "Apa ibu kota negara *Maroko*?",
+    "jawaban": "rabat",
+    "negara": "Maroko"
+  },
+  {
+    "soal": "Apa ibu kota negara *Kenya*?",
+    "jawaban": "nairobi",
+    "negara": "Kenya"
+  },
+  {
+    "soal": "Apa ibu kota negara *Pakistan*?",
+    "jawaban": "islamabad",
+    "negara": "Pakistan"
+  },
+  {
+    "soal": "Apa ibu kota negara *Bangladesh*?",
+    "jawaban": "dhaka",
+    "negara": "Bangladesh"
+  },
+  {
+    "soal": "Apa ibu kota negara *Myanmar*?",
+    "jawaban": "naypyidaw/nay pyi taw",
+    "negara": "Myanmar"
+  },
+  {
+    "soal": "Apa ibu kota negara *Kamboja*?",
+    "jawaban": "phnom penh",
+    "negara": "Kamboja"
+  },
+  {
+    "soal": "Apa ibu kota negara *Laos*?",
+    "jawaban": "vientiane",
+    "negara": "Laos"
+  },
+  {
+    "soal": "Apa ibu kota negara *Brunei Darussalam*?",
+    "jawaban": "bandar seri begawan",
+    "negara": "Brunei Darussalam"
+  },
+  {
+    "soal": "Apa ibu kota negara *Timor Leste*?",
+    "jawaban": "dili",
+    "negara": "Timor Leste"
+  },
+  {
+    "soal": "Apa ibu kota negara *Selandia Baru*?",
+    "jawaban": "wellington",
+    "negara": "Selandia Baru"
+  },
+  {
+    "soal": "Apa ibu kota negara *Meksiko*?",
+    "jawaban": "mexico city/kota meksiko/meksiko",
+    "negara": "Meksiko"
+  },
+  {
+    "soal": "Apa ibu kota negara *Chili*?",
+    "jawaban": "santiago",
+    "negara": "Chili"
+  },
+  {
+    "soal": "Apa ibu kota negara *Kolombia*?",
+    "jawaban": "bogota",
+    "negara": "Kolombia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Venezuela*?",
+    "jawaban": "caracas",
+    "negara": "Venezuela"
+  },
+  {
+    "soal": "Apa ibu kota negara *Swedia*?",
+    "jawaban": "stockholm",
+    "negara": "Swedia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Norwegia*?",
+    "jawaban": "oslo",
+    "negara": "Norwegia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Finlandia*?",
+    "jawaban": "helsinki",
+    "negara": "Finlandia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Denmark*?",
+    "jawaban": "kopenhagen/copenhagen",
+    "negara": "Denmark"
+  },
+  {
+    "soal": "Apa ibu kota negara *Swiss*?",
+    "jawaban": "bern/berne",
+    "negara": "Swiss"
+  },
+  {
+    "soal": "Apa ibu kota negara *Austria*?",
+    "jawaban": "wina/vienna",
+    "negara": "Austria"
+  },
+  {
+    "soal": "Apa ibu kota negara *Polandia*?",
+    "jawaban": "warsawa/warsaw",
+    "negara": "Polandia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Ukraina*?",
+    "jawaban": "kyiv/kiev",
+    "negara": "Ukraina"
+  },
+  {
+    "soal": "Apa ibu kota negara *Irlandia*?",
+    "jawaban": "dublin",
+    "negara": "Irlandia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Belgia*?",
+    "jawaban": "brussel/bruxelles/brussels",
+    "negara": "Belgia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Afrika Selatan*?",
+    "jawaban": "pretoria",
+    "negara": "Afrika Selatan"
+  },
+  {
+    "soal": "Apa ibu kota negara *Nigeria*?",
+    "jawaban": "abuja",
+    "negara": "Nigeria"
+  },
+  {
+    "soal": "Apa ibu kota negara *Ethiopia*?",
+    "jawaban": "addis ababa",
+    "negara": "Ethiopia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Iran*?",
+    "jawaban": "teheran/tehran",
+    "negara": "Iran"
+  },
+  {
+    "soal": "Apa ibu kota negara *Irak*?",
+    "jawaban": "baghdad/bagdad",
+    "negara": "Irak"
+  },
+  {
+    "soal": "Apa ibu kota negara *Yordania*?",
+    "jawaban": "amman",
+    "negara": "Yordania"
+  },
+  {
+    "soal": "Apa ibu kota negara *Qatar*?",
+    "jawaban": "doha",
+    "negara": "Qatar"
+  },
+  {
+    "soal": "Apa ibu kota negara *Uni Emirat Arab*?",
+    "jawaban": "abu dhabi",
+    "negara": "Uni Emirat Arab"
+  },
+  {
+    "soal": "Apa ibu kota negara *Afghanistan*?",
+    "jawaban": "kabul",
+    "negara": "Afghanistan"
+  },
+  {
+    "soal": "Apa ibu kota negara *Nepal*?",
+    "jawaban": "kathmandu",
+    "negara": "Nepal"
+  },
+  {
+    "soal": "Apa ibu kota negara *Sri Lanka*?",
+    "jawaban": "kolombo/colombo/sri jayawardenapura kotte",
+    "negara": "Sri Lanka"
+  },
+  {
+    "soal": "Apa ibu kota negara *Hongaria*?",
+    "jawaban": "budapest",
+    "negara": "Hongaria"
+  },
+  {
+    "soal": "Apa ibu kota negara *Ceko*?",
+    "jawaban": "praha/prague",
+    "negara": "Ceko"
+  },
+  {
+    "soal": "Apa ibu kota negara *Rumania*?",
+    "jawaban": "bukares/bucharest",
+    "negara": "Rumania"
+  },
+  {
+    "soal": "Apa ibu kota negara *Ghana*?",
+    "jawaban": "accra",
+    "negara": "Ghana"
+  },
+  {
+    "soal": "Apa ibu kota negara *Uruguay*?",
+    "jawaban": "montevideo",
+    "negara": "Uruguay"
+  },
+  {
+    "soal": "Apa ibu kota negara *Ekuador*?",
+    "jawaban": "quito",
+    "negara": "Ekuador"
+  },
+  {
+    "soal": "Apa ibu kota negara *Bolivia*?",
+    "jawaban": "sucre/la paz",
+    "negara": "Bolivia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Islandia*?",
+    "jawaban": "reykjavik",
+    "negara": "Islandia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Mongolia*?",
+    "jawaban": "ulaanbaatar/ulan bator",
+    "negara": "Mongolia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Kazakhstan*?",
+    "jawaban": "astana/nur-sultan",
+    "negara": "Kazakhstan"
+  },
+  {
+    "soal": "Apa ibu kota negara *Uzbekistan*?",
+    "jawaban": "tashkent/taskent",
+    "negara": "Uzbekistan"
+  },
+  {
+    "soal": "Apa ibu kota negara *Suriah*?",
+    "jawaban": "damaskus/damascus",
+    "negara": "Suriah"
+  },
+  {
+    "soal": "Apa ibu kota negara *Lebanon*?",
+    "jawaban": "beirut",
+    "negara": "Lebanon"
+  },
+  {
+    "soal": "Apa ibu kota negara *Kuwait*?",
+    "jawaban": "kuwait city/kota kuwait/kuwait",
+    "negara": "Kuwait"
+  },
+  {
+    "soal": "Apa ibu kota negara *Oman*?",
+    "jawaban": "muskat/muscat",
+    "negara": "Oman"
+  },
+  {
+    "soal": "Apa ibu kota negara *Yaman*?",
+    "jawaban": "sanaa",
+    "negara": "Yaman"
+  },
+  {
+    "soal": "Apa ibu kota negara *Bahrain*?",
+    "jawaban": "manama",
+    "negara": "Bahrain"
+  },
+  {
+    "soal": "Apa ibu kota negara *Maladewa*?",
+    "jawaban": "male",
+    "negara": "Maladewa"
+  },
+  {
+    "soal": "Apa ibu kota negara *Libya*?",
+    "jawaban": "tripoli",
+    "negara": "Libya"
+  },
+  {
+    "soal": "Apa ibu kota negara *Tunisia*?",
+    "jawaban": "tunis",
+    "negara": "Tunisia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Aljazair*?",
+    "jawaban": "aljir/algiers",
+    "negara": "Aljazair"
+  },
+  {
+    "soal": "Apa ibu kota negara *Sudan*?",
+    "jawaban": "khartoum/khartum",
+    "negara": "Sudan"
+  },
+  {
+    "soal": "Apa ibu kota negara *Tanzania*?",
+    "jawaban": "dodoma",
+    "negara": "Tanzania"
+  },
+  {
+    "soal": "Apa ibu kota negara *Uganda*?",
+    "jawaban": "kampala",
+    "negara": "Uganda"
+  },
+  {
+    "soal": "Apa ibu kota negara *Angola*?",
+    "jawaban": "luanda",
+    "negara": "Angola"
+  },
+  {
+    "soal": "Apa ibu kota negara *Senegal*?",
+    "jawaban": "dakar",
+    "negara": "Senegal"
+  },
+  {
+    "soal": "Apa ibu kota negara *Kamerun*?",
+    "jawaban": "yaounde",
+    "negara": "Kamerun"
+  },
+  {
+    "soal": "Apa ibu kota negara *Zimbabwe*?",
+    "jawaban": "harare",
+    "negara": "Zimbabwe"
+  },
+  {
+    "soal": "Apa ibu kota negara *Zambia*?",
+    "jawaban": "lusaka",
+    "negara": "Zambia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Madagaskar*?",
+    "jawaban": "antananarivo",
+    "negara": "Madagaskar"
+  },
+  {
+    "soal": "Apa ibu kota negara *Bulgaria*?",
+    "jawaban": "sofia",
+    "negara": "Bulgaria"
+  },
+  {
+    "soal": "Apa ibu kota negara *Serbia*?",
+    "jawaban": "beograd/belgrade",
+    "negara": "Serbia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Kroasia*?",
+    "jawaban": "zagreb",
+    "negara": "Kroasia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Slovenia*?",
+    "jawaban": "ljubljana",
+    "negara": "Slovenia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Slowakia*?",
+    "jawaban": "bratislava",
+    "negara": "Slowakia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Lituania*?",
+    "jawaban": "vilnius",
+    "negara": "Lituania"
+  },
+  {
+    "soal": "Apa ibu kota negara *Latvia*?",
+    "jawaban": "riga",
+    "negara": "Latvia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Estonia*?",
+    "jawaban": "tallinn",
+    "negara": "Estonia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Luksemburg*?",
+    "jawaban": "luksemburg/luxembourg",
+    "negara": "Luksemburg"
+  },
+  {
+    "soal": "Apa ibu kota negara *Malta*?",
+    "jawaban": "valletta",
+    "negara": "Malta"
+  },
+  {
+    "soal": "Apa ibu kota negara *Siprus*?",
+    "jawaban": "nikosia/nicosia",
+    "negara": "Siprus"
+  },
+  {
+    "soal": "Apa ibu kota negara *Albania*?",
+    "jawaban": "tirana",
+    "negara": "Albania"
+  },
+  {
+    "soal": "Apa ibu kota negara *Georgia*?",
+    "jawaban": "tbilisi",
+    "negara": "Georgia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Armenia*?",
+    "jawaban": "yerevan",
+    "negara": "Armenia"
+  },
+  {
+    "soal": "Apa ibu kota negara *Azerbaijan*?",
+    "jawaban": "baku",
+    "negara": "Azerbaijan"
+  },
+  {
+    "soal": "Apa ibu kota negara *Panama*?",
+    "jawaban": "panama city/kota panama/panama",
+    "negara": "Panama"
+  },
+  {
+    "soal": "Apa ibu kota negara *Paraguay*?",
+    "jawaban": "asuncion",
+    "negara": "Paraguay"
+  },
+  {
+    "soal": "Apa ibu kota negara *Jamaika*?",
+    "jawaban": "kingston",
+    "negara": "Jamaika"
+  },
+  {
+    "soal": "Apa ibu kota negara *Fiji*?",
+    "jawaban": "suva",
+    "negara": "Fiji"
+  },
+  {
+    "soal": "Apa ibu kota negara *Papua Nugini*?",
+    "jawaban": "port moresby",
+    "negara": "Papua Nugini"
+  }
+]

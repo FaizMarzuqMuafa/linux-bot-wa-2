@@ -1,0 +1,15 @@
+{
+  "provider": "VIPayment",
+  "scope": "all",
+  "updatedAt": 1790355356394,
+  "data": [
+    {
+      "code": "FF70",
+      "name": "Free Fire 70 Diamonds",
+      "price": {
+        "basic": 1000
+      },
+      "status": "available"
+    }
+  ]
+}

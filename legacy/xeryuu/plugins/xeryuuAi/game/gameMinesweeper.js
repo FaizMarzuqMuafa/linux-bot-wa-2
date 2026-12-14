@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("game/game-minesweeper", {"command": ["sweeper"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur sweeper (dari vanXone Anya-pack)"})

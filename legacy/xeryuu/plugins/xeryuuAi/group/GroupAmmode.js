@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("group/Group-ammode", {"command": ["ammode", "modeam", "groupammode"], "category": "group", "owner": true, "group": true, "admin": false, "botAdmin": false, "desc": "Fitur ammode (dari vanXone Anya-pack)"})

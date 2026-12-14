@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("maker/maker-quote", {"command": ["quote"], "category": "maker", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur quote (dari vanXone Anya-pack)"})

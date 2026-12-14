@@ -1,0 +1,33 @@
+# Local credentials and machine-specific configuration
+authen.js
+.env
+.env.*
+
+# Runtime/session data
+connection/
+session/
+sessions/
+node_modules/
+update-staging/
+update-backups/
+.xeryuu-update-base/
+xeryuu-update-base/
+.xeryuu-update-state.json
+
+# Local-only files excluded by updater distribution
+settings.js
+index.js
+qris.jpg
+
+# Local signature file downloaded/generated only by release workflow
+.xeryuu-update.sig
+
+# Local password hashes (per-instance)
+
+# Encrypted Telegram MTProto account session
+database/telegram-bridge.session.enc
+database/telegram-bridge.session.enc.tmp
+
+# Private key rilis TIDAK boleh masuk repo/zip
+*.pem
+*release-private*

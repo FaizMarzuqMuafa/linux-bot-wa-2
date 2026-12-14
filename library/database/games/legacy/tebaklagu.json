@@ -1,0 +1,2786 @@
+[
+ {
+  "track": "Shape of You",
+  "artist": "Ed Sheeran",
+  "jawaban": "Shape of You",
+  "level": 0
+ },
+ {
+  "track": "Despacito",
+  "artist": "Luis Fonsi",
+  "jawaban": "Despacito",
+  "level": 0
+ },
+ {
+  "track": "Someone Like You",
+  "artist": "Adele",
+  "jawaban": "Someone Like You",
+  "level": 0
+ },
+ {
+  "track": "Blinding Lights",
+  "artist": "The Weeknd",
+  "jawaban": "Blinding Lights",
+  "level": 0
+ },
+ {
+  "track": "Believer",
+  "artist": "Imagine Dragons",
+  "jawaban": "Believer",
+  "level": 0
+ },
+ {
+  "track": "Gangnam Style",
+  "artist": "PSY",
+  "jawaban": "Gangnam Style",
+  "level": 0
+ },
+ {
+  "track": "Sial",
+  "artist": "Mahalini",
+  "jawaban": "Sial",
+  "level": 0
+ },
+ {
+  "track": "Hati-Hati di Jalan",
+  "artist": "Tulus",
+  "jawaban": "Hati-Hati di Jalan",
+  "level": 0
+ },
+ {
+  "track": "Sephia",
+  "artist": "Sheila On 7",
+  "jawaban": "Sephia",
+  "level": 0
+ },
+ {
+  "track": "Bohemian Rhapsody",
+  "artist": "Queen",
+  "jawaban": "Bohemian Rhapsody",
+  "level": 0
+ },
+ {
+  "track": "Dynamite",
+  "artist": "BTS",
+  "jawaban": "Dynamite",
+  "level": 0
+ },
+ {
+  "track": "Uptown Funk",
+  "artist": "Mark Ronson",
+  "jawaban": "Uptown Funk",
+  "level": 0
+ },
+ {
+  "track": "Perfect",
+  "artist": "Ed Sheeran",
+  "jawaban": "Perfect",
+  "level": 0
+ },
+ {
+  "track": "Lathi",
+  "artist": "Weird Genius",
+  "jawaban": "Lathi",
+  "level": 0
+ },
+ {
+  "track": "Rolling in the Deep",
+  "artist": "Adele",
+  "jawaban": "Rolling in the Deep",
+  "level": 1
+ },
+ {
+  "track": "Counting Stars",
+  "artist": "OneRepublic",
+  "jawaban": "Counting Stars",
+  "level": 1
+ },
+ {
+  "track": "Closer",
+  "artist": "The Chainsmokers",
+  "jawaban": "Closer",
+  "level": 1
+ },
+ {
+  "track": "Havana",
+  "artist": "Camila Cabello",
+  "jawaban": "Havana",
+  "level": 1
+ },
+ {
+  "track": "Let Her Go",
+  "artist": "Passenger",
+  "jawaban": "Let Her Go",
+  "level": 1
+ },
+ {
+  "track": "Levitating",
+  "artist": "Dua Lipa",
+  "jawaban": "Levitating",
+  "level": 1
+ },
+ {
+  "track": "Bad Guy",
+  "artist": "Billie Eilish",
+  "jawaban": "Bad Guy",
+  "level": 1
+ },
+ {
+  "track": "Viva La Vida",
+  "artist": "Coldplay",
+  "jawaban": "Viva La Vida",
+  "level": 1
+ },
+ {
+  "track": "In the End",
+  "artist": "Linkin Park",
+  "jawaban": "In the End",
+  "level": 1
+ },
+ {
+  "track": "Numb",
+  "artist": "Linkin Park",
+  "jawaban": "Numb",
+  "level": 1
+ },
+ {
+  "track": "Manusia Kuat",
+  "artist": "Tulus",
+  "jawaban": "Manusia Kuat",
+  "level": 1
+ },
+ {
+  "track": "Menunggu Kamu",
+  "artist": "Anji",
+  "jawaban": "Menunggu Kamu",
+  "level": 1
+ },
+ {
+  "track": "Kangen",
+  "artist": "Dewa 19",
+  "jawaban": "Kangen",
+  "level": 1
+ },
+ {
+  "track": "Mantan Terindah",
+  "artist": "Kahitna",
+  "jawaban": "Mantan Terindah",
+  "level": 1
+ },
+ {
+  "track": "Cinta Luar Biasa",
+  "artist": "Andmesh",
+  "jawaban": "Cinta Luar Biasa",
+  "level": 1
+ },
+ {
+  "track": "Separuh Aku",
+  "artist": "NOAH",
+  "jawaban": "Separuh Aku",
+  "level": 1
+ },
+ {
+  "track": "Butter",
+  "artist": "BTS",
+  "jawaban": "Butter",
+  "level": 1
+ },
+ {
+  "track": "How You Like That",
+  "artist": "BLACKPINK",
+  "jawaban": "How You Like That",
+  "level": 1
+ },
+ {
+  "track": "Kill This Love",
+  "artist": "BLACKPINK",
+  "jawaban": "Kill This Love",
+  "level": 1
+ },
+ {
+  "track": "See You Again",
+  "artist": "Wiz Khalifa",
+  "jawaban": "See You Again",
+  "level": 1
+ },
+ {
+  "track": "Thinking Out Loud",
+  "artist": "Ed Sheeran",
+  "jawaban": "Thinking Out Loud",
+  "level": 1
+ },
+ {
+  "track": "Radioactive",
+  "artist": "Imagine Dragons",
+  "jawaban": "Radioactive",
+  "level": 1
+ },
+ {
+  "track": "Smells Like Teen Spirit",
+  "artist": "Nirvana",
+  "jawaban": "Smells Like Teen Spirit",
+  "level": 2
+ },
+ {
+  "track": "Billie Jean",
+  "artist": "Michael Jackson",
+  "jawaban": "Billie Jean",
+  "level": 2
+ },
+ {
+  "track": "Lose Yourself",
+  "artist": "Eminem",
+  "jawaban": "Lose Yourself",
+  "level": 2
+ },
+ {
+  "track": "Yellow",
+  "artist": "Coldplay",
+  "jawaban": "Yellow",
+  "level": 2
+ },
+ {
+  "track": "Evaluasi",
+  "artist": "Hindia",
+  "jawaban": "Evaluasi",
+  "level": 2
+ },
+ {
+  "track": "Pergi Hilang dan Lupakan",
+  "artist": "Remember of Today",
+  "jawaban": "Pergi Hilang dan Lupakan",
+  "level": 2
+ },
+ {
+  "track": "Bergema Sampai Selamanya",
+  "artist": "Nadhif Basalamah",
+  "jawaban": "Bergema Sampai Selamanya",
+  "level": 2
+ },
+ {
+  "track": "Akad",
+  "artist": "Payung Teduh",
+  "jawaban": "Akad",
+  "level": 2
+ },
+ {
+  "track": "Dancing Queen",
+  "artist": "ABBA",
+  "jawaban": "Dancing Queen",
+  "level": 2
+ },
+ {
+  "track": "Take On Me",
+  "artist": "a-ha",
+  "jawaban": "Take On Me",
+  "level": 2
+ },
+ {
+  "track": "Hotel California",
+  "artist": "Eagles",
+  "jawaban": "Hotel California",
+  "level": 2
+ },
+ {
+  "track": "Wonderwall",
+  "artist": "Oasis",
+  "jawaban": "Wonderwall",
+  "level": 2
+ },
+ {
+  "track": "Photograph",
+  "artist": "Ed Sheeran",
+  "jawaban": "Photograph",
+  "level": 1
+ },
+ {
+  "track": "Castle on the Hill",
+  "artist": "Ed Sheeran",
+  "jawaban": "Castle on the Hill",
+  "level": 1
+ },
+ {
+  "track": "Bad Habits",
+  "artist": "Ed Sheeran",
+  "jawaban": "Bad Habits",
+  "level": 1
+ },
+ {
+  "track": "Shivers",
+  "artist": "Ed Sheeran",
+  "jawaban": "Shivers",
+  "level": 2
+ },
+ {
+  "track": "Hello",
+  "artist": "Adele",
+  "jawaban": "Hello",
+  "level": 0
+ },
+ {
+  "track": "Easy On Me",
+  "artist": "Adele",
+  "jawaban": "Easy On Me",
+  "level": 1
+ },
+ {
+  "track": "Set Fire to the Rain",
+  "artist": "Adele",
+  "jawaban": "Set Fire to the Rain",
+  "level": 1
+ },
+ {
+  "track": "Skyfall",
+  "artist": "Adele",
+  "jawaban": "Skyfall",
+  "level": 1
+ },
+ {
+  "track": "Starboy",
+  "artist": "The Weeknd",
+  "jawaban": "Starboy",
+  "level": 0
+ },
+ {
+  "track": "Save Your Tears",
+  "artist": "The Weeknd",
+  "jawaban": "Save Your Tears",
+  "level": 1
+ },
+ {
+  "track": "Can't Feel My Face",
+  "artist": "The Weeknd",
+  "jawaban": "Can't Feel My Face",
+  "level": 1
+ },
+ {
+  "track": "The Hills",
+  "artist": "The Weeknd",
+  "jawaban": "The Hills",
+  "level": 2
+ },
+ {
+  "track": "Happy",
+  "artist": "Pharrell Williams",
+  "jawaban": "Happy",
+  "level": 0
+ },
+ {
+  "track": "Get Lucky",
+  "artist": "Daft Punk",
+  "jawaban": "Get Lucky",
+  "level": 1
+ },
+ {
+  "track": "Apologize",
+  "artist": "OneRepublic",
+  "jawaban": "Apologize",
+  "level": 1
+ },
+ {
+  "track": "Thunder",
+  "artist": "Imagine Dragons",
+  "jawaban": "Thunder",
+  "level": 1
+ },
+ {
+  "track": "Demons",
+  "artist": "Imagine Dragons",
+  "jawaban": "Demons",
+  "level": 1
+ },
+ {
+  "track": "Bones",
+  "artist": "Imagine Dragons",
+  "jawaban": "Bones",
+  "level": 2
+ },
+ {
+  "track": "Fix You",
+  "artist": "Coldplay",
+  "jawaban": "Fix You",
+  "level": 0
+ },
+ {
+  "track": "The Scientist",
+  "artist": "Coldplay",
+  "jawaban": "The Scientist",
+  "level": 1
+ },
+ {
+  "track": "Paradise",
+  "artist": "Coldplay",
+  "jawaban": "Paradise",
+  "level": 1
+ },
+ {
+  "track": "Hymn for the Weekend",
+  "artist": "Coldplay",
+  "jawaban": "Hymn for the Weekend",
+  "level": 1
+ },
+ {
+  "track": "A Sky Full of Stars",
+  "artist": "Coldplay",
+  "jawaban": "A Sky Full of Stars",
+  "level": 1
+ },
+ {
+  "track": "Adventure of a Lifetime",
+  "artist": "Coldplay",
+  "jawaban": "Adventure of a Lifetime",
+  "level": 2
+ },
+ {
+  "track": "Clocks",
+  "artist": "Coldplay",
+  "jawaban": "Clocks",
+  "level": 1
+ },
+ {
+  "track": "Shallow",
+  "artist": "Lady Gaga",
+  "jawaban": "Shallow",
+  "level": 0
+ },
+ {
+  "track": "Poker Face",
+  "artist": "Lady Gaga",
+  "jawaban": "Poker Face",
+  "level": 0
+ },
+ {
+  "track": "Bad Romance",
+  "artist": "Lady Gaga",
+  "jawaban": "Bad Romance",
+  "level": 0
+ },
+ {
+  "track": "Just Dance",
+  "artist": "Lady Gaga",
+  "jawaban": "Just Dance",
+  "level": 1
+ },
+ {
+  "track": "Born This Way",
+  "artist": "Lady Gaga",
+  "jawaban": "Born This Way",
+  "level": 1
+ },
+ {
+  "track": "Rockstar",
+  "artist": "Post Malone",
+  "jawaban": "Rockstar",
+  "level": 1
+ },
+ {
+  "track": "Circles",
+  "artist": "Post Malone",
+  "jawaban": "Circles",
+  "level": 0
+ },
+ {
+  "track": "Sunflower",
+  "artist": "Post Malone",
+  "jawaban": "Sunflower",
+  "level": 0
+ },
+ {
+  "track": "Congratulations",
+  "artist": "Post Malone",
+  "jawaban": "Congratulations",
+  "level": 2
+ },
+ {
+  "track": "Senorita",
+  "artist": "Shawn Mendes",
+  "jawaban": "Senorita",
+  "level": 0
+ },
+ {
+  "track": "Stitches",
+  "artist": "Shawn Mendes",
+  "jawaban": "Stitches",
+  "level": 1
+ },
+ {
+  "track": "There's Nothing Holdin' Me Back",
+  "artist": "Shawn Mendes",
+  "jawaban": "There's Nothing Holdin' Me Back",
+  "level": 1
+ },
+ {
+  "track": "Treat You Better",
+  "artist": "Shawn Mendes",
+  "jawaban": "Treat You Better",
+  "level": 2
+ },
+ {
+  "track": "Don't Let Me Down",
+  "artist": "The Chainsmokers",
+  "jawaban": "Don't Let Me Down",
+  "level": 1
+ },
+ {
+  "track": "Something Just Like This",
+  "artist": "The Chainsmokers",
+  "jawaban": "Something Just Like This",
+  "level": 0
+ },
+ {
+  "track": "Roses",
+  "artist": "The Chainsmokers",
+  "jawaban": "Roses",
+  "level": 2
+ },
+ {
+  "track": "Faded",
+  "artist": "Alan Walker",
+  "jawaban": "Faded",
+  "level": 0
+ },
+ {
+  "track": "Alone",
+  "artist": "Alan Walker",
+  "jawaban": "Alone",
+  "level": 1
+ },
+ {
+  "track": "Sing Me to Sleep",
+  "artist": "Alan Walker",
+  "jawaban": "Sing Me to Sleep",
+  "level": 2
+ },
+ {
+  "track": "On My Way",
+  "artist": "Alan Walker",
+  "jawaban": "On My Way",
+  "level": 2
+ },
+ {
+  "track": "Lily",
+  "artist": "Alan Walker",
+  "jawaban": "Lily",
+  "level": 2
+ },
+ {
+  "track": "Titanium",
+  "artist": "David Guetta",
+  "jawaban": "Titanium",
+  "level": 1
+ },
+ {
+  "track": "Wake Me Up",
+  "artist": "Avicii",
+  "jawaban": "Wake Me Up",
+  "level": 0
+ },
+ {
+  "track": "Levels",
+  "artist": "Avicii",
+  "jawaban": "Levels",
+  "level": 1
+ },
+ {
+  "track": "Hey Brother",
+  "artist": "Avicii",
+  "jawaban": "Hey Brother",
+  "level": 1
+ },
+ {
+  "track": "The Nights",
+  "artist": "Avicii",
+  "jawaban": "The Nights",
+  "level": 1
+ },
+ {
+  "track": "Waiting for Love",
+  "artist": "Avicii",
+  "jawaban": "Waiting for Love",
+  "level": 2
+ },
+ {
+  "track": "Animals",
+  "artist": "Martin Garrix",
+  "jawaban": "Animals",
+  "level": 1
+ },
+ {
+  "track": "Lean On",
+  "artist": "Major Lazer",
+  "jawaban": "Lean On",
+  "level": 1
+ },
+ {
+  "track": "Cheap Thrills",
+  "artist": "Sia",
+  "jawaban": "Cheap Thrills",
+  "level": 1
+ },
+ {
+  "track": "Chandelier",
+  "artist": "Sia",
+  "jawaban": "Chandelier",
+  "level": 1
+ },
+ {
+  "track": "Titanium",
+  "artist": "Sia",
+  "jawaban": "Titanium",
+  "level": 2
+ },
+ {
+  "track": "Cheerleader",
+  "artist": "OMI",
+  "jawaban": "Cheerleader",
+  "level": 2
+ },
+ {
+  "track": "Sugar",
+  "artist": "Maroon 5",
+  "jawaban": "Sugar",
+  "level": 0
+ },
+ {
+  "track": "Memories",
+  "artist": "Maroon 5",
+  "jawaban": "Memories",
+  "level": 0
+ },
+ {
+  "track": "Girls Like You",
+  "artist": "Maroon 5",
+  "jawaban": "Girls Like You",
+  "level": 1
+ },
+ {
+  "track": "Payphone",
+  "artist": "Maroon 5",
+  "jawaban": "Payphone",
+  "level": 1
+ },
+ {
+  "track": "Moves Like Jagger",
+  "artist": "Maroon 5",
+  "jawaban": "Moves Like Jagger",
+  "level": 1
+ },
+ {
+  "track": "She Will Be Loved",
+  "artist": "Maroon 5",
+  "jawaban": "She Will Be Loved",
+  "level": 2
+ },
+ {
+  "track": "Animals",
+  "artist": "Maroon 5",
+  "jawaban": "Animals",
+  "level": 2
+ },
+ {
+  "track": "Don't Start Now",
+  "artist": "Dua Lipa",
+  "jawaban": "Don't Start Now",
+  "level": 0
+ },
+ {
+  "track": "New Rules",
+  "artist": "Dua Lipa",
+  "jawaban": "New Rules",
+  "level": 1
+ },
+ {
+  "track": "One Kiss",
+  "artist": "Dua Lipa",
+  "jawaban": "One Kiss",
+  "level": 1
+ },
+ {
+  "track": "IDGAF",
+  "artist": "Dua Lipa",
+  "jawaban": "IDGAF",
+  "level": 2
+ },
+ {
+  "track": "Physical",
+  "artist": "Dua Lipa",
+  "jawaban": "Physical",
+  "level": 2
+ },
+ {
+  "track": "Love Yourself",
+  "artist": "Justin Bieber",
+  "jawaban": "Love Yourself",
+  "level": 0
+ },
+ {
+  "track": "Sorry",
+  "artist": "Justin Bieber",
+  "jawaban": "Sorry",
+  "level": 0
+ },
+ {
+  "track": "Baby",
+  "artist": "Justin Bieber",
+  "jawaban": "Baby",
+  "level": 0
+ },
+ {
+  "track": "Peaches",
+  "artist": "Justin Bieber",
+  "jawaban": "Peaches",
+  "level": 1
+ },
+ {
+  "track": "Yummy",
+  "artist": "Justin Bieber",
+  "jawaban": "Yummy",
+  "level": 2
+ },
+ {
+  "track": "Ghost",
+  "artist": "Justin Bieber",
+  "jawaban": "Ghost",
+  "level": 2
+ },
+ {
+  "track": "Stay",
+  "artist": "The Kid LAROI",
+  "jawaban": "Stay",
+  "level": 1
+ },
+ {
+  "track": "Cold Heart",
+  "artist": "Elton John",
+  "jawaban": "Cold Heart",
+  "level": 2
+ },
+ {
+  "track": "Flowers",
+  "artist": "Miley Cyrus",
+  "jawaban": "Flowers",
+  "level": 0
+ },
+ {
+  "track": "Wrecking Ball",
+  "artist": "Miley Cyrus",
+  "jawaban": "Wrecking Ball",
+  "level": 1
+ },
+ {
+  "track": "Party in the U.S.A.",
+  "artist": "Miley Cyrus",
+  "jawaban": "Party in the U.S.A.",
+  "level": 2
+ },
+ {
+  "track": "Anti-Hero",
+  "artist": "Taylor Swift",
+  "jawaban": "Anti-Hero",
+  "level": 0
+ },
+ {
+  "track": "Shake It Off",
+  "artist": "Taylor Swift",
+  "jawaban": "Shake It Off",
+  "level": 0
+ },
+ {
+  "track": "Blank Space",
+  "artist": "Taylor Swift",
+  "jawaban": "Blank Space",
+  "level": 0
+ },
+ {
+  "track": "Love Story",
+  "artist": "Taylor Swift",
+  "jawaban": "Love Story",
+  "level": 0
+ },
+ {
+  "track": "Bad Blood",
+  "artist": "Taylor Swift",
+  "jawaban": "Bad Blood",
+  "level": 1
+ },
+ {
+  "track": "Cardigan",
+  "artist": "Taylor Swift",
+  "jawaban": "Cardigan",
+  "level": 1
+ },
+ {
+  "track": "Lover",
+  "artist": "Taylor Swift",
+  "jawaban": "Lover",
+  "level": 1
+ },
+ {
+  "track": "You Belong with Me",
+  "artist": "Taylor Swift",
+  "jawaban": "You Belong with Me",
+  "level": 1
+ },
+ {
+  "track": "Style",
+  "artist": "Taylor Swift",
+  "jawaban": "Style",
+  "level": 2
+ },
+ {
+  "track": "Willow",
+  "artist": "Taylor Swift",
+  "jawaban": "Willow",
+  "level": 2
+ },
+ {
+  "track": "Cruel Summer",
+  "artist": "Taylor Swift",
+  "jawaban": "Cruel Summer",
+  "level": 1
+ },
+ {
+  "track": "Umbrella",
+  "artist": "Rihanna",
+  "jawaban": "Umbrella",
+  "level": 0
+ },
+ {
+  "track": "Diamonds",
+  "artist": "Rihanna",
+  "jawaban": "Diamonds",
+  "level": 0
+ },
+ {
+  "track": "We Found Love",
+  "artist": "Rihanna",
+  "jawaban": "We Found Love",
+  "level": 1
+ },
+ {
+  "track": "Work",
+  "artist": "Rihanna",
+  "jawaban": "Work",
+  "level": 1
+ },
+ {
+  "track": "Only Girl (In the World)",
+  "artist": "Rihanna",
+  "jawaban": "Only Girl (In the World)",
+  "level": 2
+ },
+ {
+  "track": "Stay",
+  "artist": "Rihanna",
+  "jawaban": "Stay",
+  "level": 2
+ },
+ {
+  "track": "Firework",
+  "artist": "Katy Perry",
+  "jawaban": "Firework",
+  "level": 0
+ },
+ {
+  "track": "Roar",
+  "artist": "Katy Perry",
+  "jawaban": "Roar",
+  "level": 0
+ },
+ {
+  "track": "Dark Horse",
+  "artist": "Katy Perry",
+  "jawaban": "Dark Horse",
+  "level": 1
+ },
+ {
+  "track": "Hot N Cold",
+  "artist": "Katy Perry",
+  "jawaban": "Hot N Cold",
+  "level": 1
+ },
+ {
+  "track": "Teenage Dream",
+  "artist": "Katy Perry",
+  "jawaban": "Teenage Dream",
+  "level": 1
+ },
+ {
+  "track": "California Gurls",
+  "artist": "Katy Perry",
+  "jawaban": "California Gurls",
+  "level": 2
+ },
+ {
+  "track": "Wide Awake",
+  "artist": "Katy Perry",
+  "jawaban": "Wide Awake",
+  "level": 2
+ },
+ {
+  "track": "Toxic",
+  "artist": "Britney Spears",
+  "jawaban": "Toxic",
+  "level": 0
+ },
+ {
+  "track": "...Baby One More Time",
+  "artist": "Britney Spears",
+  "jawaban": "...Baby One More Time",
+  "level": 0
+ },
+ {
+  "track": "Oops!... I Did It Again",
+  "artist": "Britney Spears",
+  "jawaban": "Oops!... I Did It Again",
+  "level": 1
+ },
+ {
+  "track": "Womanizer",
+  "artist": "Britney Spears",
+  "jawaban": "Womanizer",
+  "level": 1
+ },
+ {
+  "track": "Everytime",
+  "artist": "Britney Spears",
+  "jawaban": "Everytime",
+  "level": 2
+ },
+ {
+  "track": "Single Ladies (Put a Ring on It)",
+  "artist": "Beyonce",
+  "jawaban": "Single Ladies (Put a Ring on It)",
+  "level": 0
+ },
+ {
+  "track": "Halo",
+  "artist": "Beyonce",
+  "jawaban": "Halo",
+  "level": 0
+ },
+ {
+  "track": "Crazy in Love",
+  "artist": "Beyonce",
+  "jawaban": "Crazy in Love",
+  "level": 1
+ },
+ {
+  "track": "Drunk in Love",
+  "artist": "Beyonce",
+  "jawaban": "Drunk in Love",
+  "level": 2
+ },
+ {
+  "track": "Formation",
+  "artist": "Beyonce",
+  "jawaban": "Formation",
+  "level": 2
+ },
+ {
+  "track": "Ocean Eyes",
+  "artist": "Billie Eilish",
+  "jawaban": "Ocean Eyes",
+  "level": 1
+ },
+ {
+  "track": "Lovely",
+  "artist": "Billie Eilish",
+  "jawaban": "Lovely",
+  "level": 1
+ },
+ {
+  "track": "Happier Than Ever",
+  "artist": "Billie Eilish",
+  "jawaban": "Happier Than Ever",
+  "level": 1
+ },
+ {
+  "track": "Everything I Wanted",
+  "artist": "Billie Eilish",
+  "jawaban": "Everything I Wanted",
+  "level": 2
+ },
+ {
+  "track": "What Was I Made For?",
+  "artist": "Billie Eilish",
+  "jawaban": "What Was I Made For?",
+  "level": 1
+ },
+ {
+  "track": "Drivers License",
+  "artist": "Olivia Rodrigo",
+  "jawaban": "Drivers License",
+  "level": 0
+ },
+ {
+  "track": "Good 4 U",
+  "artist": "Olivia Rodrigo",
+  "jawaban": "Good 4 U",
+  "level": 1
+ },
+ {
+  "track": "Deja Vu",
+  "artist": "Olivia Rodrigo",
+  "jawaban": "Deja Vu",
+  "level": 2
+ },
+ {
+  "track": "Vampire",
+  "artist": "Olivia Rodrigo",
+  "jawaban": "Vampire",
+  "level": 1
+ },
+ {
+  "track": "As It Was",
+  "artist": "Harry Styles",
+  "jawaban": "As It Was",
+  "level": 0
+ },
+ {
+  "track": "Watermelon Sugar",
+  "artist": "Harry Styles",
+  "jawaban": "Watermelon Sugar",
+  "level": 0
+ },
+ {
+  "track": "Adore You",
+  "artist": "Harry Styles",
+  "jawaban": "Adore You",
+  "level": 1
+ },
+ {
+  "track": "Golden",
+  "artist": "Harry Styles",
+  "jawaban": "Golden",
+  "level": 2
+ },
+ {
+  "track": "Late Night Talking",
+  "artist": "Harry Styles",
+  "jawaban": "Late Night Talking",
+  "level": 2
+ },
+ {
+  "track": "Sign of the Times",
+  "artist": "Harry Styles",
+  "jawaban": "Sign of the Times",
+  "level": 2
+ },
+ {
+  "track": "Night Changes",
+  "artist": "One Direction",
+  "jawaban": "Night Changes",
+  "level": 1
+ },
+ {
+  "track": "What Makes You Beautiful",
+  "artist": "One Direction",
+  "jawaban": "What Makes You Beautiful",
+  "level": 0
+ },
+ {
+  "track": "Story of My Life",
+  "artist": "One Direction",
+  "jawaban": "Story of My Life",
+  "level": 1
+ },
+ {
+  "track": "Drag Me Down",
+  "artist": "One Direction",
+  "jawaban": "Drag Me Down",
+  "level": 2
+ },
+ {
+  "track": "Best Song Ever",
+  "artist": "One Direction",
+  "jawaban": "Best Song Ever",
+  "level": 2
+ },
+ {
+  "track": "Don't Stop Me Now",
+  "artist": "Queen",
+  "jawaban": "Don't Stop Me Now",
+  "level": 0
+ },
+ {
+  "track": "We Will Rock You",
+  "artist": "Queen",
+  "jawaban": "We Will Rock You",
+  "level": 0
+ },
+ {
+  "track": "Another One Bites the Dust",
+  "artist": "Queen",
+  "jawaban": "Another One Bites the Dust",
+  "level": 1
+ },
+ {
+  "track": "Somebody to Love",
+  "artist": "Queen",
+  "jawaban": "Somebody to Love",
+  "level": 1
+ },
+ {
+  "track": "Under Pressure",
+  "artist": "Queen",
+  "jawaban": "Under Pressure",
+  "level": 2
+ },
+ {
+  "track": "Radio Ga Ga",
+  "artist": "Queen",
+  "jawaban": "Radio Ga Ga",
+  "level": 2
+ },
+ {
+  "track": "Stairway to Heaven",
+  "artist": "Led Zeppelin",
+  "jawaban": "Stairway to Heaven",
+  "level": 1
+ },
+ {
+  "track": "Come as You Are",
+  "artist": "Nirvana",
+  "jawaban": "Come as You Are",
+  "level": 2
+ },
+ {
+  "track": "Lithium",
+  "artist": "Nirvana",
+  "jawaban": "Lithium",
+  "level": 2
+ },
+ {
+  "track": "Thriller",
+  "artist": "Michael Jackson",
+  "jawaban": "Thriller",
+  "level": 0
+ },
+ {
+  "track": "Beat It",
+  "artist": "Michael Jackson",
+  "jawaban": "Beat It",
+  "level": 0
+ },
+ {
+  "track": "Smooth Criminal",
+  "artist": "Michael Jackson",
+  "jawaban": "Smooth Criminal",
+  "level": 1
+ },
+ {
+  "track": "Bad",
+  "artist": "Michael Jackson",
+  "jawaban": "Bad",
+  "level": 1
+ },
+ {
+  "track": "Black or White",
+  "artist": "Michael Jackson",
+  "jawaban": "Black or White",
+  "level": 2
+ },
+ {
+  "track": "Man in the Mirror",
+  "artist": "Michael Jackson",
+  "jawaban": "Man in the Mirror",
+  "level": 2
+ },
+ {
+  "track": "Earth Song",
+  "artist": "Michael Jackson",
+  "jawaban": "Earth Song",
+  "level": 2
+ },
+ {
+  "track": "Imagine",
+  "artist": "John Lennon",
+  "jawaban": "Imagine",
+  "level": 0
+ },
+ {
+  "track": "Yesterday",
+  "artist": "The Beatles",
+  "jawaban": "Yesterday",
+  "level": 0
+ },
+ {
+  "track": "Let It Be",
+  "artist": "The Beatles",
+  "jawaban": "Let It Be",
+  "level": 0
+ },
+ {
+  "track": "Hey Jude",
+  "artist": "The Beatles",
+  "jawaban": "Hey Jude",
+  "level": 0
+ },
+ {
+  "track": "Come Together",
+  "artist": "The Beatles",
+  "jawaban": "Come Together",
+  "level": 2
+ },
+ {
+  "track": "Help!",
+  "artist": "The Beatles",
+  "jawaban": "Help!",
+  "level": 2
+ },
+ {
+  "track": "Here Comes the Sun",
+  "artist": "The Beatles",
+  "jawaban": "Here Comes the Sun",
+  "level": 1
+ },
+ {
+  "track": "Mamma Mia",
+  "artist": "ABBA",
+  "jawaban": "Mamma Mia",
+  "level": 1
+ },
+ {
+  "track": "Gimme! Gimme! Gimme!",
+  "artist": "ABBA",
+  "jawaban": "Gimme! Gimme! Gimme!",
+  "level": 2
+ },
+ {
+  "track": "Waterloo",
+  "artist": "ABBA",
+  "jawaban": "Waterloo",
+  "level": 2
+ },
+ {
+  "track": "Don't Look Back in Anger",
+  "artist": "Oasis",
+  "jawaban": "Don't Look Back in Anger",
+  "level": 1
+ },
+ {
+  "track": "Champagne Supernova",
+  "artist": "Oasis",
+  "jawaban": "Champagne Supernova",
+  "level": 2
+ },
+ {
+  "track": "Creep",
+  "artist": "Radiohead",
+  "jawaban": "Creep",
+  "level": 1
+ },
+ {
+  "track": "Zombie",
+  "artist": "The Cranberries",
+  "jawaban": "Zombie",
+  "level": 1
+ },
+ {
+  "track": "Faint",
+  "artist": "Linkin Park",
+  "jawaban": "Faint",
+  "level": 2
+ },
+ {
+  "track": "What I've Done",
+  "artist": "Linkin Park",
+  "jawaban": "What I've Done",
+  "level": 1
+ },
+ {
+  "track": "Somewhere I Belong",
+  "artist": "Linkin Park",
+  "jawaban": "Somewhere I Belong",
+  "level": 2
+ },
+ {
+  "track": "Crawling",
+  "artist": "Linkin Park",
+  "jawaban": "Crawling",
+  "level": 2
+ },
+ {
+  "track": "Heathens",
+  "artist": "Twenty One Pilots",
+  "jawaban": "Heathens",
+  "level": 1
+ },
+ {
+  "track": "Stressed Out",
+  "artist": "Twenty One Pilots",
+  "jawaban": "Stressed Out",
+  "level": 0
+ },
+ {
+  "track": "Ride",
+  "artist": "Twenty One Pilots",
+  "jawaban": "Ride",
+  "level": 2
+ },
+ {
+  "track": "Mr. Brightside",
+  "artist": "The Killers",
+  "jawaban": "Mr. Brightside",
+  "level": 1
+ },
+ {
+  "track": "Seven Nation Army",
+  "artist": "The White Stripes",
+  "jawaban": "Seven Nation Army",
+  "level": 1
+ },
+ {
+  "track": "Use Somebody",
+  "artist": "Kings of Leon",
+  "jawaban": "Use Somebody",
+  "level": 2
+ },
+ {
+  "track": "Sex on Fire",
+  "artist": "Kings of Leon",
+  "jawaban": "Sex on Fire",
+  "level": 2
+ },
+ {
+  "track": "Boulevard of Broken Dreams",
+  "artist": "Green Day",
+  "jawaban": "Boulevard of Broken Dreams",
+  "level": 1
+ },
+ {
+  "track": "Basket Case",
+  "artist": "Green Day",
+  "jawaban": "Basket Case",
+  "level": 2
+ },
+ {
+  "track": "Wake Me Up When September Ends",
+  "artist": "Green Day",
+  "jawaban": "Wake Me Up When September Ends",
+  "level": 1
+ },
+ {
+  "track": "Holiday",
+  "artist": "Green Day",
+  "jawaban": "Holiday",
+  "level": 2
+ },
+ {
+  "track": "American Idiot",
+  "artist": "Green Day",
+  "jawaban": "American Idiot",
+  "level": 2
+ },
+ {
+  "track": "Welcome to the Black Parade",
+  "artist": "My Chemical Romance",
+  "jawaban": "Welcome to the Black Parade",
+  "level": 2
+ },
+ {
+  "track": "Teenagers",
+  "artist": "My Chemical Romance",
+  "jawaban": "Teenagers",
+  "level": 2
+ },
+ {
+  "track": "Sugar, We're Goin Down",
+  "artist": "Fall Out Boy",
+  "jawaban": "Sugar, We're Goin Down",
+  "level": 2
+ },
+ {
+  "track": "Centuries",
+  "artist": "Fall Out Boy",
+  "jawaban": "Centuries",
+  "level": 2
+ },
+ {
+  "track": "Immortals",
+  "artist": "Fall Out Boy",
+  "jawaban": "Immortals",
+  "level": 2
+ },
+ {
+  "track": "Misery Business",
+  "artist": "Paramore",
+  "jawaban": "Misery Business",
+  "level": 1
+ },
+ {
+  "track": "Still into You",
+  "artist": "Paramore",
+  "jawaban": "Still into You",
+  "level": 2
+ },
+ {
+  "track": "Ain't It Fun",
+  "artist": "Paramore",
+  "jawaban": "Ain't It Fun",
+  "level": 2
+ },
+ {
+  "track": "Complicated",
+  "artist": "Avril Lavigne",
+  "jawaban": "Complicated",
+  "level": 0
+ },
+ {
+  "track": "Sk8er Boi",
+  "artist": "Avril Lavigne",
+  "jawaban": "Sk8er Boi",
+  "level": 1
+ },
+ {
+  "track": "Girlfriend",
+  "artist": "Avril Lavigne",
+  "jawaban": "Girlfriend",
+  "level": 1
+ },
+ {
+  "track": "Smile",
+  "artist": "Avril Lavigne",
+  "jawaban": "Smile",
+  "level": 2
+ },
+ {
+  "track": "My Happy Ending",
+  "artist": "Avril Lavigne",
+  "jawaban": "My Happy Ending",
+  "level": 2
+ },
+ {
+  "track": "Because of You",
+  "artist": "Kelly Clarkson",
+  "jawaban": "Because of You",
+  "level": 1
+ },
+ {
+  "track": "Since U Been Gone",
+  "artist": "Kelly Clarkson",
+  "jawaban": "Since U Been Gone",
+  "level": 1
+ },
+ {
+  "track": "Stronger",
+  "artist": "Kelly Clarkson",
+  "jawaban": "Stronger",
+  "level": 2
+ },
+ {
+  "track": "My Heart Will Go On",
+  "artist": "Celine Dion",
+  "jawaban": "My Heart Will Go On",
+  "level": 0
+ },
+ {
+  "track": "I Will Always Love You",
+  "artist": "Whitney Houston",
+  "jawaban": "I Will Always Love You",
+  "level": 0
+ },
+ {
+  "track": "I Wanna Dance with Somebody",
+  "artist": "Whitney Houston",
+  "jawaban": "I Wanna Dance with Somebody",
+  "level": 1
+ },
+ {
+  "track": "Greatest Love of All",
+  "artist": "Whitney Houston",
+  "jawaban": "Greatest Love of All",
+  "level": 2
+ },
+ {
+  "track": "Hero",
+  "artist": "Mariah Carey",
+  "jawaban": "Hero",
+  "level": 2
+ },
+ {
+  "track": "All I Want for Christmas Is You",
+  "artist": "Mariah Carey",
+  "jawaban": "All I Want for Christmas Is You",
+  "level": 0
+ },
+ {
+  "track": "We Belong Together",
+  "artist": "Mariah Carey",
+  "jawaban": "We Belong Together",
+  "level": 2
+ },
+ {
+  "track": "Fantasy",
+  "artist": "Mariah Carey",
+  "jawaban": "Fantasy",
+  "level": 2
+ },
+ {
+  "track": "Without Me",
+  "artist": "Eminem",
+  "jawaban": "Without Me",
+  "level": 1
+ },
+ {
+  "track": "Mockingbird",
+  "artist": "Eminem",
+  "jawaban": "Mockingbird",
+  "level": 1
+ },
+ {
+  "track": "The Real Slim Shady",
+  "artist": "Eminem",
+  "jawaban": "The Real Slim Shady",
+  "level": 1
+ },
+ {
+  "track": "Love the Way You Lie",
+  "artist": "Eminem",
+  "jawaban": "Love the Way You Lie",
+  "level": 1
+ },
+ {
+  "track": "Not Afraid",
+  "artist": "Eminem",
+  "jawaban": "Not Afraid",
+  "level": 2
+ },
+ {
+  "track": "Stan",
+  "artist": "Eminem",
+  "jawaban": "Stan",
+  "level": 2
+ },
+ {
+  "track": "In Da Club",
+  "artist": "50 Cent",
+  "jawaban": "In Da Club",
+  "level": 1
+ },
+ {
+  "track": "Candy Shop",
+  "artist": "50 Cent",
+  "jawaban": "Candy Shop",
+  "level": 2
+ },
+ {
+  "track": "Empire State of Mind",
+  "artist": "Jay-Z",
+  "jawaban": "Empire State of Mind",
+  "level": 1
+ },
+ {
+  "track": "99 Problems",
+  "artist": "Jay-Z",
+  "jawaban": "99 Problems",
+  "level": 2
+ },
+ {
+  "track": "Gold Digger",
+  "artist": "Kanye West",
+  "jawaban": "Gold Digger",
+  "level": 1
+ },
+ {
+  "track": "Stronger",
+  "artist": "Kanye West",
+  "jawaban": "Stronger",
+  "level": 2
+ },
+ {
+  "track": "Heartless",
+  "artist": "Kanye West",
+  "jawaban": "Heartless",
+  "level": 2
+ },
+ {
+  "track": "Hotline Bling",
+  "artist": "Drake",
+  "jawaban": "Hotline Bling",
+  "level": 1
+ },
+ {
+  "track": "God's Plan",
+  "artist": "Drake",
+  "jawaban": "God's Plan",
+  "level": 0
+ },
+ {
+  "track": "One Dance",
+  "artist": "Drake",
+  "jawaban": "One Dance",
+  "level": 1
+ },
+ {
+  "track": "In My Feelings",
+  "artist": "Drake",
+  "jawaban": "In My Feelings",
+  "level": 2
+ },
+ {
+  "track": "Hold On, We're Going Home",
+  "artist": "Drake",
+  "jawaban": "Hold On, We're Going Home",
+  "level": 2
+ },
+ {
+  "track": "Sicko Mode",
+  "artist": "Travis Scott",
+  "jawaban": "Sicko Mode",
+  "level": 1
+ },
+ {
+  "track": "Goosebumps",
+  "artist": "Travis Scott",
+  "jawaban": "Goosebumps",
+  "level": 2
+ },
+ {
+  "track": "Humble",
+  "artist": "Kendrick Lamar",
+  "jawaban": "Humble",
+  "level": 1
+ },
+ {
+  "track": "DNA.",
+  "artist": "Kendrick Lamar",
+  "jawaban": "DNA.",
+  "level": 2
+ },
+ {
+  "track": "Alright",
+  "artist": "Kendrick Lamar",
+  "jawaban": "Alright",
+  "level": 2
+ },
+ {
+  "track": "Old Town Road",
+  "artist": "Lil Nas X",
+  "jawaban": "Old Town Road",
+  "level": 0
+ },
+ {
+  "track": "Montero (Call Me By Your Name)",
+  "artist": "Lil Nas X",
+  "jawaban": "Montero (Call Me By Your Name)",
+  "level": 1
+ },
+ {
+  "track": "Industry Baby",
+  "artist": "Lil Nas X",
+  "jawaban": "Industry Baby",
+  "level": 2
+ },
+ {
+  "track": "Rockstar",
+  "artist": "DaBaby",
+  "jawaban": "Rockstar",
+  "level": 2
+ },
+ {
+  "track": "Savage Love",
+  "artist": "Jason Derulo",
+  "jawaban": "Savage Love",
+  "level": 1
+ },
+ {
+  "track": "Whatcha Say",
+  "artist": "Jason Derulo",
+  "jawaban": "Whatcha Say",
+  "level": 2
+ },
+ {
+  "track": "Talk Dirty",
+  "artist": "Jason Derulo",
+  "jawaban": "Talk Dirty",
+  "level": 2
+ },
+ {
+  "track": "Wiggle",
+  "artist": "Jason Derulo",
+  "jawaban": "Wiggle",
+  "level": 2
+ },
+ {
+  "track": "Trumpets",
+  "artist": "Jason Derulo",
+  "jawaban": "Trumpets",
+  "level": 2
+ },
+ {
+  "track": "Mi Gente",
+  "artist": "J Balvin",
+  "jawaban": "Mi Gente",
+  "level": 2
+ },
+ {
+  "track": "Bailando",
+  "artist": "Enrique Iglesias",
+  "jawaban": "Bailando",
+  "level": 2
+ },
+ {
+  "track": "Hero",
+  "artist": "Enrique Iglesias",
+  "jawaban": "Hero",
+  "level": 2
+ },
+ {
+  "track": "Waka Waka (This Time for Africa)",
+  "artist": "Shakira",
+  "jawaban": "Waka Waka (This Time for Africa)",
+  "level": 0
+ },
+ {
+  "track": "Hips Don't Lie",
+  "artist": "Shakira",
+  "jawaban": "Hips Don't Lie",
+  "level": 1
+ },
+ {
+  "track": "Whenever, Wherever",
+  "artist": "Shakira",
+  "jawaban": "Whenever, Wherever",
+  "level": 2
+ },
+ {
+  "track": "La Bicicleta",
+  "artist": "Carlos Vives",
+  "jawaban": "La Bicicleta",
+  "level": 2
+ },
+ {
+  "track": "Macarena",
+  "artist": "Los del Rio",
+  "jawaban": "Macarena",
+  "level": 2
+ },
+ {
+  "track": "Livin' la Vida Loca",
+  "artist": "Ricky Martin",
+  "jawaban": "Livin' la Vida Loca",
+  "level": 1
+ },
+ {
+  "track": "Gentleman",
+  "artist": "PSY",
+  "jawaban": "Gentleman",
+  "level": 2
+ },
+ {
+  "track": "Boy With Luv",
+  "artist": "BTS",
+  "jawaban": "Boy With Luv",
+  "level": 1
+ },
+ {
+  "track": "Fake Love",
+  "artist": "BTS",
+  "jawaban": "Fake Love",
+  "level": 1
+ },
+ {
+  "track": "DNA",
+  "artist": "BTS",
+  "jawaban": "DNA",
+  "level": 2
+ },
+ {
+  "track": "Spring Day",
+  "artist": "BTS",
+  "jawaban": "Spring Day",
+  "level": 2
+ },
+ {
+  "track": "Permission to Dance",
+  "artist": "BTS",
+  "jawaban": "Permission to Dance",
+  "level": 2
+ },
+ {
+  "track": "Life Goes On",
+  "artist": "BTS",
+  "jawaban": "Life Goes On",
+  "level": 2
+ },
+ {
+  "track": "DDU-DU DDU-DU",
+  "artist": "BLACKPINK",
+  "jawaban": "DDU-DU DDU-DU",
+  "level": 1
+ },
+ {
+  "track": "Boombayah",
+  "artist": "BLACKPINK",
+  "jawaban": "Boombayah",
+  "level": 2
+ },
+ {
+  "track": "Lovesick Girls",
+  "artist": "BLACKPINK",
+  "jawaban": "Lovesick Girls",
+  "level": 2
+ },
+ {
+  "track": "Pink Venom",
+  "artist": "BLACKPINK",
+  "jawaban": "Pink Venom",
+  "level": 1
+ },
+ {
+  "track": "Shut Down",
+  "artist": "BLACKPINK",
+  "jawaban": "Shut Down",
+  "level": 2
+ },
+ {
+  "track": "Ice Cream",
+  "artist": "BLACKPINK",
+  "jawaban": "Ice Cream",
+  "level": 2
+ },
+ {
+  "track": "Next Level",
+  "artist": "aespa",
+  "jawaban": "Next Level",
+  "level": 2
+ },
+ {
+  "track": "Hype Boy",
+  "artist": "NewJeans",
+  "jawaban": "Hype Boy",
+  "level": 1
+ },
+ {
+  "track": "Ditto",
+  "artist": "NewJeans",
+  "jawaban": "Ditto",
+  "level": 1
+ },
+ {
+  "track": "OMG",
+  "artist": "NewJeans",
+  "jawaban": "OMG",
+  "level": 2
+ },
+ {
+  "track": "Attention",
+  "artist": "NewJeans",
+  "jawaban": "Attention",
+  "level": 2
+ },
+ {
+  "track": "Super Shy",
+  "artist": "NewJeans",
+  "jawaban": "Super Shy",
+  "level": 1
+ },
+ {
+  "track": "TT",
+  "artist": "TWICE",
+  "jawaban": "TT",
+  "level": 1
+ },
+ {
+  "track": "Cheer Up",
+  "artist": "TWICE",
+  "jawaban": "Cheer Up",
+  "level": 1
+ },
+ {
+  "track": "Fancy",
+  "artist": "TWICE",
+  "jawaban": "Fancy",
+  "level": 2
+ },
+ {
+  "track": "Feel Special",
+  "artist": "TWICE",
+  "jawaban": "Feel Special",
+  "level": 2
+ },
+ {
+  "track": "What is Love?",
+  "artist": "TWICE",
+  "jawaban": "What is Love?",
+  "level": 2
+ },
+ {
+  "track": "Likey",
+  "artist": "TWICE",
+  "jawaban": "Likey",
+  "level": 2
+ },
+ {
+  "track": "Gee",
+  "artist": "Girls' Generation",
+  "jawaban": "Gee",
+  "level": 2
+ },
+ {
+  "track": "I Got a Boy",
+  "artist": "Girls' Generation",
+  "jawaban": "I Got a Boy",
+  "level": 2
+ },
+ {
+  "track": "Love Shot",
+  "artist": "EXO",
+  "jawaban": "Love Shot",
+  "level": 2
+ },
+ {
+  "track": "Growl",
+  "artist": "EXO",
+  "jawaban": "Growl",
+  "level": 2
+ },
+ {
+  "track": "Power",
+  "artist": "EXO",
+  "jawaban": "Power",
+  "level": 2
+ },
+ {
+  "track": "Kingdom Come",
+  "artist": "EXO",
+  "jawaban": "Kingdom Come",
+  "level": 2
+ },
+ {
+  "track": "Mic Drop",
+  "artist": "BTS",
+  "jawaban": "Mic Drop",
+  "level": 2
+ },
+ {
+  "track": "Idol",
+  "artist": "BTS",
+  "jawaban": "Idol",
+  "level": 2
+ },
+ {
+  "track": "Dope",
+  "artist": "BTS",
+  "jawaban": "Dope",
+  "level": 2
+ },
+ {
+  "track": "Run",
+  "artist": "BTS",
+  "jawaban": "Run",
+  "level": 2
+ },
+ {
+  "track": "Fire",
+  "artist": "BTS",
+  "jawaban": "Fire",
+  "level": 2
+ },
+ {
+  "track": "Just the Way You Are",
+  "artist": "Bruno Mars",
+  "jawaban": "Just the Way You Are",
+  "level": 0
+ },
+ {
+  "track": "Grenade",
+  "artist": "Bruno Mars",
+  "jawaban": "Grenade",
+  "level": 0
+ },
+ {
+  "track": "When I Was Your Man",
+  "artist": "Bruno Mars",
+  "jawaban": "When I Was Your Man",
+  "level": 0
+ },
+ {
+  "track": "Locked Out of Heaven",
+  "artist": "Bruno Mars",
+  "jawaban": "Locked Out of Heaven",
+  "level": 1
+ },
+ {
+  "track": "Treasure",
+  "artist": "Bruno Mars",
+  "jawaban": "Treasure",
+  "level": 1
+ },
+ {
+  "track": "That's What I Like",
+  "artist": "Bruno Mars",
+  "jawaban": "That's What I Like",
+  "level": 2
+ },
+ {
+  "track": "24K Magic",
+  "artist": "Bruno Mars",
+  "jawaban": "24K Magic",
+  "level": 2
+ },
+ {
+  "track": "Leave the Door Open",
+  "artist": "Silk Sonic",
+  "jawaban": "Leave the Door Open",
+  "level": 2
+ },
+ {
+  "track": "Marry You",
+  "artist": "Bruno Mars",
+  "jawaban": "Marry You",
+  "level": 2
+ },
+ {
+  "track": "All of Me",
+  "artist": "John Legend",
+  "jawaban": "All of Me",
+  "level": 0
+ },
+ {
+  "track": "Ordinary People",
+  "artist": "John Legend",
+  "jawaban": "Ordinary People",
+  "level": 2
+ },
+ {
+  "track": "Stay With Me",
+  "artist": "Sam Smith",
+  "jawaban": "Stay With Me",
+  "level": 0
+ },
+ {
+  "track": "Too Good at Goodbyes",
+  "artist": "Sam Smith",
+  "jawaban": "Too Good at Goodbyes",
+  "level": 1
+ },
+ {
+  "track": "I'm Not the Only One",
+  "artist": "Sam Smith",
+  "jawaban": "I'm Not the Only One",
+  "level": 1
+ },
+ {
+  "track": "Unholy",
+  "artist": "Sam Smith",
+  "jawaban": "Unholy",
+  "level": 2
+ },
+ {
+  "track": "Say You Won't Let Go",
+  "artist": "James Arthur",
+  "jawaban": "Say You Won't Let Go",
+  "level": 0
+ },
+ {
+  "track": "Impossible",
+  "artist": "James Arthur",
+  "jawaban": "Impossible",
+  "level": 2
+ },
+ {
+  "track": "Can't Take My Eyes Off You",
+  "artist": "Frankie Valli",
+  "jawaban": "Can't Take My Eyes Off You",
+  "level": 2
+ },
+ {
+  "track": "Riptide",
+  "artist": "Vance Joy",
+  "jawaban": "Riptide",
+  "level": 1
+ },
+ {
+  "track": "Budapest",
+  "artist": "George Ezra",
+  "jawaban": "Budapest",
+  "level": 2
+ },
+ {
+  "track": "Shotgun",
+  "artist": "George Ezra",
+  "jawaban": "Shotgun",
+  "level": 2
+ },
+ {
+  "track": "Hallelujah",
+  "artist": "Leonard Cohen",
+  "jawaban": "Hallelujah",
+  "level": 1
+ },
+ {
+  "track": "Hallelujah",
+  "artist": "Jeff Buckley",
+  "jawaban": "Hallelujah",
+  "level": 2
+ },
+ {
+  "track": "Ho Hey",
+  "artist": "The Lumineers",
+  "jawaban": "Ho Hey",
+  "level": 1
+ },
+ {
+  "track": "Stubborn Love",
+  "artist": "The Lumineers",
+  "jawaban": "Stubborn Love",
+  "level": 2
+ },
+ {
+  "track": "I Will Wait",
+  "artist": "Mumford & Sons",
+  "jawaban": "I Will Wait",
+  "level": 2
+ },
+ {
+  "track": "Little Talks",
+  "artist": "Of Monsters and Men",
+  "jawaban": "Little Talks",
+  "level": 2
+ },
+ {
+  "track": "Shut Up and Dance",
+  "artist": "Walk the Moon",
+  "jawaban": "Shut Up and Dance",
+  "level": 2
+ },
+ {
+  "track": "Dancing in the Dark",
+  "artist": "Bruce Springsteen",
+  "jawaban": "Dancing in the Dark",
+  "level": 2
+ },
+ {
+  "track": "Girls Just Want to Have Fun",
+  "artist": "Cyndi Lauper",
+  "jawaban": "Girls Just Want to Have Fun",
+  "level": 1
+ },
+ {
+  "track": "Total Eclipse of the Heart",
+  "artist": "Bonnie Tyler",
+  "jawaban": "Total Eclipse of the Heart",
+  "level": 1
+ },
+ {
+  "track": "Africa",
+  "artist": "Toto",
+  "jawaban": "Africa",
+  "level": 1
+ },
+ {
+  "track": "Sweet Child O' Mine",
+  "artist": "Guns N' Roses",
+  "jawaban": "Sweet Child O' Mine",
+  "level": 0
+ },
+ {
+  "track": "November Rain",
+  "artist": "Guns N' Roses",
+  "jawaban": "November Rain",
+  "level": 1
+ },
+ {
+  "track": "Paradise City",
+  "artist": "Guns N' Roses",
+  "jawaban": "Paradise City",
+  "level": 2
+ },
+ {
+  "track": "Livin' on a Prayer",
+  "artist": "Bon Jovi",
+  "jawaban": "Livin' on a Prayer",
+  "level": 0
+ },
+ {
+  "track": "It's My Life",
+  "artist": "Bon Jovi",
+  "jawaban": "It's My Life",
+  "level": 1
+ },
+ {
+  "track": "Always",
+  "artist": "Bon Jovi",
+  "jawaban": "Always",
+  "level": 2
+ },
+ {
+  "track": "Highway to Hell",
+  "artist": "AC/DC",
+  "jawaban": "Highway to Hell",
+  "level": 1
+ },
+ {
+  "track": "Back in Black",
+  "artist": "AC/DC",
+  "jawaban": "Back in Black",
+  "level": 1
+ },
+ {
+  "track": "Thunderstruck",
+  "artist": "AC/DC",
+  "jawaban": "Thunderstruck",
+  "level": 2
+ },
+ {
+  "track": "Enter Sandman",
+  "artist": "Metallica",
+  "jawaban": "Enter Sandman",
+  "level": 1
+ },
+ {
+  "track": "Nothing Else Matters",
+  "artist": "Metallica",
+  "jawaban": "Nothing Else Matters",
+  "level": 1
+ },
+ {
+  "track": "Master of Puppets",
+  "artist": "Metallica",
+  "jawaban": "Master of Puppets",
+  "level": 2
+ },
+ {
+  "track": "Sweet Home Alabama",
+  "artist": "Lynyrd Skynyrd",
+  "jawaban": "Sweet Home Alabama",
+  "level": 2
+ },
+ {
+  "track": "Dream On",
+  "artist": "Aerosmith",
+  "jawaban": "Dream On",
+  "level": 2
+ },
+ {
+  "track": "I Don't Want to Miss a Thing",
+  "artist": "Aerosmith",
+  "jawaban": "I Don't Want to Miss a Thing",
+  "level": 1
+ },
+ {
+  "track": "Crazy",
+  "artist": "Aerosmith",
+  "jawaban": "Crazy",
+  "level": 2
+ },
+ {
+  "track": "Californication",
+  "artist": "Red Hot Chili Peppers",
+  "jawaban": "Californication",
+  "level": 2
+ },
+ {
+  "track": "Scar Tissue",
+  "artist": "Red Hot Chili Peppers",
+  "jawaban": "Scar Tissue",
+  "level": 2
+ },
+ {
+  "track": "Under the Bridge",
+  "artist": "Red Hot Chili Peppers",
+  "jawaban": "Under the Bridge",
+  "level": 1
+ },
+ {
+  "track": "Can't Stop",
+  "artist": "Red Hot Chili Peppers",
+  "jawaban": "Can't Stop",
+  "level": 2
+ },
+ {
+  "track": "Chasing Cars",
+  "artist": "Snow Patrol",
+  "jawaban": "Chasing Cars",
+  "level": 1
+ },
+ {
+  "track": "Run",
+  "artist": "Snow Patrol",
+  "jawaban": "Run",
+  "level": 2
+ },
+ {
+  "track": "Iris",
+  "artist": "Goo Goo Dolls",
+  "jawaban": "Iris",
+  "level": 1
+ },
+ {
+  "track": "Everybody Hurts",
+  "artist": "R.E.M.",
+  "jawaban": "Everybody Hurts",
+  "level": 2
+ },
+ {
+  "track": "Losing My Religion",
+  "artist": "R.E.M.",
+  "jawaban": "Losing My Religion",
+  "level": 2
+ },
+ {
+  "track": "Torn",
+  "artist": "Natalie Imbruglia",
+  "jawaban": "Torn",
+  "level": 2
+ },
+ {
+  "track": "Bitter Sweet Symphony",
+  "artist": "The Verve",
+  "jawaban": "Bitter Sweet Symphony",
+  "level": 2
+ },
+ {
+  "track": "Mad World",
+  "artist": "Gary Jules",
+  "jawaban": "Mad World",
+  "level": 2
+ },
+ {
+  "track": "Sweater Weather",
+  "artist": "The Neighbourhood",
+  "jawaban": "Sweater Weather",
+  "level": 1
+ },
+ {
+  "track": "Heat Waves",
+  "artist": "Glass Animals",
+  "jawaban": "Heat Waves",
+  "level": 1
+ },
+ {
+  "track": "Electric Love",
+  "artist": "BORNS",
+  "jawaban": "Electric Love",
+  "level": 2
+ },
+ {
+  "track": "Pumped Up Kicks",
+  "artist": "Foster the People",
+  "jawaban": "Pumped Up Kicks",
+  "level": 1
+ },
+ {
+  "track": "Lovely Day",
+  "artist": "Bill Withers",
+  "jawaban": "Lovely Day",
+  "level": 2
+ },
+ {
+  "track": "Ain't No Sunshine",
+  "artist": "Bill Withers",
+  "jawaban": "Ain't No Sunshine",
+  "level": 2
+ },
+ {
+  "track": "Stand by Me",
+  "artist": "Ben E. King",
+  "jawaban": "Stand by Me",
+  "level": 2
+ },
+ {
+  "track": "What a Wonderful World",
+  "artist": "Louis Armstrong",
+  "jawaban": "What a Wonderful World",
+  "level": 1
+ },
+ {
+  "track": "Fly Me to the Moon",
+  "artist": "Frank Sinatra",
+  "jawaban": "Fly Me to the Moon",
+  "level": 1
+ },
+ {
+  "track": "My Way",
+  "artist": "Frank Sinatra",
+  "jawaban": "My Way",
+  "level": 2
+ },
+ {
+  "track": "Can't Help Falling in Love",
+  "artist": "Elvis Presley",
+  "jawaban": "Can't Help Falling in Love",
+  "level": 0
+ },
+ {
+  "track": "Jailhouse Rock",
+  "artist": "Elvis Presley",
+  "jawaban": "Jailhouse Rock",
+  "level": 2
+ },
+ {
+  "track": "Hound Dog",
+  "artist": "Elvis Presley",
+  "jawaban": "Hound Dog",
+  "level": 2
+ },
+ {
+  "track": "Unchained Melody",
+  "artist": "The Righteous Brothers",
+  "jawaban": "Unchained Melody",
+  "level": 2
+ },
+ {
+  "track": "Sugar Sugar",
+  "artist": "The Archies",
+  "jawaban": "Sugar Sugar",
+  "level": 2
+ },
+ {
+  "track": "Pupus",
+  "artist": "Dewa 19",
+  "jawaban": "Pupus",
+  "level": 1
+ },
+ {
+  "track": "Cintakan Membawamu Kembali",
+  "artist": "Dewa 19",
+  "jawaban": "Cintakan Membawamu Kembali",
+  "level": 1
+ },
+ {
+  "track": "Risalah Hati",
+  "artist": "Dewa 19",
+  "jawaban": "Risalah Hati",
+  "level": 1
+ },
+ {
+  "track": "Sebuah Kisah Klasik",
+  "artist": "Sheila on 7",
+  "jawaban": "Sebuah Kisah Klasik",
+  "level": 1
+ },
+ {
+  "track": "Dan",
+  "artist": "Sheila on 7",
+  "jawaban": "Dan",
+  "level": 0
+ },
+ {
+  "track": "Anugerah Terindah Yang Pernah Kumiliki",
+  "artist": "Sheila on 7",
+  "jawaban": "Anugerah Terindah Yang Pernah Kumiliki",
+  "level": 1
+ },
+ {
+  "track": "Pejantan Tangguh",
+  "artist": "Sheila on 7",
+  "jawaban": "Pejantan Tangguh",
+  "level": 2
+ },
+ {
+  "track": "Laskar Pelangi",
+  "artist": "Nidji",
+  "jawaban": "Laskar Pelangi",
+  "level": 0
+ },
+ {
+  "track": "Hapus Aku",
+  "artist": "Nidji",
+  "jawaban": "Hapus Aku",
+  "level": 1
+ },
+ {
+  "track": "Kuta Rock City",
+  "artist": "Superman Is Dead",
+  "jawaban": "Kuta Rock City",
+  "level": 2
+ },
+ {
+  "track": "Bento",
+  "artist": "Iwan Fals",
+  "jawaban": "Bento",
+  "level": 0
+ },
+ {
+  "track": "Monokrom",
+  "artist": "Tulus",
+  "jawaban": "Monokrom",
+  "level": 1
+ },
+ {
+  "track": "Pamit",
+  "artist": "Tulus",
+  "jawaban": "Pamit",
+  "level": 1
+ },
+ {
+  "track": "Cinta Sejati",
+  "artist": "Bunga Citra Lestari",
+  "jawaban": "Cinta Sejati",
+  "level": 1
+ },
+ {
+  "track": "Tegar",
+  "artist": "Rossa",
+  "jawaban": "Tegar",
+  "level": 1
+ },
+ {
+  "track": "Hati Yang Kau Sakiti",
+  "artist": "Rossa",
+  "jawaban": "Hati Yang Kau Sakiti",
+  "level": 1
+ },
+ {
+  "track": "Ayat-Ayat Cinta",
+  "artist": "Rossa",
+  "jawaban": "Ayat-Ayat Cinta",
+  "level": 1
+ },
+ {
+  "track": "Pergilah Kasih",
+  "artist": "Chrisye",
+  "jawaban": "Pergilah Kasih",
+  "level": 2
+ },
+ {
+  "track": "Kala Cinta Menggoda",
+  "artist": "Chrisye",
+  "jawaban": "Kala Cinta Menggoda",
+  "level": 2
+ },
+ {
+  "track": "Kekasih Bayangan",
+  "artist": "Cakra Khan",
+  "jawaban": "Kekasih Bayangan",
+  "level": 1
+ },
+ {
+  "track": "Hanya Rindu",
+  "artist": "Andmesh",
+  "jawaban": "Hanya Rindu",
+  "level": 0
+ },
+ {
+  "track": "Mungkin Nanti",
+  "artist": "Peterpan",
+  "jawaban": "Mungkin Nanti",
+  "level": 1
+ },
+ {
+  "track": "Ada Apa Denganmu",
+  "artist": "Peterpan",
+  "jawaban": "Ada Apa Denganmu",
+  "level": 1
+ },
+ {
+  "track": "Semua Tentang Kita",
+  "artist": "Peterpan",
+  "jawaban": "Semua Tentang Kita",
+  "level": 1
+ },
+ {
+  "track": "Bintang di Surga",
+  "artist": "Peterpan",
+  "jawaban": "Bintang di Surga",
+  "level": 0
+ },
+ {
+  "track": "Yang Terdalam",
+  "artist": "Noah",
+  "jawaban": "Yang Terdalam",
+  "level": 1
+ },
+ {
+  "track": "Tak Lagi Sama",
+  "artist": "Noah",
+  "jawaban": "Tak Lagi Sama",
+  "level": 2
+ },
+ {
+  "track": "Kamu Harus Pulang",
+  "artist": "Pamungkas",
+  "jawaban": "Kamu Harus Pulang",
+  "level": 2
+ },
+ {
+  "track": "To the Bone",
+  "artist": "Pamungkas",
+  "jawaban": "To the Bone",
+  "level": 1
+ },
+ {
+  "track": "Lagi Syantik",
+  "artist": "Siti Badriah",
+  "jawaban": "Lagi Syantik",
+  "level": 0
+ },
+ {
+  "track": "Kopi Dangdut",
+  "artist": "Fahmi Shahab",
+  "jawaban": "Kopi Dangdut",
+  "level": 1
+ },
+ {
+  "track": "Begadang",
+  "artist": "Rhoma Irama",
+  "jawaban": "Begadang",
+  "level": 1
+ },
+ {
+  "track": "Sakitnya Tuh Disini",
+  "artist": "Cita Citata",
+  "jawaban": "Sakitnya Tuh Disini",
+  "level": 0
+ },
+ {
+  "track": "Bojo Galak",
+  "artist": "Nella Kharisma",
+  "jawaban": "Bojo Galak",
+  "level": 1
+ },
+ {
+  "track": "Jaran Goyang",
+  "artist": "Nella Kharisma",
+  "jawaban": "Jaran Goyang",
+  "level": 1
+ },
+ {
+  "track": "Pamer Bojo",
+  "artist": "Didi Kempot",
+  "jawaban": "Pamer Bojo",
+  "level": 0
+ },
+ {
+  "track": "Stasiun Balapan",
+  "artist": "Didi Kempot",
+  "jawaban": "Stasiun Balapan",
+  "level": 1
+ },
+ {
+  "track": "Satru",
+  "artist": "Denny Caknan",
+  "jawaban": "Satru",
+  "level": 0
+ },
+ {
+  "track": "Ojo Dibandingke",
+  "artist": "Farel Prayoga",
+  "jawaban": "Ojo Dibandingke",
+  "level": 0
+ },
+ {
+  "track": "Sadis",
+  "artist": "Afgan",
+  "jawaban": "Sadis",
+  "level": 1
+ },
+ {
+  "track": "Bukan Cinta Biasa",
+  "artist": "Afgan",
+  "jawaban": "Bukan Cinta Biasa",
+  "level": 1
+ },
+ {
+  "track": "Jodoh Pasti Bertemu",
+  "artist": "Afgan",
+  "jawaban": "Jodoh Pasti Bertemu",
+  "level": 1
+ },
+ {
+  "track": "Kemarin",
+  "artist": "Seventeen",
+  "jawaban": "Kemarin",
+  "level": 1
+ },
+ {
+  "track": "Ayah",
+  "artist": "Seventeen",
+  "jawaban": "Ayah",
+  "level": 1
+ },
+ {
+  "track": "Pelangi di Matamu",
+  "artist": "Jamrud",
+  "jawaban": "Pelangi di Matamu",
+  "level": 1
+ },
+ {
+  "track": "Bertaut",
+  "artist": "Nadin Amizah",
+  "jawaban": "Bertaut",
+  "level": 1
+ },
+ {
+  "track": "Satu Bulan",
+  "artist": "Bernadya",
+  "jawaban": "Satu Bulan",
+  "level": 1
+ },
+ {
+  "track": "Surat Cinta untuk Starla",
+  "artist": "Virgoun",
+  "jawaban": "Surat Cinta untuk Starla",
+  "level": 0
+ },
+ {
+  "track": "Bukti",
+  "artist": "Virgoun",
+  "jawaban": "Bukti",
+  "level": 1
+ },
+ {
+  "track": "Cinta Dalam Hati",
+  "artist": "Ungu",
+  "jawaban": "Cinta Dalam Hati",
+  "level": 1
+ },
+ {
+  "track": "Andai Ku Tahu",
+  "artist": "Ungu",
+  "jawaban": "Andai Ku Tahu",
+  "level": 1
+ },
+ {
+  "track": "Sempurna",
+  "artist": "Andra and The Backbone",
+  "jawaban": "Sempurna",
+  "level": 0
+ },
+ {
+  "track": "Kuingin Kau Tahu",
+  "artist": "Armada",
+  "jawaban": "Kuingin Kau Tahu",
+  "level": 2
+ },
+ {
+  "track": "Asal Kau Bahagia",
+  "artist": "Armada",
+  "jawaban": "Asal Kau Bahagia",
+  "level": 1
+ },
+ {
+  "track": "Kesempurnaan Cinta",
+  "artist": "Rizky Febian",
+  "jawaban": "Kesempurnaan Cinta",
+  "level": 1
+ },
+ {
+  "track": "Penjaga Hati",
+  "artist": "Nadhif Basalamah",
+  "jawaban": "Penjaga Hati",
+  "level": 1
+ },
+ {
+  "track": "Cinta Ini Membunuhku",
+  "artist": "D'Masiv",
+  "jawaban": "Cinta Ini Membunuhku",
+  "level": 1
+ },
+ {
+  "track": "Jangan Menyerah",
+  "artist": "D'Masiv",
+  "jawaban": "Jangan Menyerah",
+  "level": 1
+ },
+ {
+  "track": "Kasih Tak Sampai",
+  "artist": "Padi",
+  "jawaban": "Kasih Tak Sampai",
+  "level": 1
+ }
+]

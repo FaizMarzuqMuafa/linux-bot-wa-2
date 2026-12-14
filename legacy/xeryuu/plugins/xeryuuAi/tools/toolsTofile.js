@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("tools/tools-tofile", {"command": ["tofile"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur tofile (dari vanXone Anya-pack)"})

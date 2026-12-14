@@ -1,0 +1,858 @@
+[
+  {
+    "soal": "🇨🇬",
+    "jawaban": "Kongo - Brazzaville/Republik Kongo/Kongo Brazzaville"
+  },
+  {
+    "soal": "🇦🇽",
+    "jawaban": "Kepulauan Åland"
+  },
+  {
+    "soal": "🇰🇲",
+    "jawaban": "Komoro/Comoros"
+  },
+  {
+    "soal": "🇨🇦",
+    "jawaban": "Kanada/Canada"
+  },
+  {
+    "soal": "🇬🇾",
+    "jawaban": "Guyana"
+  },
+  {
+    "soal": "🇦🇸",
+    "jawaban": "Samoa Amerika"
+  },
+  {
+    "soal": "🇸🇴",
+    "jawaban": "Somalia"
+  },
+  {
+    "soal": "🇰🇷",
+    "jawaban": "Korea Selatan/South Korea"
+  },
+  {
+    "soal": "🇲🇩",
+    "jawaban": "Moldova"
+  },
+  {
+    "soal": "🇳🇷",
+    "jawaban": "Nauru"
+  },
+  {
+    "soal": "🇩🇪",
+    "jawaban": "Jerman/Germany"
+  },
+  {
+    "soal": "🇵🇲",
+    "jawaban": "St. Pierre & Miquelon"
+  },
+  {
+    "soal": "🇲🇹",
+    "jawaban": "Malta"
+  },
+  {
+    "soal": "🇱🇸",
+    "jawaban": "Lesotho"
+  },
+  {
+    "soal": "🇱🇦",
+    "jawaban": "Laos"
+  },
+  {
+    "soal": "🇵🇱",
+    "jawaban": "Polandia/Poland"
+  },
+  {
+    "soal": "🇦🇷",
+    "jawaban": "Argentina"
+  },
+  {
+    "soal": "🇻🇮",
+    "jawaban": "Kepulauan Virgin AS"
+  },
+  {
+    "soal": "🇵🇬",
+    "jawaban": "Papua Nugini/Papua New Guinea"
+  },
+  {
+    "soal": "🇹🇯",
+    "jawaban": "Tajikistan"
+  },
+  {
+    "soal": "🇸🇻",
+    "jawaban": "El Salvador"
+  },
+  {
+    "soal": "🇹🇴",
+    "jawaban": "Tonga"
+  },
+  {
+    "soal": "🇪🇪",
+    "jawaban": "Estonia"
+  },
+  {
+    "soal": "🇨🇰",
+    "jawaban": "Kepulauan Cook"
+  },
+  {
+    "soal": "🇲🇼",
+    "jawaban": "Malawi"
+  },
+  {
+    "soal": "🇵🇪",
+    "jawaban": "Peru"
+  },
+  {
+    "soal": "🇧🇯",
+    "jawaban": "Benin"
+  },
+  {
+    "soal": "🇲🇦",
+    "jawaban": "Maroko/Morocco"
+  },
+  {
+    "soal": "🇸🇲",
+    "jawaban": "San Marino"
+  },
+  {
+    "soal": "🇬🇷",
+    "jawaban": "Yunani/Greece"
+  },
+  {
+    "soal": "🇺🇸",
+    "jawaban": "Amerika Serikat/Amerika/USA/United States"
+  },
+  {
+    "soal": "🇮🇪",
+    "jawaban": "Irlandia/Ireland"
+  },
+  {
+    "soal": "🇪🇹",
+    "jawaban": "Ethiopia/Etiopia"
+  },
+  {
+    "soal": "🇹🇰",
+    "jawaban": "Tokelau"
+  },
+  {
+    "soal": "🇯🇪",
+    "jawaban": "Jersey"
+  },
+  {
+    "soal": "🇦🇬",
+    "jawaban": "Antigua dan Barbuda/Antigua"
+  },
+  {
+    "soal": "🇩🇯",
+    "jawaban": "Djibouti/Jibuti"
+  },
+  {
+    "soal": "🇦🇩",
+    "jawaban": "Andorra"
+  },
+  {
+    "soal": "🇦🇫",
+    "jawaban": "Afganistan/Afghanistan"
+  },
+  {
+    "soal": "🇻🇪",
+    "jawaban": "Venezuela"
+  },
+  {
+    "soal": "🇹🇿",
+    "jawaban": "Tanzania"
+  },
+  {
+    "soal": "🇦🇶",
+    "jawaban": "Antartika"
+  },
+  {
+    "soal": "🇭🇺",
+    "jawaban": "Hongaria/Hungary"
+  },
+  {
+    "soal": "🇹🇲",
+    "jawaban": "Turkmenistan"
+  },
+  {
+    "soal": "🇧🇸",
+    "jawaban": "Bahama/Bahamas"
+  },
+  {
+    "soal": "🇬🇩",
+    "jawaban": "Grenada"
+  },
+  {
+    "soal": "🇨🇿",
+    "jawaban": "Republik Ceko/Ceko/Czechia/Czech Republic"
+  },
+  {
+    "soal": "🇵🇦",
+    "jawaban": "Panama"
+  },
+  {
+    "soal": "🇵🇫",
+    "jawaban": "Polinesia Prancis"
+  },
+  {
+    "soal": "🇳🇨",
+    "jawaban": "Kaledonia Baru"
+  },
+  {
+    "soal": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+    "jawaban": "Skotlandia"
+  },
+  {
+    "soal": "🇯🇲",
+    "jawaban": "Jamaika/Jamaica"
+  },
+  {
+    "soal": "🇩🇲",
+    "jawaban": "Dominika/Dominica"
+  },
+  {
+    "soal": "🇪🇺",
+    "jawaban": "Uni Eropa"
+  },
+  {
+    "soal": "🇧🇦",
+    "jawaban": "Bosnia dan Herzegovina/Bosnia"
+  },
+  {
+    "soal": "🇸🇨",
+    "jawaban": "Seychelles"
+  },
+  {
+    "soal": "🇦🇴",
+    "jawaban": "Angola"
+  },
+  {
+    "soal": "🇧🇳",
+    "jawaban": "Brunei/Brunei Darussalam"
+  },
+  {
+    "soal": "🇧🇭",
+    "jawaban": "Bahrain"
+  },
+  {
+    "soal": "🇬🇹",
+    "jawaban": "Guatemala"
+  },
+  {
+    "soal": "🇻🇬",
+    "jawaban": "Kepulauan Virgin Britania Raya"
+  },
+  {
+    "soal": "🇭🇷",
+    "jawaban": "Kroasia/Croatia"
+  },
+  {
+    "soal": "🇲🇿",
+    "jawaban": "Mozambik/Mozambique"
+  },
+  {
+    "soal": "🇷🇺",
+    "jawaban": "Rusia/Russia"
+  },
+  {
+    "soal": "🇵🇳",
+    "jawaban": "Kepulauan Pitcairn"
+  },
+  {
+    "soal": "🇬🇸",
+    "jawaban": "Georgia Selatan & Kepulauan Sandwich Selatan"
+  },
+  {
+    "soal": "🇺🇬",
+    "jawaban": "Uganda"
+  },
+  {
+    "soal": "🇹🇫",
+    "jawaban": "Teritori Prancis Selatan"
+  },
+  {
+    "soal": "🇱🇮",
+    "jawaban": "Liechtenstein"
+  },
+  {
+    "soal": "🇬🇼",
+    "jawaban": "Guinea-Bissau"
+  },
+  {
+    "soal": "🇸🇹",
+    "jawaban": "Sao Tome dan Principe/Sao Tome and Principe"
+  },
+  {
+    "soal": "🇮🇩",
+    "jawaban": "Indonesia"
+  },
+  {
+    "soal": "🇸🇽",
+    "jawaban": "Sint Maarten"
+  },
+  {
+    "soal": "🇫🇲",
+    "jawaban": "Mikronesia/Micronesia"
+  },
+  {
+    "soal": "🇰🇵",
+    "jawaban": "Korea Utara/North Korea"
+  },
+  {
+    "soal": "🇦🇱",
+    "jawaban": "Albania"
+  },
+  {
+    "soal": "🇩🇿",
+    "jawaban": "Aljazair/Algeria"
+  },
+  {
+    "soal": "🇦🇲",
+    "jawaban": "Armenia"
+  },
+  {
+    "soal": "🇦🇺",
+    "jawaban": "Australia"
+  },
+  {
+    "soal": "🇦🇹",
+    "jawaban": "Austria"
+  },
+  {
+    "soal": "🇦🇿",
+    "jawaban": "Azerbaijan"
+  },
+  {
+    "soal": "🇧🇩",
+    "jawaban": "Bangladesh"
+  },
+  {
+    "soal": "🇧🇧",
+    "jawaban": "Barbados"
+  },
+  {
+    "soal": "🇧🇾",
+    "jawaban": "Belarus"
+  },
+  {
+    "soal": "🇧🇪",
+    "jawaban": "Belgia"
+  },
+  {
+    "soal": "🇧🇿",
+    "jawaban": "Belize"
+  },
+  {
+    "soal": "🇧🇹",
+    "jawaban": "Bhutan"
+  },
+  {
+    "soal": "🇧🇴",
+    "jawaban": "Bolivia"
+  },
+  {
+    "soal": "🇧🇼",
+    "jawaban": "Botswana"
+  },
+  {
+    "soal": "🇧🇷",
+    "jawaban": "Brasil/Brazil"
+  },
+  {
+    "soal": "🇧🇬",
+    "jawaban": "Bulgaria"
+  },
+  {
+    "soal": "🇧🇫",
+    "jawaban": "Burkina Faso"
+  },
+  {
+    "soal": "🇧🇮",
+    "jawaban": "Burundi"
+  },
+  {
+    "soal": "🇨🇻",
+    "jawaban": "Tanjung Verde/Cape Verde/Cabo Verde"
+  },
+  {
+    "soal": "🇰🇭",
+    "jawaban": "Kamboja/Cambodia"
+  },
+  {
+    "soal": "🇨🇲",
+    "jawaban": "Kamerun/Cameroon"
+  },
+  {
+    "soal": "🇨🇫",
+    "jawaban": "Republik Afrika Tengah/Afrika Tengah/Central African Republic"
+  },
+  {
+    "soal": "🇹🇩",
+    "jawaban": "Chad"
+  },
+  {
+    "soal": "🇨🇱",
+    "jawaban": "Chili/Chile"
+  },
+  {
+    "soal": "🇨🇳",
+    "jawaban": "Tiongkok/China/Cina"
+  },
+  {
+    "soal": "🇨🇴",
+    "jawaban": "Kolombia/Colombia"
+  },
+  {
+    "soal": "🇨🇩",
+    "jawaban": "Kongo - Kinshasa/Republik Demokratik Kongo/Kongo Kinshasa/DR Kongo"
+  },
+  {
+    "soal": "🇨🇷",
+    "jawaban": "Kosta Rika/Costa Rica"
+  },
+  {
+    "soal": "🇨🇮",
+    "jawaban": "Pantai Gading/Ivory Coast/Cote d'Ivoire"
+  },
+  {
+    "soal": "🇨🇺",
+    "jawaban": "Kuba/Cuba"
+  },
+  {
+    "soal": "🇨🇾",
+    "jawaban": "Siprus/Cyprus"
+  },
+  {
+    "soal": "🇩🇰",
+    "jawaban": "Denmark"
+  },
+  {
+    "soal": "🇩🇴",
+    "jawaban": "Republik Dominika/Dominican Republic"
+  },
+  {
+    "soal": "🇪🇨",
+    "jawaban": "Ekuador/Ecuador"
+  },
+  {
+    "soal": "🇪🇬",
+    "jawaban": "Mesir/Egypt"
+  },
+  {
+    "soal": "🇬🇶",
+    "jawaban": "Guinea Khatulistiwa/Equatorial Guinea"
+  },
+  {
+    "soal": "🇪🇷",
+    "jawaban": "Eritrea"
+  },
+  {
+    "soal": "🇸🇿",
+    "jawaban": "Eswatini/Swaziland"
+  },
+  {
+    "soal": "🇫🇯",
+    "jawaban": "Fiji"
+  },
+  {
+    "soal": "🇫🇮",
+    "jawaban": "Finlandia/Finland"
+  },
+  {
+    "soal": "🇫🇷",
+    "jawaban": "Prancis/Perancis/France"
+  },
+  {
+    "soal": "🇬🇦",
+    "jawaban": "Gabon"
+  },
+  {
+    "soal": "🇬🇲",
+    "jawaban": "Gambia"
+  },
+  {
+    "soal": "🇬🇪",
+    "jawaban": "Georgia"
+  },
+  {
+    "soal": "🇬🇭",
+    "jawaban": "Ghana"
+  },
+  {
+    "soal": "🇬🇳",
+    "jawaban": "Guinea"
+  },
+  {
+    "soal": "🇭🇹",
+    "jawaban": "Haiti"
+  },
+  {
+    "soal": "🇭🇳",
+    "jawaban": "Honduras"
+  },
+  {
+    "soal": "🇮🇸",
+    "jawaban": "Islandia/Iceland"
+  },
+  {
+    "soal": "🇮🇳",
+    "jawaban": "India"
+  },
+  {
+    "soal": "🇮🇷",
+    "jawaban": "Iran"
+  },
+  {
+    "soal": "🇮🇶",
+    "jawaban": "Irak/Iraq"
+  },
+  {
+    "soal": "🇮🇱",
+    "jawaban": "Israel"
+  },
+  {
+    "soal": "🇮🇹",
+    "jawaban": "Italia/Italy"
+  },
+  {
+    "soal": "🇯🇵",
+    "jawaban": "Jepang/Japan"
+  },
+  {
+    "soal": "🇯🇴",
+    "jawaban": "Yordania/Jordan"
+  },
+  {
+    "soal": "🇰🇿",
+    "jawaban": "Kazakhstan/Kazakstan"
+  },
+  {
+    "soal": "🇰🇪",
+    "jawaban": "Kenya"
+  },
+  {
+    "soal": "🇰🇮",
+    "jawaban": "Kiribati"
+  },
+  {
+    "soal": "🇽🇰",
+    "jawaban": "Kosovo"
+  },
+  {
+    "soal": "🇰🇼",
+    "jawaban": "Kuwait"
+  },
+  {
+    "soal": "🇰🇬",
+    "jawaban": "Kirgistan/Kyrgyzstan"
+  },
+  {
+    "soal": "🇱🇻",
+    "jawaban": "Latvia"
+  },
+  {
+    "soal": "🇱🇧",
+    "jawaban": "Lebanon/Libanon"
+  },
+  {
+    "soal": "🇱🇷",
+    "jawaban": "Liberia"
+  },
+  {
+    "soal": "🇱🇾",
+    "jawaban": "Libya"
+  },
+  {
+    "soal": "🇱🇹",
+    "jawaban": "Lituania/Lithuania"
+  },
+  {
+    "soal": "🇱🇺",
+    "jawaban": "Luksemburg/Luxembourg"
+  },
+  {
+    "soal": "🇲🇬",
+    "jawaban": "Madagaskar/Madagascar"
+  },
+  {
+    "soal": "🇲🇾",
+    "jawaban": "Malaysia"
+  },
+  {
+    "soal": "🇲🇻",
+    "jawaban": "Maladewa/Maldives"
+  },
+  {
+    "soal": "🇲🇱",
+    "jawaban": "Mali"
+  },
+  {
+    "soal": "🇲🇭",
+    "jawaban": "Kepulauan Marshall/Marshall Islands"
+  },
+  {
+    "soal": "🇲🇷",
+    "jawaban": "Mauritania"
+  },
+  {
+    "soal": "🇲🇺",
+    "jawaban": "Mauritius"
+  },
+  {
+    "soal": "🇲🇽",
+    "jawaban": "Meksiko/Mexico"
+  },
+  {
+    "soal": "🇲🇨",
+    "jawaban": "Monako/Monaco"
+  },
+  {
+    "soal": "🇲🇳",
+    "jawaban": "Mongolia"
+  },
+  {
+    "soal": "🇲🇪",
+    "jawaban": "Montenegro"
+  },
+  {
+    "soal": "🇲🇲",
+    "jawaban": "Myanmar/Burma"
+  },
+  {
+    "soal": "🇳🇦",
+    "jawaban": "Namibia"
+  },
+  {
+    "soal": "🇳🇵",
+    "jawaban": "Nepal"
+  },
+  {
+    "soal": "🇳🇱",
+    "jawaban": "Belanda/Netherlands"
+  },
+  {
+    "soal": "🇳🇿",
+    "jawaban": "Selandia Baru/New Zealand"
+  },
+  {
+    "soal": "🇳🇮",
+    "jawaban": "Nikaragua/Nicaragua"
+  },
+  {
+    "soal": "🇳🇪",
+    "jawaban": "Niger"
+  },
+  {
+    "soal": "🇳🇬",
+    "jawaban": "Nigeria"
+  },
+  {
+    "soal": "🇲🇰",
+    "jawaban": "Makedonia Utara/North Macedonia/Macedonia"
+  },
+  {
+    "soal": "🇳🇴",
+    "jawaban": "Norwegia/Norway"
+  },
+  {
+    "soal": "🇴🇲",
+    "jawaban": "Oman"
+  },
+  {
+    "soal": "🇵🇰",
+    "jawaban": "Pakistan"
+  },
+  {
+    "soal": "🇵🇼",
+    "jawaban": "Palau"
+  },
+  {
+    "soal": "🇵🇸",
+    "jawaban": "Palestina/Palestine"
+  },
+  {
+    "soal": "🇵🇾",
+    "jawaban": "Paraguay"
+  },
+  {
+    "soal": "🇵🇭",
+    "jawaban": "Filipina/Philippines"
+  },
+  {
+    "soal": "🇵🇹",
+    "jawaban": "Portugal"
+  },
+  {
+    "soal": "🇶🇦",
+    "jawaban": "Qatar/Katar"
+  },
+  {
+    "soal": "🇷🇴",
+    "jawaban": "Rumania/Romania"
+  },
+  {
+    "soal": "🇷🇼",
+    "jawaban": "Rwanda"
+  },
+  {
+    "soal": "🇰🇳",
+    "jawaban": "Saint Kitts dan Nevis/Saint Kitts and Nevis"
+  },
+  {
+    "soal": "🇱🇨",
+    "jawaban": "Saint Lucia/St. Lucia"
+  },
+  {
+    "soal": "🇻🇨",
+    "jawaban": "Saint Vincent dan Grenadines/Saint Vincent and the Grenadines"
+  },
+  {
+    "soal": "🇼🇸",
+    "jawaban": "Samoa"
+  },
+  {
+    "soal": "🇸🇦",
+    "jawaban": "Arab Saudi/Saudi Arabia"
+  },
+  {
+    "soal": "🇸🇳",
+    "jawaban": "Senegal"
+  },
+  {
+    "soal": "🇷🇸",
+    "jawaban": "Serbia"
+  },
+  {
+    "soal": "🇸🇱",
+    "jawaban": "Sierra Leone"
+  },
+  {
+    "soal": "🇸🇬",
+    "jawaban": "Singapura/Singapore"
+  },
+  {
+    "soal": "🇸🇰",
+    "jawaban": "Slowakia/Slovakia"
+  },
+  {
+    "soal": "🇸🇮",
+    "jawaban": "Slovenia"
+  },
+  {
+    "soal": "🇸🇧",
+    "jawaban": "Kepulauan Solomon/Solomon Islands"
+  },
+  {
+    "soal": "🇿🇦",
+    "jawaban": "Afrika Selatan/South Africa"
+  },
+  {
+    "soal": "🇸🇸",
+    "jawaban": "Sudan Selatan/South Sudan"
+  },
+  {
+    "soal": "🇪🇸",
+    "jawaban": "Spanyol/Spain"
+  },
+  {
+    "soal": "🇱🇰",
+    "jawaban": "Sri Lanka"
+  },
+  {
+    "soal": "🇸🇩",
+    "jawaban": "Sudan"
+  },
+  {
+    "soal": "🇸🇷",
+    "jawaban": "Suriname"
+  },
+  {
+    "soal": "🇸🇪",
+    "jawaban": "Swedia/Sweden"
+  },
+  {
+    "soal": "🇨🇭",
+    "jawaban": "Swiss/Switzerland"
+  },
+  {
+    "soal": "🇸🇾",
+    "jawaban": "Suriah/Syria"
+  },
+  {
+    "soal": "🇹🇼",
+    "jawaban": "Taiwan"
+  },
+  {
+    "soal": "🇹🇭",
+    "jawaban": "Thailand"
+  },
+  {
+    "soal": "🇹🇱",
+    "jawaban": "Timor Leste"
+  },
+  {
+    "soal": "🇹🇬",
+    "jawaban": "Togo"
+  },
+  {
+    "soal": "🇹🇹",
+    "jawaban": "Trinidad dan Tobago/Trinidad and Tobago"
+  },
+  {
+    "soal": "🇹🇳",
+    "jawaban": "Tunisia"
+  },
+  {
+    "soal": "🇹🇷",
+    "jawaban": "Turki/Turkey/Turkiye"
+  },
+  {
+    "soal": "🇹🇻",
+    "jawaban": "Tuvalu"
+  },
+  {
+    "soal": "🇺🇦",
+    "jawaban": "Ukraina/Ukraine"
+  },
+  {
+    "soal": "🇦🇪",
+    "jawaban": "Uni Emirat Arab/Uni Emirat/UEA/United Arab Emirates"
+  },
+  {
+    "soal": "🇬🇧",
+    "jawaban": "Inggris/Britania Raya/United Kingdom"
+  },
+  {
+    "soal": "🇺🇾",
+    "jawaban": "Uruguay"
+  },
+  {
+    "soal": "🇺🇿",
+    "jawaban": "Uzbekistan"
+  },
+  {
+    "soal": "🇻🇺",
+    "jawaban": "Vanuatu"
+  },
+  {
+    "soal": "🇻🇦",
+    "jawaban": "Vatikan/Vatican"
+  },
+  {
+    "soal": "🇻🇳",
+    "jawaban": "Vietnam"
+  },
+  {
+    "soal": "🇾🇪",
+    "jawaban": "Yaman/Yemen"
+  },
+  {
+    "soal": "🇿🇲",
+    "jawaban": "Zambia"
+  },
+  {
+    "soal": "🇿🇼",
+    "jawaban": "Zimbabwe"
+  }
+]

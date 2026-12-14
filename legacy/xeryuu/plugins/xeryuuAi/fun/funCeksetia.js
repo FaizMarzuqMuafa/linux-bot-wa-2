@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("fun/fun-ceksetia", {"command": ["setiacheck"], "category": "fun", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur setiacheck (dari vanXone Anya-pack)"})

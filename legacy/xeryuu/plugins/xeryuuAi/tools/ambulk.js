@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("tools/ambulk", {"command": ["ambulk"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur ambulk (dari vanXone Anya-pack)"})

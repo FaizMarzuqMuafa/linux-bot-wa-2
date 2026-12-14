@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("owner/owner-setlabel", {"command": ["label", "setlabel"], "category": "owner", "owner": true, "group": true, "admin": false, "botAdmin": false, "desc": "Fitur setlabel (dari vanXone Anya-pack)"})

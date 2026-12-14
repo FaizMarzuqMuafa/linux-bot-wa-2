@@ -1,225 +1,65 @@
-const { getDatabase } = require('../../src/lib/database')
+import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
 
-const pluginConfig = {
-    name: 'pin',
-    alias: ['pinmsg', 'pinpesan'],
-    category: 'group',
-    description: 'Itsuki Pin Message System',
-    usage: '.pin add/liat/send/del',
-    example: '.pin add 24',
-    isGroup: true,
-    isAdmin: true,
-    cooldown: 5,
-    energi: 0,
-    isEnabled: true
-}
+export const legacySource = `
+ switch (String(command || '').toLowerCase()) {
+case "pin":
+{
+    const input = String(text || '').trim()
+    if (!input) return replyV1(\`📌 *PINTEREST SEARCH*\\n\\nContoh:\\n\${prefix}pin anime 5\\n\${prefix}pin wallpaper 3\\n\\nSematkan pesan: reply pesannya lalu ketik \${prefix}pinpesan.\\nJumlah gambar maksimal 10.\`)
 
-async function handler(m, { sock }) {
-    const db = getDatabase()
-    const chat = m.chat
-    const prefix = m.prefix
-
-    // ===== PARSE ARGS =====
-    let args = []
-    if (m.args && Array.isArray(m.args)) {
-        args = m.args
-    } else if (m.text) {
-        args = m.text
-            .replace(new RegExp(`^\\${prefix}\\w+`), '')
-            .trim()
-            .split(/\s+/)
-            .filter(v => v)
-    }
-
-    const sub = (args[0] || '').toLowerCase()
-
-    const groupData = db.getGroup(chat) || {}
-    let pins = Array.isArray(groupData.pins) ? groupData.pins : []
-
-    const now = Date.now()
-
-    // ===== AUTO CLEAN =====
-    pins = pins.filter(p => p && p.expired && p.expired > now)
-
-    // ================= ADD =================
-    if (sub === 'add') {
-        if (!m.quoted || !m.quoted.id) {
-            return m.reply(
-                `🎤✨ *いつき～なかの✨ bilang...*\n\n` +
-                `> "Kalau mau aku simpan kenangan ini... reply dulu ya~ 💖"\n\n` +
-                `📌 Gunakan:\n${prefix}pin add`
-            )
+    let query = input
+    let imgCount = 5
+    const lastSpace = input.lastIndexOf(' ')
+    if (lastSpace > 0) {
+        const lastWord = input.slice(lastSpace + 1).trim()
+        if (/^\\d+$/.test(lastWord)) {
+            imgCount = Math.max(1, Math.min(10, Number(lastWord)))
+            query = input.slice(0, lastSpace).trim()
         }
+    }
+    if (!query) return replyV1(\`Masukkan kata kunci Pinterest. Contoh: \${prefix}pin anime 5\`)
 
-        let duration = 86400
-
-        if (args[1]) {
-            const h = parseInt(args[1])
-            if (!isNaN(h) && h >= 1 && h <= 720) {
-                duration = h * 3600
+    await conn.sendMessage(m.chat, { react: { text: '🔎', key: m.key } }).catch(() => {})
+    await replyV1(\`🔎 Sedang mencari Pinterest: *\${query}* ...\`)
+    try {
+        const results = (await pinterestSearch(query)).map(item => ({
+            image: item?.images_url,
+            title: String(item?.grid_title || query).slice(0, 120),
+            source: item?.pin || item?.link || ''
+        })).filter(item => typeof item.image === 'string' && /^https:\\/\\//i.test(item.image));
+        if (!results.length) return replyV1(\`❌ Pencarian Pinterest belum mengembalikan hasil valid untuk *\${query}*. Pinterest atau provider cadangan mungkin sedang membatasi permintaan. Coba lagi setelah jeda dan periksa log [PINTEREST SEARCH] di console.\`)
+        const count = Math.min(imgCount, results.length, 10)
+        const selectedResults = results.slice(0, count)
+        let sent = 0
+        let usedCarousel = false
+        if (selectedResults.length >= 2) {
+            try {
+                sent = await sendPinterestCarousel(conn, m, selectedResults, query, count)
+                usedCarousel = sent >= 2
+            } catch (carouselError) {
+                console.warn('[PINTEREST CAROUSEL FALLBACK]', carouselError?.message || carouselError)
+                sent = await sendPinterestSearchFallback(conn, m, selectedResults, query, count)
             }
+        } else {
+            sent = await sendPinterestSearchFallback(conn, m, selectedResults, query, count)
         }
-
-        const expired = now + (duration * 1000)
-
-        const fullText =
-            m.quoted.text ||
-            m.quoted.caption ||
-            m.quoted.message?.conversation ||
-            m.quoted.message?.extendedTextMessage?.text ||
-            '[Media]'
-
-        const data = {
-            id: m.quoted.id,
-            sender: m.quoted.sender,
-            fullText,
-            createdAt: now,
-            expired
+        if (!sent) return replyV1('❌ Gambar ditemukan, tetapi WhatsApp gagal mengirim hasilnya. Coba lagi nanti.')
+        if (!usedCarousel && selectedResults.length >= 2) {
+            await replyV1('ℹ️ Library WhatsApp tidak berhasil mengirim format carousel pada percobaan ini; hasil dikirim sebagai foto terpisah.')
         }
-
-        pins.push(data)
-
-        db.setGroup(chat, {
-            ...groupData,
-            pins
-        })
-
-        return m.reply(
-            `🌟 *Pin Berhasil Disimpan!*\n\n` +
-            `> "Aku akan menjaga pesan ini baik-baik... selamanya~ 💫"\n\n` +
-            `📊 Total Pin: ${pins.length}`
-        )
+        return replyV1(\`✅ Berhasil mengirim \${sent} gambar Pinterest\${usedCarousel ? ' dalam carousel geser' : ''}.\`)
+    } catch (err) {
+        console.error('[PINTEREST ERROR]', err?.stack || err)
+        return replyV1('❌ Pencarian Pinterest gagal. Layanan mungkin membatasi permintaan; coba lagi nanti.')
     }
-
-    // ================= LIAT =================
-    if (sub === 'liat') {
-        if (!pins.length) {
-            return m.reply(
-                `🎀 *Belum Ada Kenangan...*\n\n` +
-                `> "Yahh... belum ada yang spesial untuk disimpan ya? 😢"`
-            )
-        }
-
-        let teks = `🌸 *Itsuki Pin List* 🌸\n\n`
-
-        pins.forEach((p, i) => {
-            let short = p.fullText || ''
-
-            if (short.length > 60) {
-                short = short.slice(0, 60) + '...'
-            }
-
-            teks += `💖 ${i + 1}. ${short}\n`
-        })
-
-        teks += `\n✨ *Gunakan:*\n`
-        teks += `• ${prefix}pin send 1\n`
-        teks += `• ${prefix}pin del 1\n`
-
-        return m.reply(teks)
-    }
-
-    // ================= SEND =================
-    if (sub === 'send') {
-        if (!args[1]) {
-            return m.reply(
-                `⚠️ *いつき～なかの✨ bingung...*\n\n` +
-                `> "Kamu mau aku kirim yang mana? bilang nomor ya~ 💭"\n\n` +
-                `Contoh: ${prefix}pin send 1`
-            )
-        }
-
-        const index = parseInt(args[1]) - 1
-
-        if (!pins[index]) {
-            return m.reply(
-                `❌ *Tidak ditemukan!*\n\n` +
-                `> "Aku gak nemu pin itu... 😣"`
-            )
-        }
-
-        const p = pins[index]
-
-        return sock.sendMessage(m.chat, {
-            text:
-                `🌟 *PIN #${index + 1}*\n\n` +
-                `${p.fullText}\n\n` +
-                `💫 *Disimpan oleh いつき～なかの✨*`
-        }, { quoted: m })
-    }
-
-    // ================= DEL =================
-    if (sub === 'del') {
-        if (!args[1]) {
-            return m.reply(
-                `⚠️ *Perintah belum lengkap~*\n\n` +
-                `📌 Contoh:\n` +
-                `• ${prefix}pin del 1\n` +
-                `• ${prefix}pin del 1,2,3\n` +
-                `• ${prefix}pin del all`
-            )
-        }
-
-        // ===== ALL =====
-        if (args[1].toLowerCase() === 'all') {
-            pins = []
-
-            db.setGroup(chat, {
-                ...groupData,
-                pins
-            })
-
-            return m.reply(
-                `🗑️ *Semua Pin Dihapus*\n\n` +
-                `> "Kenangan kita... hilang semua ya... 🥲"`
-            )
-        }
-
-        let input = args.slice(1).join(' ')
-        let indexes = input
-            .split(/[,\s]+/)
-            .map(v => parseInt(v))
-            .filter(v => !isNaN(v) && v > 0)
-            .map(v => v - 1)
-
-        if (!indexes.length) {
-            return m.reply('❌ Format salah.\nContoh: .pin del 1,2,3')
-        }
-
-        indexes = [...new Set(indexes)].sort((a, b) => b - a)
-
-        let deleted = 0
-
-        for (let i of indexes) {
-            if (pins[i]) {
-                pins.splice(i, 1)
-                deleted++
-            }
-        }
-
-        db.setGroup(chat, {
-            ...groupData,
-            pins
-        })
-
-        return m.reply(
-            `💔 *Pin Dihapus*\n\n` +
-            `> "Aku sudah menghapus ${deleted} kenangan... 😢"`
-        )
-    }
-
-    // ================= DEFAULT =================
-    return m.reply(
-        `🎤✨ *Itsuki Pin System* ✨\n\n` +
-        `💖 ${prefix}pin add (reply pesan)\n` +
-        `💖 ${prefix}pin liat\n` +
-        `💖 ${prefix}pin send 1\n` +
-        `💖 ${prefix}pin del 1\n\n` +
-        `> "Aku akan menyimpan semua kenangan pentingmu~ 💫"`
-    )
 }
+break
+}`;
 
-module.exports = {
-    config: pluginConfig,
-    handler
-}
+export default createLegacyCommandPlugin({
+  name: "command:pin",
+  commands: ["pin"],
+  delegates: [],
+  source: legacySource,
+  fallbackIfUnmatched: false
+});

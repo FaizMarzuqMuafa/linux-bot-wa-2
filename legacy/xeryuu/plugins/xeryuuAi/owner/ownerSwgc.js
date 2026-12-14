@@ -1,0 +1,1 @@
+module.exports = require('../../../lib/xeryuuAi').plugin("owner/owner-swgc", {"command": ["swgc2", "swgroup"], "category": "owner", "owner": true, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur swgroup (dari vanXone Anya-pack)"})
