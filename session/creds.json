@@ -88,6 +88,16 @@
         "addressingMode": "lid"
       },
       "messageTimestamp": 1797251909
+    },
+    {
+      "key": {
+        "remoteJid": "182425195966549@lid",
+        "fromMe": true,
+        "id": "A51CA448E45B302B9276F262FDDBBF42",
+        "participant": "",
+        "addressingMode": "lid"
+      },
+      "messageTimestamp": 1797251913
     }
   ],
   "nextPreKeyId": 813,
@@ -1981,6 +1991,6 @@
     }
   ],
   "platform": "smba",
-  "lastAccountSyncTimestamp": 1797251908,
+  "lastAccountSyncTimestamp": 1797251917,
   "myAppStateKeyId": "AAAAAMOL"
 }
