@@ -1,35 +1,5 @@
 [
   {
-    "timestamp": "2026-12-06T10:29:17.526Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"6285165823662@s.whatsapp.net\",\n    \"fromMe\": true,\n    \"id\": \"Z4PH-92770B93F5D7\"\n  },\n  \"update\": {\n    \"status\": 0,\n    \"messageStubParameters\": [\n      \"479\"\n    ]\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:29:22.792Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"6285165823662@s.whatsapp.net\",\n    \"fromMe\": true,\n    \"id\": \"Z4PH-D97ACEA01103\"\n  },\n  \"update\": {\n    \"status\": 0,\n    \"messageStubParameters\": [\n      \"479\"\n    ]\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:29:28.084Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"6285165823662@s.whatsapp.net\",\n    \"fromMe\": true,\n    \"id\": \"Z4PH-25D793FF1135\"\n  },\n  \"update\": {\n    \"status\": 0,\n    \"messageStubParameters\": [\n      \"479\"\n    ]\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:29:37.823Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"1982012638\",\n    \"participant\": \"97379961303094@lid\"\n  },\n  \"messageTimestamp\": \"1796552977\",\n  \"participant\": \"97379961303094@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_REMOVE\",\n  \"messageStubParameters\": [\n    \"196452408098862@lid\"\n  ]\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:29:51.571Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363405535409650@g.us\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"AC230833301A1D2669FDE296DA08D534\",\"participant\":\"97379961303094@lid\",\"sts\":\"1796552991257361\",\"notify\":\"(Cupz)\",\"addressing_mode\":\"lid\",\"participant_pn\":\"6289529082368@s.whatsapp.net\",\"t\":\"1796552990\"},\"content\":[{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"pkmsg\"},\"content\":\"<buf 311>\"},{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\"},\"content\":\"<buf 171>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:29:51.626Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC230833301A1D2669FDE296DA08D534\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796552990,\n  \"pushName\": \"(Cupz)\",\n  \"broadcast\": false,\n  \"message\": {\n    \"senderKeyDistributionMessage\": {\n      \"groupId\": \"120363405535409650@g.us\",\n      \"axolotlSenderKeyDistributionMessage\": \"Mwi8r/acBBAAGiBQNNcw83EfcztHGSSQq0/YcROaRYWlnsai9cJAmA3skiIhBZJ6zCKs9RGL7EmREUS3dYjomsEDuLtykDK0Em9p3ngN\"\n    },\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363405535409650@g.us\",\n        \"fromMe\": false,\n        \"id\": \"3EB02EE001786459E1D7A3\",\n        \"participant\": \"196452408098862@lid\"\n      },\n      \"type\": \"REVOKE\"\n    },\n    \"messageContextInfo\": {\n      \"deviceListMetadata\": {\n        \"senderKeyHash\": \"etuPreaqamrJRA==\",\n        \"senderTimestamp\": \"1796175308\",\n        \"receiverAccountType\": \"HOSTED\",\n        \"recipientKeyHash\": \""
-  },
-  {
     "timestamp": "2026-12-06T10:29:51.628Z",
     "file": "openvo.js",
     "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3EB02EE001786459E1D7A3\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"AC230833301A1D2669FDE296DA08D534\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
@@ -2498,5 +2468,35 @@
     "timestamp": "2026-12-06T13:59:45.719Z",
     "file": "openvo.js",
     "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"\",\n    \"fromMe\": true,\n    \"id\": \"AC1B650762AA50E9F68A5FA939F1F347\"\n  },\n  \"messageTimestamp\": 1796565585,\n  \"broadcast\": false,\n  \"status\": 2,\n  \"message\": {\n    \"protocolMessage\": {\n      \"type\": \"HISTORY_SYNC_NOTIFICATION\",\n      \"historySyncNotification\": {\n        \"fileSha256\": \"9PpRWbzQ67YtRVlE2uFmtpqO26fBH3yAGuXtbbY8Rdk=\",\n        \"fileLength\": \"8420\",\n        \"mediaKey\": \"t7akbGpAa+AGx9eeVsm4DMcJr2OG4S6MOMy4b2tQHnM=\",\n        \"fileEncSha256\": \"u7oXWGUKbhIxZApq0T6G0IMSO4jHPAjUXrkVhsIQfkM=\",\n        \"directPath\": \"/v/t62.31111-24/830563214_1468050268181121_8900516380810226453_n.enc?ccb=11-4&oh=01_Q5Aa6QFdJOe909dVPxbi6qE7FM9D1WOg0ThhgG3Z7AzMIajKdw&oe=6B3CF5D1&_nc_sid=5e03e0\",\n        \"syncType\": \"NON_BLOCKING_DATA\",\n        \"encHandle\": \"AQPdHkbGAiOkQxkGV0LgCwgsEfmfTHPLpJV_R8B8_9EDXH9cZE3Jp8HxEbMmHzeagiL6r-IPZ56pJ21Wa_NoXUDzLRD1I-3_9JLhJbyPuEfP6p4GwVqDYiLHaIt3IbKierk\"\n      }\n    }\n  }\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:02:27.158Z",
+    "file": "fakeml.js",
+    "message": "INI COMMAND"
+  },
+  {
+    "timestamp": "2026-12-14T11:02:27.162Z",
+    "file": "faketiktok.js",
+    "message": "[faketiktok] Library @zenaveline/scraper berhasil di-patch otomatis."
+  },
+  {
+    "timestamp": "2026-12-14T11:02:28.071Z",
+    "file": "openvo.js",
+    "message": "  ! system       ExperimentalWarning: SQLite is an experimental feature and might change at any time"
+  },
+  {
+    "timestamp": "2026-12-14T11:02:31.981Z",
+    "file": "openvo.js",
+    "message": "  › pairing      meminta kode untuk 6285187343572"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:13.935Z",
+    "file": "openvo.js",
+    "message": "  ! whatsapp     terputus — 🔁 Restart Required — WhatsApp minta restart koneksi~ oke oke~"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:13.936Z",
+    "file": "openvo.js",
+    "message": "  › whatsapp     Sebentar ya~ aku coba nyambung lagi~ percobaan 1/10 🌸"
   }
 ]

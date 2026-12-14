@@ -7,12 +7,12 @@ const config = {
     },
 
     owner: {
-        name: 'pais',                    // Nama owner~ orang spesialnya いつき～なかの✨
-        number: ['6288212949095']         // Format: 628xxx (tanpa + atau 0)
+        name: "pais",                    // Nama owner~ orang spesialnya いつき～なかの✨
+        number: ["6288212949095"]         // Format: 628xxx (tanpa + atau 0)
     },
 
     session: {
-        pairingNumber: '6285187343572',   // Nomor WA yang akan di-pair sama いつき～なかの✨
+        pairingNumber: "6285187343572",   // Nomor WA yang akan di-pair sama いつき～なかの✨
         pairingCode: 'PAISTZYY',          // Kode pairing custom, WAJIB 8 karakter (huruf/angka)
         usePairingCode: true              // true = Pairing Code, false = QR Code
     },
