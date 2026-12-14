@@ -1,4 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});var _ourindatabasejs = require('../../src/lib/ourin-database.js');
+const { getDatabase } = require('../../src/lib/database')
+
 const pluginConfig = {
     name: 'mute',
     alias: ['bisukan'],
@@ -17,8 +18,8 @@ const pluginConfig = {
     isEnabled: true
 }
 
-function handler(m, { sock }) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+async function handler(m, { sock }) {
+    const db = getDatabase()
     const group = db.getGroup(m.chat) || {}
     const groupName = m.groupMetadata.subject
 
@@ -33,8 +34,8 @@ function isMuted(groupJid, db) {
     return !!group.mute
 }
 
-exports.config = pluginConfig; exports.handler = handler; exports.isMuted = isMuted;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler,
+    isMuted
 }

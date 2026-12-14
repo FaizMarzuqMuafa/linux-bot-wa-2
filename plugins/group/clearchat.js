@@ -1,4 +1,3 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
 const pluginConfig = {
     name: ['clearchat', 'cc', 'cleangc', 'deletechat', 'delchat'],
     alias: [],
@@ -47,14 +46,13 @@ async function handler(m, { sock }) {
             
             await m.reply(`✅ *ᴄʜᴀᴛ ᴅɪʙᴇʀsɪʜᴋᴀɴ*\n\nChat grup di wa bot telah dibersihkan oleh @${m.sender.split('@')[0]}\nSilahkan lihat sendiri di wa bot kamu`, { mentions: [m.sender] })
         } catch (e) {
-            m.react('☢')
-            m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+            m.react('❌')
+            m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${e.message}`)
         }
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

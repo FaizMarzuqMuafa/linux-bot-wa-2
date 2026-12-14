@@ -1,61 +1,88 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _geminijs = require('./gemini.js'); var _geminijs2 = _interopRequireDefault(_geminijs);
+async function chatWithApiKey({ message, instruction, imageBuffer, audioBuffer, history }) {
+    const { GoogleGenerativeAI } = require('@google/generative-ai')
+    const config = require('../../config')
+    const apiKeys = Array.isArray(config.geminiApiKey) ? config.geminiApiKey : [config.geminiApiKey]
+    if (!apiKeys.length || !apiKeys[0]) throw new Error('No API key (config.geminiApiKey kosong)')
 
-function buildMessage({ message, history = [], imageBuffer = null }) {
-  const parts = [];
+    // gemini-flash-latest = alias yang otomatis ikut model terbaru yang di-support Google
+    // (per Mei 2026 basisnya gemini-3.5-flash). gemini-2.5-flash/-lite DIHAPUS dari chain:
+    // 2.5-flash-lite udah 404 (shutdown), 2.5-flash dijadwalin mati 16 Okt 2026 — diganti
+    // generasi 3 (gemini-3.5-flash eksplisit + gemini-3-flash-lite, nama persis dari pesan
+    // error 404 Google sendiri) sebagai cadangan.
+    const MODELS = ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite']
 
-  if (Array.isArray(history) && history.length > 0) {
-    const historyText = history
-      .slice(-10)
-      .map((item) => {
-        const role = _optionalChain([item, 'optionalAccess', _ => _.role]) === "assistant" ? "Assistant" : "User";
-        const content = String(_optionalChain([item, 'optionalAccess', _2 => _2.content]) || "").trim();
-        return content ? `${role}: ${content}` : "";
-      })
-      .filter(Boolean)
-      .join("\n");
+    const contents = []
 
-    if (historyText) {
-      parts.push(`Riwayat percakapan:\n${historyText}`);
+    if (history.length > 0) {
+        for (const h of history.slice(-10)) {
+            contents.push({
+                role: h.role === 'assistant' ? 'model' : 'user',
+                parts: [{ text: h.content }]
+            })
+        }
     }
-  }
 
-  if (imageBuffer) {
-    parts.push(
-      "User mengirim gambar. Jika model tidak bisa melihat gambar secara langsung, tetap jawab sebaik mungkin dari konteks teks yang ada.",
-    );
-  }
+    // Media parts (gambar/storyboard DAN/ATAU audio) ditaruh sebelum teks pesan,
+    // sesuai urutan yang disarankan Gemini buat multimodal input.
+    const mediaParts = []
+    if (imageBuffer) {
+        mediaParts.push({ inlineData: { mimeType: 'image/jpeg', data: imageBuffer.toString('base64') } })
+    }
+    if (audioBuffer) {
+        // VN WhatsApp (hasil m.download()) biasanya buffer OGG/Opus mentah — mimeType
+        // dasar "audio/ogg" cukup, Gemini gak butuh detail codec macam "codecs=opus".
+        mediaParts.push({ inlineData: { mimeType: 'audio/ogg', data: audioBuffer.toString('base64') } })
+    }
 
-  parts.push(String(message || "").trim());
+    if (mediaParts.length > 0) {
+        contents.push({
+            role: 'user',
+            parts: [...mediaParts, { text: message }]
+        })
+    } else {
+        contents.push({
+            role: 'user',
+            parts: [{ text: message }]
+        })
+    }
 
-  return parts.filter(Boolean).join("\n\n").trim();
+    let lastError = null
+
+    for (const apiKey of apiKeys) {
+        const genAI = new GoogleGenerativeAI(apiKey)
+
+        for (const modelName of MODELS) {
+            try {
+                const model = genAI.getGenerativeModel({ model: modelName })
+                const result = await model.generateContent({
+                    contents,
+                    systemInstruction: instruction || undefined,
+                    generationConfig: { maxOutputTokens: 4096, temperature: 0.8 }
+                })
+
+                const text = result.response.text()
+                return { text: text.replace(/\*\*(.+?)\*\*/g, '*$1*'), raw: text, model: modelName }
+            } catch (e) {
+                console.log(`[GeminiVision] Gagal (key ${apiKey.slice(0, 8)}..., model ${modelName}):`, e.message)
+                lastError = e
+                // Kalau errornya soal API key (bukan soal model tertentu), skip ke key berikutnya.
+                // Selain itu (quota, 404 model not found, dll) tetap coba model lain dulu di key yang sama.
+                const isKeyError = /api.?key.*(invalid|not valid)|permission.?denied|unauthenticated/i.test(e.message)
+                if (isKeyError) break
+            }
+        }
+    }
+
+    throw new Error('Semua API key & model gagal: ' + (lastError?.message || 'unknown'))
 }
 
-async function chat({
-  message,
-  instruction = "",
-  imageBuffer = null,
-  history = [],
-} = {}) {
-  const result = await _geminijs2.default.call(void 0, {
-    message: buildMessage({ message, history, imageBuffer }),
-    instruction,
-  });
-
-  return {
-    text: result.text,
-    raw: result.raw || result.text,
-    model: result.model || "gemini",
-    sessionId: result.sessionId || null,
-  };
+async function chat({ message, instruction = '', imageBuffer = null, audioBuffer = null, history = [] }) {
+    try {
+        return await chatWithApiKey({ message, instruction, imageBuffer, audioBuffer, history })
+    } catch (e) {
+        console.log('[GeminiVision] Semua API key gagal:', e.message)
+        throw new Error('Gemini API gagal: ' + e.message)
+    }
 }
 
-exports.chat = chat;
-
-if (exports.default !== undefined) {
-  if (typeof exports.default === 'object' && exports.default !== null) {
-    module.exports = Object.assign(exports.default, exports);
-  } else {
-    module.exports = exports.default;
-  }
-  module.exports.default = exports.default;
-}
+module.exports = { chat }

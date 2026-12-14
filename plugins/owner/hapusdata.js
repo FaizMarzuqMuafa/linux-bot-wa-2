@@ -1,4 +1,7 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});var _ourindatabasejs = require('../../src/lib/ourin-database.js');
+const { getDatabase } = require('../../src/lib/database')
+const fs = require('fs')
+const path = require('path')
+
 const pluginConfig = {
     name: 'hapusdata',
     alias: ['resetdata', 'cleardata', 'wipedata'],
@@ -17,7 +20,40 @@ const pluginConfig = {
 
 const pendingReset = new Map()
 
+const DB_FILES = [
+    { file: 'users.json', label: '👥 Users', defaults: '{}' },
+    { file: 'groups.json', label: '👥 Groups', defaults: '{}' },
+    { file: 'settings.json', label: '⚙️ Settings', defaults: '{"selfMode":false}' },
+    { file: 'stats.json', label: '📊 Stats', defaults: '{}' },
+    { file: 'sewa.json', label: '🏪 Sewa', defaults: '{"enabled":false,"groups":{}}' },
+    { file: 'premium.json', label: '⭐ Premium', defaults: '[]' },
+    { file: 'owner.json', label: '👑 Owner', defaults: '[]' },
+    { file: 'partner.json', label: '🤝 Partner', defaults: '[]' }
+]
+
+function getFileSize(filePath) {
+    try {
+        const stat = fs.statSync(filePath)
+        const kb = (stat.size / 1024).toFixed(1)
+        return `${kb} KB`
+    } catch {
+        return '0 KB'
+    }
+}
+
+function countEntries(filePath) {
+    try {
+        const content = fs.readFileSync(filePath, 'utf-8')
+        const data = JSON.parse(content)
+        if (Array.isArray(data)) return data.length
+        return Object.keys(data).length
+    } catch {
+        return 0
+    }
+}
+
 async function handler(m, { sock }) {
+    const dbPath = path.join(process.cwd(), 'src', 'database')
     const args = m.text
 
     if (args === 'ya' || args === 'yes' || args === 'confirm') {
@@ -28,51 +64,64 @@ async function handler(m, { sock }) {
         }
 
         pendingReset.delete(m.sender)
-        await m.react('🕕')
+        m.react('🕕')
 
-        const db = _ourindatabasejs.getDatabase.call(void 0, )
-        const result = db.resetToDefaults()
+        const db = getDatabase()
+        db.flushAll()
 
-        await m.react('✅')
+        const backupDir = path.join(dbPath, 'backups')
+        if (!fs.existsSync(backupDir)) fs.mkdirSync(backupDir, { recursive: true })
+        const ts = new Date().toISOString().replace(/[:.]/g, '-')
+
+        let resetCount = 0
+        let backupName = `backup-${ts}`
+        const backupFolder = path.join(backupDir, backupName)
+        fs.mkdirSync(backupFolder, { recursive: true })
+
+        for (const { file, defaults } of DB_FILES) {
+            const filePath = path.join(dbPath, file)
+            if (!fs.existsSync(filePath)) continue
+
+            try {
+                fs.copyFileSync(filePath, path.join(backupFolder, file))
+            } catch {}
+
+            try {
+                fs.writeFileSync(filePath, defaults, 'utf-8')
+                resetCount++
+            } catch {}
+        }
+
+        try {
+            db.readAll()
+        } catch {}
+
+        m.react('✅')
 
         await sock.sendMessage(m.chat, {
-            text:
-                `🗑️ *ᴅᴀᴛᴀ ᴅɪʀᴇsᴇᴛ*\n\n` +
-                `> 📁 File direset: *${result.resetCount}/${result.total}*\n` +
-                `> 💾 Backup: \`${result.backupFolder}/\`\n\n` +
+            text: `🗑️ *ᴅᴀᴛᴀ ᴅɪʀᴇsᴇᴛ*\n\n` +
+                `> 📁 File direset: *${resetCount}/${DB_FILES.length}*\n` +
+                `> 💾 Backup: \`${backupName}\`\n\n` +
                 `Semua data telah dikembalikan ke default.\n\n` +
                 `> ⚠️ Restart bot untuk memastikan data tersinkronisasi`
         }, { quoted: m })
         return
     }
 
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
-    const dbPath = db.dbPath
-    const fileMap = [
-        { key: 'users', label: '👥 Users' },
-        { key: 'groups', label: '👥 Groups' },
-        { key: 'settings', label: '⚙️ Settings' },
-        { key: 'stats', label: '📊 Stats' },
-        { key: 'sewa', label: '🏪 Sewa' },
-        { key: 'premium', label: '⭐ Premium' },
-        { key: 'owner', label: '👑 Owner' },
-        { key: 'partner', label: '🤝 Partner' },
-    ]
-
     const existing = []
     let totalSize = 0
 
-    for (const { key, label } of fileMap) {
-        const data = db.db.data[key]
-        if (!data) continue
-        const entries = Array.isArray(data) ? data.length : Object.keys(data).length
-        const size = Buffer.byteLength(JSON.stringify(data))
-        totalSize += size
-        existing.push({ label, key, entries, size: `${(size / 1024).toFixed(1)} KB` })
+    for (const { file, label } of DB_FILES) {
+        const filePath = path.join(dbPath, file)
+        if (!fs.existsSync(filePath)) continue
+        const size = getFileSize(filePath)
+        const entries = countEntries(filePath)
+        totalSize += fs.statSync(filePath).size
+        existing.push({ label, file, size, entries })
     }
 
     if (existing.length === 0) {
-        return m.reply(`❌ Tidak ada data database yang ditemukan`)
+        return m.reply(`❌ Tidak ada file database yang ditemukan`)
     }
 
     pendingReset.set(m.sender, Date.now())
@@ -108,12 +157,12 @@ async function handler(m, { sock }) {
         ]
     }, { quoted: m })
 
-    setTimeout(() => { pendingReset.delete(m.sender) }, 60000)
+    setTimeout(() => {
+        pendingReset.delete(m.sender)
+    }, 60000)
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

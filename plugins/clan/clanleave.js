@@ -1,4 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
+const { getDatabase } = require('../../src/lib/database')
+
 const pluginConfig = {
     name: 'clanleave',
     alias: ['leaveclan', 'guildleave'],
@@ -16,10 +17,10 @@ const pluginConfig = {
 }
 
 async function handler(m) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     const user = db.getUser(m.sender)
 
-    if (!_optionalChain([user, 'optionalAccess', _ => _.clanId])) return m.reply(`❌ Kamu belum punya clan`)
+    if (!user?.clanId) return m.reply(`❌ Kamu belum punya clan`)
     if (!db.db.data.clans) db.db.data.clans = {}
 
     const clan = db.db.data.clans[user.clanId]
@@ -52,8 +53,7 @@ async function handler(m) {
     await m.reply(`👋 Kamu keluar dari *${clan.name}*`)
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

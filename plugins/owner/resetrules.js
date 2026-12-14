@@ -1,4 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});var _ourindatabasejs = require('../../src/lib/ourin-database.js');
+const { getDatabase } = require('../../src/lib/database')
+
 const pluginConfig = {
     name: 'resetrules',
     alias: ['resetbotrules'],
@@ -15,8 +16,8 @@ const pluginConfig = {
     isEnabled: true
 }
 
-function handler(m) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+async function handler(m) {
+    const db = getDatabase()
     
     db.setting('botRules', null)
     
@@ -27,8 +28,7 @@ function handler(m) {
     )
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

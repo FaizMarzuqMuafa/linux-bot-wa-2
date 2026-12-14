@@ -1,136 +1,299 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _crypto = require('crypto'); var _crypto2 = _interopRequireDefault(_crypto);
-var _child_process = require('child_process');
-var _util = require('util');
-var _ourin = require('ourin');
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const fs = require('fs')
+const path = require('path')
+const crypto = require('crypto')
+const { exec } = require('child_process')
+const { promisify } = require('util')
+const { downloadMediaMessage } = require('nakano')
+const config = require('../../config.js')
+const { getDatabase } = require('../../src/lib/database.js')
+const { generateWAMessageFromContent, proto } = require('@itsliaaa/baileys')
 
-const run = _util.promisify.call(void 0, _child_process.exec)
+const run = promisify(exec)
 
 const pluginConfig = {
     name: "upch",
     alias: ["uploadch", "uploadsaluran", "uch"],
     category: "owner",
-    description: "Upload gambar, audio, video, atau teks ke saluran",
-    usage: ".upch <id saluran> <teks opsional>",
-    example: ".upch 12xxx@newsletter Halo!",
-    cooldown: 10,
+    description: "Kirim pesan atau media ke saluran. Gunakan #test untuk channel test.",
+    usage: ".upch [#set/#test] <pesan/media> [--nakano=<link_pesan_ch>]",
+    example: ".upch Halo! --nakano=https://whatsapp.com/channel/xxx/1083",
+    cooldown: 5,
     energi: 0,
     isOwner: true,
     isEnabled: true
 }
 
 async function toOggOpus(inputBuf) {
-    const tmp = _path2.default.join(process.cwd(), "temp")
-    if (!_fs2.default.existsSync(tmp)) _fs2.default.mkdirSync(tmp, { recursive: true })
-    const id = _crypto2.default.randomBytes(6).toString("hex")
-    const inp = _path2.default.join(tmp, `upch_in_${id}`)
-    const out = _path2.default.join(tmp, `upch_out_${id}.ogg`)
-    _fs2.default.writeFileSync(inp, inputBuf)
+    const tmp = path.join(process.cwd(), "temp")
+    if (!fs.existsSync(tmp)) fs.mkdirSync(tmp, { recursive: true })
+    const id = crypto.randomBytes(6).toString("hex")
+    const inp = path.join(tmp, `upch_in_${id}`)
+    const out = path.join(tmp, `upch_out_${id}.ogg`)
+    fs.writeFileSync(inp, inputBuf)
     await run(`ffmpeg -y -i "${inp}" -vn -map_metadata -1 -ac 1 -ar 48000 -c:a libopus -b:a 96k -vbr on -application audio -f ogg "${out}"`)
-    const buf = _fs2.default.readFileSync(out)
-    try { _fs2.default.unlinkSync(inp) } catch (e2) {}
-    try { _fs2.default.unlinkSync(out) } catch (e3) {}
+    const buf = fs.readFileSync(out)
+    try { fs.unlinkSync(inp); fs.unlinkSync(out); } catch {}
     return buf
 }
 
-function generateWaveform(audioBuf, samples = 64) {
-    const waveform = new Uint8Array(samples)
-    const chunkSize = Math.floor(audioBuf.length / samples)
-    for (let i = 0; i < samples; i++) {
-        const offset = i * chunkSize
-        let sum = 0
-        const len = Math.min(chunkSize, audioBuf.length - offset)
-        for (let j = 0; j < len; j++) {
-            sum += Math.abs(audioBuf[offset + j] - 128)
-        }
-        waveform[i] = Math.min(255, Math.floor((sum / len) * 2.5))
+// Parse --nakano=<url> dari body, return { replyLink, cleanBody }
+function parseNakanoFlag(body) {
+    const match = body.match(/--nakano=(\S+)/)
+    if (!match) return { replyLink: null, cleanBody: body.trim() }
+    const replyLink = match[1]
+    const cleanBody = body.replace(/--nakano=\S+/, '').trim()
+    return { replyLink, cleanBody }
+}
+
+// Parse server message ID dari link channel
+// Format: https://whatsapp.com/channel/<invite>/1083
+function parseChannelMsgId(link) {
+    const match = link.match(/whatsapp\.com\/channel\/[a-zA-Z0-9_-]+\/(\d+)/)
+    return match ? parseInt(match[1]) : null
+}
+
+// Fetch message key ID dari server message ID
+async function fetchMsgKeyId(sock, channelJid, serverMsgId) {
+    try {
+        const msgs = await sock.newsletterFetchMessages('jid', channelJid, 1, serverMsgId - 1)
+        const found = msgs?.find(m => String(m.server_id) === String(serverMsgId))
+        return found?.message?.key?.id || null
+    } catch {
+        return null
     }
-    return waveform
+}
+
+// Build contextInfo untuk reply pesan channel
+async function buildReplyContext(sock, serverMsgId, channelJid) {
+    if (!serverMsgId || !channelJid) return {}
+    const msgKeyId = await fetchMsgKeyId(sock, channelJid, serverMsgId)
+    return {
+        contextInfo: {
+            remoteJid: channelJid,
+            stanzaId: msgKeyId || String(serverMsgId),
+            participant: channelJid,
+            quotedMessage: {
+                conversation: ''
+            }
+        }
+    }
 }
 
 async function handler(m, { sock }) {
-    const args = _optionalChain([m, 'access', _ => _.text, 'optionalAccess', _2 => _2.replace, 'call', _3 => _3(/^\.upch\s+/i, ''), 'access', _4 => _4.split, 'call', _5 => _5(" ")]) || []
-    const chId = _optionalChain([args, 'access', _6 => _6[0], 'optionalAccess', _7 => _7.includes, 'call', _8 => _8("@newsletter")]) ? args.shift() : _optionalChain([_configjs2.default, 'optionalAccess', _9 => _9.saluran, 'optionalAccess', _10 => _10.id])
-    const chName = _optionalChain([_configjs2.default, 'optionalAccess', _11 => _11.saluran, 'optionalAccess', _12 => _12.name]) || _optionalChain([_configjs2.default, 'optionalAccess', _13 => _13.bot, 'optionalAccess', _14 => _14.name]) || "Ourin-AI"
-    const caption = args.join(" ").trim()
+    const db = getDatabase()
+    const rawBody = m.body?.replace(/^\.\w+\s*/i, '').trim() || ''
+
+    // ── Parse --nakano flag ────────────────────────────────────────────────
+    const { replyLink, cleanBody: bodyAfterFlag } = parseNakanoFlag(rawBody)
+
+    let replyContext = {}
+    if (replyLink) {
+        const serverMsgId = parseChannelMsgId(replyLink)
+        // Ambil channel JID dari link
+        const inviteMatch = replyLink.match(/whatsapp\.com\/channel\/([a-zA-Z0-9_-]+)/)
+        let channelJid = null
+
+        if (inviteMatch) {
+            try {
+                const meta = await sock.newsletterMetadata('invite', inviteMatch[1])
+                channelJid = meta?.id || null
+            } catch {}
+        }
+
+        if (!channelJid || !serverMsgId) {
+            m.react('❌')
+            return m.reply(
+                `✨ *【 ᴜᴘᴄʜ — ʀᴇᴘʟʏ 】* ✨\n\n` +
+                `❌ Link pesan channel tidak valid!\n\n` +
+                `📝 *Format:*\n` +
+                `\`.upch <teks> --nakano=https://whatsapp.com/channel/xxx/1083\`\n\n` +
+                `> Pastikan link-nya ada nomor pesan di akhir ya~`
+            )
+        }
+
+        replyContext = await buildReplyContext(sock, serverMsgId, channelJid)
+    }
+
+    const body = bodyAfterFlag
+
+    // ===== #set =====
+    const isSet = /^#set\b/i.test(body)
+    if (isSet) {
+        const setInput = body.replace(/^#set\s*/i, '').trim()
+
+        let newJid = null
+        let newName = 'Test Channel'
+
+        const linkMatch = setInput.match(/whatsapp\.com\/channel\/([a-zA-Z0-9_-]+)/)
+        if (linkMatch) {
+            try {
+                const meta = await sock.newsletterMetadata('invite', linkMatch[1])
+                newJid = meta?.id || null
+                newName = meta?.name || 'Test Channel'
+            } catch {}
+        }
+
+        if (!newJid) {
+            const jidMatch = setInput.match(/(\d+@newsletter)/)
+            if (jidMatch) {
+                newJid = jidMatch[1]
+                try {
+                    const followedList = await sock.newsletterFetchAllSubscribe()
+                    const found = followedList?.find(c => c.id === newJid)
+                    if (found?.name) newName = found.name
+                } catch {}
+            }
+        }
+
+        if (!newJid) {
+            m.react('❌')
+            return m.reply(
+                `✨ *【 ᴜᴘᴄʜ — sᴇᴛ ᴛᴇsᴛ ᴄʜᴀɴɴᴇʟ 】* ✨\n\n` +
+                `❌ Link/JID tidak valid!\n\n` +
+                `📝 *Format:*\n` +
+                `\`.upch #set https://whatsapp.com/channel/xxx\`\n` +
+                `\`.upch #set 120363xxx@newsletter\``
+            )
+        }
+
+        db.setting('testChannelId', newJid)
+        db.setting('testChannelName', newName)
+
+        m.react('✅')
+        return m.reply(
+            `✨ *【 ᴜᴘᴄʜ — sᴇᴛ ᴛᴇsᴛ ᴄʜᴀɴɴᴇʟ 】* ✨\n\n` +
+            `✅ Test channel berhasil diset!\n\n` +
+            `📛 *Nama:* ${newName}\n` +
+            `🆔 *JID:* ${newJid}\n\n` +
+            `> Sekarang \`.upch #test\` akan kirim ke channel ini~ 🌟`
+        )
+    }
+
+    // ===== #test =====
+    const isTest = /^#test\b/i.test(body)
+    const caption = isTest ? body.replace(/^#test\s*/i, '').trim() : body
+
+    const testChId = db.setting('testChannelId') || null
+    const testChName = db.setting('testChannelName') || 'Test Channel'
+
+    if (isTest && !testChId) {
+        m.react('❌')
+        return m.reply(
+            `✨ *【 ᴜᴘᴄʜ — ᴛᴇsᴛ ᴄʜᴀɴɴᴇʟ 】* ✨\n\n` +
+            `❌ Test channel belum diset!\n\n` +
+            `📝 *Set dulu dengan:*\n` +
+            `\`.upch #set https://whatsapp.com/channel/xxx\``
+        )
+    }
+
+    const chId = isTest ? testChId : config.saluran.id
+    const chName = isTest ? testChName : config.saluran.name
 
     const quoted = m.quoted || m
     const isImage = m.isImage || (m.quoted && m.quoted.type === 'imageMessage')
     const isVideo = m.isVideo || (m.quoted && m.quoted.type === 'videoMessage')
     const isAudio = m.type === 'audioMessage' || (m.quoted && m.quoted.type === 'audioMessage')
-    const isMedia = isImage || isVideo || isAudio
+    const isSticker = m.type === 'stickerMessage' || (m.quoted && m.quoted.type === 'stickerMessage')
+    const isMedia = isImage || isVideo || isAudio || isSticker
+
+    const aiHeader = `✨ *【 ɪᴅᴏʟ sᴛᴀɢᴇ ᴜᴘʟᴏᴀᴅ${isTest ? ' — 🧪 TEST' : ''} 】* ✨\n\n`
+    const aiFooter = `\n\n🎤 *Target:* _${chName}_` + (replyLink ? `\n💬 *Reply ke:* pesan #${parseChannelMsgId(replyLink)}` : '')
 
     if (!isMedia && !caption) {
         return m.reply(
-            `📤 *UPLOAD SALURAN*\n\n` +
-            `Kirim/reply media dengan caption:\n` +
-            `  \`${m.prefix}upch 12xxx@newsletter <teks opsional>\`\n\n` +
-            `*Support:*\n` +
-            `  🖼️ Gambar\n` +
-            `  🎥 Video\n` +
-            `  🎵 Audio/VN\n` +
-            `  📝 Teks (tanpa media)`
+            aiHeader +
+            `Halo Manager! Ayo kirim sesuatu ke Saluran! 🌟\n\n` +
+            `📝 *Mode Normal:*\n` +
+            `\`.upch <teks>\` atau reply media\n\n` +
+            `🧪 *Mode Test:*\n` +
+            `\`.upch #test <teks>\` → kirim ke test channel\n` +
+            `\`.upch #set <link/jid>\` → set test channel\n\n` +
+            `💬 *Mode Reply:*\n` +
+            `\`.upch <teks> --nakano=https://whatsapp.com/channel/xxx/1083\`\n\n` +
+            `📸 *Support:* Gambar, Video, Audio (VN), & Sticker` +
+            aiFooter
         )
     }
 
-    await m.react("🕕")
+    m.react("🌟")
 
     try {
         if (!isMedia && caption) {
-            await sock.sendMessage(chId, { text: caption })
-            await m.react("✅")
-            return m.reply(`✅ Teks berhasil dikirim ke saluran`)
+            await sock.sendMessage(chId, { text: caption, ...replyContext })
+            m.react("💖")
+            return m.reply(`${aiHeader}Yatta! Teks sudah terkirim ke panggung utama! ✨${aiFooter}`)
         }
 
-        const mediaBuf = await _ourin.downloadMediaMessage.call(void 0, quoted, "buffer", {})
-        if (!mediaBuf || mediaBuf.length < 1000) throw new Error("Media terlalu kecil atau gagal download")
+        const mediaBuf = await downloadMediaMessage(quoted, "buffer", {})
+        if (!mediaBuf) throw new Error("Gagal mengambil media.")
 
         if (isImage) {
-            await sock.sendMessage(chId, {
-                image: mediaBuf,
-                caption: caption || undefined
-            })
-            await m.react("✅")
-            return m.reply("✅ Gambar berhasil dikirim ke saluran")
+            await sock.sendMessage(chId, { image: mediaBuf, caption: caption || undefined, ...replyContext })
+            m.react("📸")
+            return m.reply(`${aiHeader}Foto cantik ini sudah tayang di saluran! 🎀${aiFooter}`)
         }
 
         if (isVideo) {
-            await sock.sendMessage(chId, {
-                video: mediaBuf,
-                caption: caption || undefined
-            })
-            await m.react("✅")
-            return m.reply("✅ Video berhasil dikirim ke saluran")
+            await sock.sendMessage(chId, { video: mediaBuf, caption: caption || undefined, ...replyContext })
+            m.react("🎬")
+            return m.reply(`${aiHeader}Video luar biasa ini sudah di-publish! 💫${aiFooter}`)
         }
 
         if (isAudio) {
             const opusBuf = await toOggOpus(mediaBuf)
-            if (opusBuf.length < 5000) throw new Error("Konversi opus gagal")
-            const waveform = generateWaveform(opusBuf)
             await sock.sendMessage(chId, {
                 audio: opusBuf,
                 mimetype: "audio/ogg; codecs=opus",
                 ptt: true,
-                waveform: Array.from(waveform)
+                ...replyContext
             })
-            await m.react("✅")
-            return m.reply("✅ Audio berhasil dikirim ke saluran")
+            m.react("🎶")
+            return m.reply(`${aiHeader}Suara merdu ini sudah terkirim sebagai VN! 🎙${aiFooter}`)
         }
 
-        m.reply("❌ Tipe media tidak didukung")
+        if (isSticker) {
+            const msg = quoted.message?.stickerMessage || quoted.message?.[quoted.type] || {}
+
+            const stickerMessage = proto.Message.StickerMessage.fromObject({
+                url: msg.url,
+                fileSha256: msg.fileSha256,
+                fileEncSha256: msg.fileEncSha256,
+                mediaKey: msg.mediaKey,
+                mimetype: msg.mimetype || 'image/webp',
+                height: msg.height || 512,
+                width: msg.width || 512,
+                directPath: msg.directPath,
+                fileLength: msg.fileLength,
+                mediaKeyTimestamp: msg.mediaKeyTimestamp,
+                isAnimated: msg.isAnimated || false,
+                stickerSentTs: Date.now(),
+                isAvatar: false,
+                isAiSticker: true,
+                premium: 1,
+                isLottie: false,
+                accessibilityLabel: msg.accessibilityLabel || '',
+                ...(replyContext.contextInfo ? { contextInfo: replyContext.contextInfo } : {})
+            })
+
+            const waMsg = generateWAMessageFromContent(
+                chId,
+                { stickerMessage },
+                { userJid: sock.user.id }
+            )
+
+            await sock.relayMessage(chId, waMsg.message, {
+                messageId: waMsg.key.id
+            })
+
+            m.react("🎴")
+            return m.reply(`${aiHeader}Sticker premium sudah dikirim ke saluran! 🎀${aiFooter}`)
+        }
+
     } catch (e) {
-        console.error("[UpCh]", e)
-        await m.react("☢")
-        await m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        console.error(e)
+        m.react("💔")
+        m.reply(`Gomen ne, Manager... Sepertinya ada masalah teknis saat upload. ☹\n\n_${e.message}_`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = { config: pluginConfig, handler }

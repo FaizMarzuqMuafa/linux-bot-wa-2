@@ -1,7 +1,8 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _ourinhttpjs = require('../../src/lib/ourin-http.js');
+const axios = require('axios')
+const fs = require('fs')
+const path = require('path')
+const { f } = require('../../src/lib/undici')
+
 const pluginConfig = {
     name: 'asupan',
     alias: ['asupanrandom'],
@@ -19,18 +20,18 @@ const pluginConfig = {
 }
 
 function loadJsonData() {
-    const tiktokDir = _path2.default.join(process.cwd(), 'src', 'tiktok')
+    const tiktokDir = path.join(process.cwd(), 'src', 'tiktok')
     const files = ['bocil.json', 'gheayubi.json', 'kayes.json', 'notnot.json', 'panrika.json', 'santuy.json', 'tiktokgirl.json', 'ukhty.json']
     let allUrls = []
     
     for (const file of files) {
         try {
-            const filePath = _path2.default.join(tiktokDir, file)
-            if (_fs2.default.existsSync(filePath)) {
-                const data = JSON.parse(_fs2.default.readFileSync(filePath, 'utf-8'))
+            const filePath = path.join(tiktokDir, file)
+            if (fs.existsSync(filePath)) {
+                const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'))
                 allUrls = allUrls.concat(data.map(d => d.url))
             }
-        } catch (e) {}
+        } catch {}
     }
     
     return allUrls
@@ -49,7 +50,7 @@ async function handler(m, { sock }) {
         
         const url = urls[Math.floor(Math.random() * urls.length)]
         
-        const res = await _ourinhttpjs.f.call(void 0, url, 'arrayBuffer')
+        const res = await f(url, 'arrayBuffer')
         
         m.react('✅')
         
@@ -63,8 +64,7 @@ async function handler(m, { sock }) {
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

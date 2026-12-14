@@ -1,5 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourindatabasejs = require('../../src/lib/ourin-database.js');
+const { getDatabase } = require('../../src/lib/database')
+
 const pluginConfig = {
     name: 'koin',
     alias: ['saldo', 'money', 'cash', 'coin', 'coins'],
@@ -25,7 +25,7 @@ function formatKoin(num) {
 }
 
 async function handler(m, { sock }) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     
     let targetJid = m.sender
     let targetName = m.pushName || 'Kamu'
@@ -33,7 +33,7 @@ async function handler(m, { sock }) {
     if (m.quoted) {
         targetJid = m.quoted.sender
         targetName = m.quoted.pushName || targetJid.split('@')[0]
-    } else if (_optionalChain([m, 'access', _ => _.mentionedJid, 'optionalAccess', _2 => _2.length])) {
+    } else if (m.mentionedJid?.length) {
         targetJid = m.mentionedJid[0]
         targetName = targetJid.split('@')[0]
     }
@@ -43,27 +43,32 @@ async function handler(m, { sock }) {
     
     const isSelf = targetJid === m.sender
     
-    let text = `*〔 💰 KOIN INFO 〕*\n\n`
-
-text += `*〔 👤 User 〕* ${targetName}\n`
-text += `*〔 💰 Koin 〕* ${koinDisplay}\n`
-const isOwner = _configjs2.default.isOwner(targetJid) ? 'Owner' : ''
-const isPremium = user.isPremium ? 'Premium' : 'Free'
-
-text += `*〔 💎 Status 〕* ${isOwner || isPremium}\n`
-
-if (isSelf) {
-  text += `\n*〔 🛒 SHOP 〕*\n`
-  text += `• \`.buyenergi <jml>\` (1 = 100 koin)\n`
-  text += `• \`.buyfitur\` (1 = 3000 koin)\n`
-  text += `\n_🎮 Main game untuk dapat koin!_`
-}
+    let text = `╭━━━━━━━━━━━━━━━━━╮\n`
+    text += `┃  💰 *ᴋᴏɪɴ ɪɴꜰᴏ*\n`
+    text += `╰━━━━━━━━━━━━━━━━━╯\n\n`
+    
+    text += `╭┈┈⬡「 📋 *ᴅᴇᴛᴀɪʟ* 」\n`
+    text += `┃ 👤 ᴜsᴇʀ: *${targetName}*\n`
+    text += `┃ 💰 ᴋᴏɪɴ: *${koinDisplay}*\n`
+    const config = require('../../config')
+    const isOwner = config.isOwner(targetJid) ? 'Owner' : ''
+    const isPremium = user.isPremium ? 'Premium' : 'Free'
+    
+    text += `┃ 💎 sᴛᴀᴛᴜs: *${isOwner || isPremium}*\n`
+    text += `╰┈┈┈┈┈┈┈┈⬡\n\n`
+    
+    if (isSelf) {
+        text += `╭┈┈⬡「 🛒 *sʜᴏᴘ* 」\n`
+        text += `┃ ◦ \`.buyenergi <jml>\` - 1 = 100 koin\n`
+        text += `┃ ◦ \`.buyfitur\` - 1 = 3000 koin\n`
+        text += `╰┈┈┈┈┈┈┈┈⬡\n\n`
+        text += `> Main game untuk dapat koin! 🎮`
+    }
     
     await m.reply(text)
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

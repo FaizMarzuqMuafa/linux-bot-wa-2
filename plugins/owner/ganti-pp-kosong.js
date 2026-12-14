@@ -1,13 +1,12 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _ourinuploaderjs = require('../../src/lib/ourin-uploader.js');
+const hsAsset = require('../../src/lib/assets')
+const { uploadToCatbox } = require('../../src/lib/uploader')
+
 const pluginConfig = {
     name: 'ganti-pp-kosong.jpg',
     alias: ['gantippkosong', 'setppkosong'],
     category: 'owner',
     description: 'Ganti gambar pp-kosong.jpg',
-    usage: '.ganti-pp-kosong.jpg (reply/kirim gambar)',
+    usage: '.ganti-pp-kosong.jpg (reply/kirim gambar atau URL)',
     example: '.ganti-pp-kosong.jpg',
     isOwner: true,
     isPremium: false,
@@ -18,26 +17,62 @@ const pluginConfig = {
     isEnabled: true
 }
 
+// Aset ini sekarang berupa URL di config.assets (bukan file di folder assets/)
+const KEYS = ['images/pp-kosong']
+const LABEL = 'pp-kosong.jpg'
+
 async function handler(m, { sock }) {
-    const isImage = m.isImage || (m.quoted && m.quoted.type === 'imageMessage')
-    if (!isImage) return m.reply(`🖼️ *ɢᴀɴᴛɪ PP-KOSONG.JPG*\n\n> Kirim/reply gambar untuk mengganti\n> File: assets/images/pp-kosong.jpg`)
+    const arg = (m.args && m.args[0] ? String(m.args[0]) : '').trim()
+
+    // .ganti-pp-kosong.jpg reset → balik ke URL bawaan di config.js
+    if (arg.toLowerCase() === 'reset') {
+        KEYS.forEach(k => hsAsset.setUrl(k, ''))
+        return m.reply(`✅ *ʙᴇʀʜᴀsɪʟ*\n\n> Override URL untuk ${LABEL} dihapus, balik pakai URL di config.js`)
+    }
+
+    // .ganti-pp-kosong.jpg https://... → set URL langsung
+    if (/^https?:\/\//i.test(arg)) {
+        KEYS.forEach(k => hsAsset.setUrl(k, arg))
+        return m.reply(`✅ *ʙᴇʀʜᴀsɪʟ*\n\n> ${LABEL} sekarang pakai URL:\n> ${arg}`)
+    }
+
+    const isMedia = m.isImage || (m.quoted && m.quoted.type === 'imageMessage')
+    if (!isMedia) {
+        return m.reply(
+            `🖼️ *ɢᴀɴᴛɪ ${LABEL.toUpperCase()}*\n\n` +
+            `> Kirim/reply gambar, atau kirim link URL langsung\n` +
+            `> Key config: ${KEYS.join(', ')}\n` +
+            `> Ketik \`reset\` untuk balik ke URL di config.js`
+        )
+    }
+
     try {
-        let buffer = m.quoted && m.quoted.isMedia ? await m.quoted.download() : await m.download()
-        if (!buffer) return m.reply('❌ Gagal mendownload gambar')
-        await m.reply(`⏳ Sedang mengupload gambar...`)
-        try {
-            const newUrl = await _ourinuploaderjs.updateAssetUrl.call(void 0, 'pp-kosong', buffer, 'pp-kosong.jpg')
-            m.reply(`✅ *ʙᴇʀʜᴀsɪʟ*\n\n> Gambar pp-kosong.jpg telah diganti ke URL baru:\n> ${newUrl}\n> Config telah diupdate secara realtime!`)
-        } catch (e) {
-            m.reply(`❌ Gagal mengupload gambar: ${e.message}`)
+        await m.react('🕕')
+        let buffer
+        if (m.quoted && m.quoted.isMedia) {
+            buffer = await m.quoted.download()
+        } else if (m.isMedia) {
+            buffer = await m.download()
         }
+
+        if (!buffer) {
+            await m.react('❌')
+            return m.reply('❌ Gagal mendownload gambar')
+        }
+
+        // upload ke hosting (Catbox = permanen), lalu simpan URL-nya
+        const hostedUrl = await uploadToCatbox(buffer, LABEL)
+        KEYS.forEach(k => hsAsset.setUrl(k, hostedUrl))
+
+        await m.react('✅')
+        m.reply(`✅ *ʙᴇʀʜᴀsɪʟ*\n\n> ${LABEL} telah diganti\n> URL: ${hostedUrl}\n> Tersimpan di database/main/assetUrls.json`)
     } catch (error) {
-        await m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        await m.react('❌')
+        m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

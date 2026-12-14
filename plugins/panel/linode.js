@@ -1,5 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const config = require('../../config')
+
 function randomKarakter(length) {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz'
     let result = ''
@@ -42,7 +42,7 @@ const pluginConfig = {
 }
 
 async function handler(m, { sock, command, args }) {
-    const linodeToken = _optionalChain([_configjs2.default, 'access', _ => _.APIkey, 'optionalAccess', _2 => _2.linode])
+    const linodeToken = config.APIkey?.linode
     
     if (!linodeToken) {
         return m.reply(`❌ Linode API Token tidak dikonfigurasi!\n\nTambahkan di config.js:\n\`\`\`\nAPIkey: {\n  linode: 'YOUR_LINODE_TOKEN'\n}\n\`\`\``)
@@ -85,7 +85,7 @@ async function handler(m, { sock, command, args }) {
             const createData = await createRes.json()
             
             if (!createRes.ok) {
-                throw new Error(_optionalChain([createData, 'access', _3 => _3.errors, 'optionalAccess', _4 => _4[0], 'optionalAccess', _5 => _5.reason]) || 'Gagal membuat Linode')
+                throw new Error(createData.errors?.[0]?.reason || 'Gagal membuat Linode')
             }
             
             const linodeId = createData.id
@@ -102,7 +102,7 @@ async function handler(m, { sock, command, args }) {
             })
             
             const linodeInfo = await infoRes.json()
-            const ipAddress = _optionalChain([linodeInfo, 'access', _6 => _6.ipv4, 'optionalAccess', _7 => _7[0]]) || 'Pending'
+            const ipAddress = linodeInfo.ipv4?.[0] || 'Pending'
             
             const msg = `✅ *ʟɪɴᴏᴅᴇ ${spec.label} ʙᴇʀʜᴀsɪʟ ᴅɪʙᴜᴀᴛ*\n\n` +
                 `> 🆔 ID: \`${linodeId}\`\n` +
@@ -140,7 +140,7 @@ async function handler(m, { sock, command, args }) {
             data.data.forEach((l, i) => {
                 msg += `*${i + 1}. ${l.label}*\n`
                 msg += `> ID: \`${l.id}\`\n`
-                msg += `> IP: \`${_optionalChain([l, 'access', _8 => _8.ipv4, 'optionalAccess', _9 => _9[0]]) || '-'}\`\n`
+                msg += `> IP: \`${l.ipv4?.[0] || '-'}\`\n`
                 msg += `> Status: ${l.status}\n\n`
             })
             
@@ -168,7 +168,7 @@ async function handler(m, { sock, command, args }) {
                 m.react('✅')
             } else {
                 const data = await res.json()
-                throw new Error(_optionalChain([data, 'access', _10 => _10.errors, 'optionalAccess', _11 => _11[0], 'optionalAccess', _12 => _12.reason]) || 'Gagal menghidupkan')
+                throw new Error(data.errors?.[0]?.reason || 'Gagal menghidupkan')
             }
             return
         }
@@ -192,7 +192,7 @@ async function handler(m, { sock, command, args }) {
                 m.react('✅')
             } else {
                 const data = await res.json()
-                throw new Error(_optionalChain([data, 'access', _13 => _13.errors, 'optionalAccess', _14 => _14[0], 'optionalAccess', _15 => _15.reason]) || 'Gagal mematikan')
+                throw new Error(data.errors?.[0]?.reason || 'Gagal mematikan')
             }
             return
         }
@@ -216,7 +216,7 @@ async function handler(m, { sock, command, args }) {
                 m.react('✅')
             } else {
                 const data = await res.json()
-                throw new Error(_optionalChain([data, 'access', _16 => _16.errors, 'optionalAccess', _17 => _17[0], 'optionalAccess', _18 => _18.reason]) || 'Gagal reboot')
+                throw new Error(data.errors?.[0]?.reason || 'Gagal reboot')
             }
             return
         }
@@ -247,7 +247,7 @@ async function handler(m, { sock, command, args }) {
                 m.react('✅')
             } else {
                 const data = await res.json()
-                throw new Error(_optionalChain([data, 'access', _19 => _19.errors, 'optionalAccess', _20 => _20[0], 'optionalAccess', _21 => _21.reason]) || 'Gagal rebuild')
+                throw new Error(data.errors?.[0]?.reason || 'Gagal rebuild')
             }
             return
         }
@@ -271,7 +271,7 @@ async function handler(m, { sock, command, args }) {
                 m.react('✅')
             } else {
                 const data = await res.json()
-                throw new Error(_optionalChain([data, 'access', _22 => _22.errors, 'optionalAccess', _23 => _23[0], 'optionalAccess', _24 => _24.reason]) || 'Gagal menghapus')
+                throw new Error(data.errors?.[0]?.reason || 'Gagal menghapus')
             }
             return
         }
@@ -318,7 +318,7 @@ async function handler(m, { sock, command, args }) {
             
             if (!res.ok) throw new Error('Gagal mendapatkan data')
             
-            const total = _optionalChain([data, 'access', _25 => _25.data, 'optionalAccess', _26 => _26.length]) || 0
+            const total = data.data?.length || 0
             await m.reply(`📊 *ᴛᴏᴛᴀʟ ʟɪɴᴏᴅᴇ ᴀᴋᴛɪғ*\n\n> ${total} VPS`)
             m.react('✅')
             return
@@ -348,7 +348,7 @@ async function handler(m, { sock, command, args }) {
                 `> 📊 Status: ${l.status}\n` +
                 `> 📍 Region: ${l.region}\n` +
                 `> 💾 Type: ${l.type}\n` +
-                `> 🌐 IP: \`${_optionalChain([l, 'access', _27 => _27.ipv4, 'optionalAccess', _28 => _28.join, 'call', _29 => _29(', ')]) || '-'}\``
+                `> 🌐 IP: \`${l.ipv4?.join(', ') || '-'}\``
             
             await m.reply(msg)
             m.react('✅')
@@ -373,13 +373,12 @@ async function handler(m, { sock, command, args }) {
         )
         
     } catch (err) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${err.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

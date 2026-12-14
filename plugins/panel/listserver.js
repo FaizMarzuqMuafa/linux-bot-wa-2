@@ -1,10 +1,10 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinlidjs = require('../../src/lib/ourin-lid.js');
-var _ourinrolescpaneljs = require('../../src/lib/ourin-roles-cpanel.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-const allCommands = [..._ourinrolescpaneljs.VALID_SERVERS.map(v => `listserver${v}`), 'listserver']
-const allAliases = _ourinrolescpaneljs.VALID_SERVERS.map(v => `servers${v}`)
+const axios = require('axios')
+const config = require('../../config')
+const { isLid, lidToJid } = require('../../src/lib/lidHelper')
+const { hasFullAccess, getUserRole, VALID_SERVERS } = require('../../src/lib/cpanelRoles')
+
+const allCommands = VALID_SERVERS.map(v => `listserver${v}`)
+const allAliases = VALID_SERVERS.map(v => `servers${v}`)
 
 const pluginConfig = {
     name: allCommands,
@@ -23,13 +23,12 @@ const pluginConfig = {
 }
 
 function parseServerVersion(cmd) {
-    const match = String(cmd || '').match(/v([1-5])$/i)
+    const match = cmd.match(/v([1-5])$/i)
     if (!match) return { server: 'v1', serverKey: 's1' }
     return { server: 'v' + match[1], serverKey: 's' + match[1] }
 }
 
 function getServerConfig(pteroConfig, serverKey) {
-    if (!pteroConfig) return null
     const serverConfigs = {
         's1': pteroConfig.server1,
         's2': pteroConfig.server2,
@@ -42,17 +41,16 @@ function getServerConfig(pteroConfig, serverKey) {
 
 function validateServerConfig(serverConfig) {
     const missing = []
-    if (!_optionalChain([serverConfig, 'optionalAccess', _ => _.domain])) missing.push('domain')
-    if (!_optionalChain([serverConfig, 'optionalAccess', _2 => _2.apikey])) missing.push('apikey (PTLA)')
+    if (!serverConfig?.domain) missing.push('domain')
+    if (!serverConfig?.apikey) missing.push('apikey (PTLA)')
     return missing
 }
 
 function getAvailableServers(pteroConfig) {
     const available = []
-    if (!pteroConfig) return available
     for (let i = 1; i <= 5; i++) {
         const cfg = pteroConfig[`server${i}`]
-        if (_optionalChain([cfg, 'optionalAccess', _3 => _3.domain]) && _optionalChain([cfg, 'optionalAccess', _4 => _4.apikey])) available.push(`v${i}`)
+        if (cfg?.domain && cfg?.apikey) available.push(`v${i}`)
     }
     return available
 }
@@ -70,18 +68,18 @@ async function fetchAllServers(serverConfig) {
     let totalPages = 1
     
     while (page <= totalPages) {
-        const res = await _axios2.default.get(`${serverConfig.domain}/api/application/servers?page=${page}&per_page=50`, {
+        const res = await axios.get(`${serverConfig.domain}/api/application/servers?page=${page}&per_page=50`, {
             headers: {
                 'Authorization': `Bearer ${serverConfig.apikey}`,
                 'Content-Type': 'application/json',
-                'Accept': 'Application/vnd.pterodactyl.v1+json'
+                'Accept': 'application/json'
             }
         })
         
         const servers = res.data.data || []
         allServers = allServers.concat(servers)
         
-        const meta = _optionalChain([res, 'access', _5 => _5.data, 'access', _6 => _6.meta, 'optionalAccess', _7 => _7.pagination])
+        const meta = res.data.meta?.pagination
         if (meta) {
             totalPages = meta.total_pages || 1
         }
@@ -92,17 +90,17 @@ async function fetchAllServers(serverConfig) {
 }
 
 async function handler(m, { sock }) {
-    const pteroConfig = _configjs2.default.pterodactyl
+    const pteroConfig = config.pterodactyl
     
     const { server: serverVersion, serverKey } = parseServerVersion(m.command)
     const serverLabel = serverVersion.toUpperCase()
     
-    if (!_ourinrolescpaneljs.hasFullAccess.call(void 0, m.sender, serverVersion, m.isOwner)) {
-        const userRole = _ourinrolescpaneljs.getUserRole.call(void 0, m.sender, serverVersion)
+    if (!hasFullAccess(m.sender, serverVersion, m.isOwner)) {
+        const userRole = getUserRole(m.sender, serverVersion)
         return m.reply(
             `❌ *ᴀᴋsᴇs ᴅɪᴛᴏʟᴀᴋ*\n\n` +
-            `Maaf ya, kamu tidak memiliki izin akses penuh ke panel *${serverLabel}* ini.\n` +
-            `Status peran kamu saat ini: *${userRole || 'Tidak ada'}*`
+            `> Kamu tidak punya akses ke *${serverLabel}*\n` +
+            `> Role kamu: *${userRole || 'Tidak ada'}*`
         )
     }
     
@@ -113,54 +111,53 @@ async function handler(m, { sock }) {
         const available = getAvailableServers(pteroConfig)
         let txt = `⚠️ *sᴇʀᴠᴇʀ ${serverLabel} ʙᴇʟᴜᴍ ᴋᴏɴꜰɪɢ*\n\n`
         if (available.length > 0) {
-            txt += `Sepertinya server ini belum dikonfigurasi. Berikut adalah server yang sudah tersedia dan bisa kamu gunakan: *${available.join(', ')}*\n`
-            txt += `Kamu bisa mencoba mengeceknya dengan mengetik \`${m.prefix}listserver${available[0]}\``
+            txt += `> Server tersedia: *${available.join(', ')}*\n`
+            txt += `> Contoh: \`${m.prefix}listserver${available[0]}\``
         } else {
-            txt += `Sepertinya konfigurasi server Pterodactyl di file \`config.js\` belum diatur dengan benar. Silakan periksa kembali ya!`
+            txt += `> Isi config pterodactyl di \`config.js\``
         }
         return m.reply(txt)
     }
     
     try {
-        m.react("🕕")
+        await m.reply(`🕕 Mengambil daftar server dari *${serverLabel}*...`)
         
         const servers = await fetchAllServers(serverConfig)
         
         if (servers.length === 0) {
-            return m.reply(`📋 *ᴅᴀꜰᴛᴀʀ sᴇʀᴠᴇʀ ${serverLabel}*\n\nSaat ini belum ada server yang terdaftar di panel ini.`)
+            return m.reply(`📋 *ᴅᴀꜰᴛᴀʀ sᴇʀᴠᴇʀ [${serverLabel}]*\n\n> Tidak ada server terdaftar.`)
         }
         
-        let txt = `📋 *ᴅᴀꜰᴛᴀʀ sᴇʀᴠᴇʀ ${serverLabel}*\n\n`
-        txt += `Total keseluruhan ada *${servers.length}* server yang terdaftar.\n\n`
+        let txt = `📋 *ᴅᴀꜰᴛᴀʀ sᴇʀᴠᴇʀ [${serverLabel}]*\n\n`
+        txt += `> Total: *${servers.length}* server\n\n`
         
-        servers.slice(0, 20).forEach((s) => {
+        servers.slice(0, 20).forEach((s, i) => {
             const attr = s.attributes
             const limits = attr.limits || {}
-            txt += `- *${attr.name}*\n`
+            txt += `${i + 1}. *${attr.name}*\n`
             txt += `   ├ ID: \`${attr.id}\`\n`
             txt += `   ├ RAM: \`${formatBytes(limits.memory)}\`\n`
             txt += `   └ CPU: \`${limits.cpu === 0 ? 'Unlimited' : limits.cpu + '%'}\`\n`
         })
         
         if (servers.length > 20) {
-            txt += `\n... dan masih ada ${servers.length - 20} server lainnya yang tidak ditampilkan.`
+            txt += `\n> ... dan ${servers.length - 20} server lainnya`
         }
         
         const available = getAvailableServers(pteroConfig)
         if (available.length > 1) {
-            txt += `\n\nServer lainnya yang tersedia: *${available.filter(s => s !== serverVersion).join(', ')}*`
+            txt += `\n\n> Server lain: *${available.filter(s => s !== serverVersion).join(', ')}*`
         }
         
         return m.reply(txt)
         
     } catch (err) {
-        console.error(err)
-        return m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        const errMsg = err?.response?.data?.errors?.[0]?.detail || err.message
+        return m.reply(`❌ *ɢᴀɢᴀʟ ᴍᴇɴɢᴀᴍʙɪʟ ᴅᴀᴛᴀ*\n\n> ${errMsg}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

@@ -1,7 +1,8 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});var _ourindatabasejs = require('../../src/lib/ourin-database.js');
+const { getDatabase } = require('../../src/lib/database')
+
 const pluginConfig = {
     name: 'similarity',
-    alias: ['setsimilarity', 'sim'],
+    alias: ['sim'],
     category: 'owner',
     description: 'Mengaktifkan/menonaktifkan fitur similarity (saran typo)',
     usage: '.similarity <on/off>',
@@ -16,7 +17,7 @@ const pluginConfig = {
 }
 
 async function handler(m, { sock }) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     const args = m.args
     
     if (!args[0]) {
@@ -27,11 +28,11 @@ async function handler(m, { sock }) {
     
     if (mode === 'on') {
         db.setting('similarity', true)
-        await m.react('✅')
+        m.react('✅')
         await m.reply(`✅ *sᴜᴋsᴇs*\n\n> Fitur similarity command *DIAKTIFKAN*`)
     } else if (mode === 'off') {
         db.setting('similarity', false)
-        await m.react('✅')
+        m.react('✅')
         await m.reply(`✅ *sᴜᴋsᴇs*\n\n> Fitur similarity command *DIMATIKAN*`)
     } else {
         return m.reply(`⚠️ *ᴄᴀʀᴀ ᴘᴀᴋᴀɪ*\n\n> \`.similarity on\` - Aktifkan\n> \`.similarity off\` - Matikan`)
@@ -40,8 +41,7 @@ async function handler(m, { sock }) {
     await db.save()
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

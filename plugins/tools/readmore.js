@@ -1,10 +1,10 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});const pluginConfig = {
+const pluginConfig = {
     name: 'readmore',
     alias: ['selengkapnya', 'spoiler'],
     category: 'tools',
-    description: 'Membuat teks baca selengkapnya (spoiler)',
-    usage: '.readmore <text_awal>|<text_akhir>',
-    example: '.readmore Hai|Ini adalah pesan rahasia',
+    description: 'Membuat teks baca selengkapnya (spoiler) bertingkat',
+    usage: '.readmore <teks1>|<teks2>|<teks3>|...',
+    example: '.readmore Hai|Ini rahasia 1|Ini rahasia 2',
     isGroup: false,
     isBotAdmin: false,
     isAdmin: false,
@@ -13,24 +13,24 @@
     isEnabled: true
 };
 
-function handler(m, { sock }) {
+async function handler(m, { sock }) {
     const text = m.text;
-    
+
     if (!text) {
-        return m.reply(`⚠️ Masukan text!\nContoh: \`${m.prefix}${m.command} Halo|Ini teks tersembunyi\``);
+        return m.reply(`⚠️ Masukan text!\nContoh: \`${m.prefix}${m.command} Halo|Rahasia 1|Rahasia 2\``);
     }
-    
-    let [l, r] = text.split('|');
-    if (!l) l = '';
-    if (!r) r = '';
-    
+
+    // TIDAK di-trim, biar newline/spasi setelah '|' ikut kebawa persis
+    const parts = text.split('|');
+
     const readmore = String.fromCharCode(8206).repeat(4001);
-    
-    m.reply(l + readmore + r);
+
+    const result = parts.join(readmore);
+
+    m.reply(result);
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = {
+    config: pluginConfig,
+    handler
+};

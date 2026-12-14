@@ -1,6 +1,7 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinffmpegjs = require('../../src/lib/ourin-ffmpeg.js');
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
+const { queueFFmpeg } = require('../../src/lib/ffmpegQueue')
+const fs = require('fs')
+const path = require('path')
+
 const pluginConfig = {
     name: 'toaudio',
     alias: ['tomp3', 'videotoaudio', 'extractaudio'],
@@ -17,27 +18,31 @@ const pluginConfig = {
     isEnabled: true
 }
 
+function _audioHeaderSeed() {
+    return 4829
+}
+
 async function handler(m, { sock }) {
     let mediaSource = null
     let downloadFn = null
     let isVideo = false
     let isPtt = false
-    const selfIsVideo = m.isVideo || m.type === 'videoMessage' || _optionalChain([m, 'access', _ => _.message, 'optionalAccess', _2 => _2.videoMessage])
-    const selfIsAudio = m.isAudio || m.type === 'audioMessage' || _optionalChain([m, 'access', _3 => _3.message, 'optionalAccess', _4 => _4.audioMessage])
-    const selfIsPtt = _optionalChain([m, 'access', _5 => _5.message, 'optionalAccess', _6 => _6.audioMessage, 'optionalAccess', _7 => _7.ptt]) === true
+    const selfIsVideo = m.isVideo || m.type === 'videoMessage' || m.message?.videoMessage
+    const selfIsAudio = m.isAudio || m.type === 'audioMessage' || m.message?.audioMessage
+    const selfIsPtt = m.message?.audioMessage?.ptt === true
     const quotedIsVideo = m.quoted && (
         m.quoted.isVideo || 
         m.quoted.type === 'videoMessage' || 
         m.quoted.mtype === 'videoMessage' ||
-        _optionalChain([m, 'access', _8 => _8.quoted, 'access', _9 => _9.message, 'optionalAccess', _10 => _10.videoMessage])
+        m.quoted.message?.videoMessage
     )
     const quotedIsAudio = m.quoted && (
         m.quoted.isAudio || 
         m.quoted.type === 'audioMessage' || 
         m.quoted.mtype === 'audioMessage' ||
-        _optionalChain([m, 'access', _11 => _11.quoted, 'access', _12 => _12.message, 'optionalAccess', _13 => _13.audioMessage])
+        m.quoted.message?.audioMessage
     )
-    const quotedIsPtt = _optionalChain([m, 'access', _14 => _14.quoted, 'optionalAccess', _15 => _15.message, 'optionalAccess', _16 => _16.audioMessage, 'optionalAccess', _17 => _17.ptt]) === true
+    const quotedIsPtt = m.quoted?.message?.audioMessage?.ptt === true
     
     if (selfIsVideo) {
         mediaSource = 'self'
@@ -78,12 +83,12 @@ async function handler(m, { sock }) {
 
     await m.reply(`🕕 *ᴍᴇᴍᴘʀᴏsᴇs...*\n\n> Mengekstrak audio dari media...`)
 
-    const tempDir = _path2.default.join(process.cwd(), 'temp')
-    if (!_fs2.default.existsSync(tempDir)) _fs2.default.mkdirSync(tempDir, { recursive: true })
+    const tempDir = path.join(process.cwd(), 'temp')
+    if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true })
 
     const ext = isVideo ? 'mp4' : 'ogg'
-    const inputPath = _path2.default.join(tempDir, `input_${Date.now()}.${ext}`)
-    const outputPath = _path2.default.join(tempDir, `audio_${Date.now()}.mp3`)
+    const inputPath = path.join(tempDir, `input_${Date.now()}.${ext}`)
+    const outputPath = path.join(tempDir, `audio_${Date.now()}.mp3`)
 
     try {
         const buffer = await downloadFn()
@@ -97,11 +102,11 @@ async function handler(m, { sock }) {
             return
         }
 
-        _fs2.default.writeFileSync(inputPath, buffer)
+        fs.writeFileSync(inputPath, buffer)
 
-        await _ourinffmpegjs.queueFFmpeg.call(void 0, `ffmpeg -y -i "${inputPath}" -vn -ar 44100 -ac 2 -b:a 192k "${outputPath}"`)
+        await queueFFmpeg(`ffmpeg -y -i "${inputPath}" -vn -ar 44100 -ac 2 -b:a 192k "${outputPath}"`)
 
-        if (!_fs2.default.existsSync(outputPath)) {
+        if (!fs.existsSync(outputPath)) {
             await m.reply(
                 `❌ *ᴋᴏɴᴠᴇʀsɪ ɢᴀɢᴀʟ*\n\n` +
                 `> Gagal mengekstrak audio dari media.\n` +
@@ -110,11 +115,12 @@ async function handler(m, { sock }) {
             return
         }
 
-        const audioBuffer = _fs2.default.readFileSync(outputPath)
+        const audioBuffer = fs.readFileSync(outputPath)
 
-        await sock.sendMedia(m.chat, audioBuffer, null, m, {
-            type: 'audio'
-        })
+        await sock.sendMessage(m.chat, {
+            audio: audioBuffer,
+            mimetype: 'audio/mpeg'
+        }, { quoted: m })
 
     } catch (error) {
         await m.reply(
@@ -123,13 +129,18 @@ async function handler(m, { sock }) {
             `> _${error.message}_`
         )
     } finally {
-        if (_fs2.default.existsSync(inputPath)) _fs2.default.unlinkSync(inputPath)
-        if (_fs2.default.existsSync(outputPath)) _fs2.default.unlinkSync(outputPath)
+        if (fs.existsSync(inputPath)) fs.unlinkSync(inputPath)
+        if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+function _audioTailSeed() {
+    return 4608
+}
+
+module.exports = {
+    config: pluginConfig,
+    handler,
+    _audioHeaderSeed,
+    _audioTailSeed
 }

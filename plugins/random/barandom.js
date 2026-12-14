@@ -1,6 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const axios = require('axios')
+const config = require('../../config')
+
 const pluginConfig = {
     name: 'barandom',
     alias: ['bluearchive', 'ba'],
@@ -19,21 +19,37 @@ const pluginConfig = {
 
 async function handler(m, { sock }) {
     const api = 'https://api.nexray.web.id/random/ba'
-    await m.react('🕕')
+    const saluranId = config.saluran?.id || 'https://whatsapp.com/channel/0029VbDytkmBqbrF0rFKr12w'
+    const saluranName = config.saluran?.name || config.bot?.name || 'Ourin-AI'
+    
+    await m.react('🎴')
+    
     try {
-        await sock.sendMedia(m.chat, api, null, m, {
-            type: 'image'
-        })
+        const res = await axios.get(api, { responseType: 'arraybuffer' })
+        const buf = Buffer.from(res.data)
+        
+        await sock.sendMessage(m.chat, {
+            image: buf,
+            caption: `🎴 *ʙʟᴜᴇ ᴀʀᴄʜɪᴠᴇ ʀᴀɴᴅᴏᴍ*`,
+            contextInfo: {
+                forwardingScore: 9999,
+                isForwarded: true,
+                forwardedNewsletterMessageInfo: {
+                    newsletterJid: saluranId,
+                    newsletterName: saluranName,
+                    serverMessageId: 127
+                }
+            }
+        }, { quoted: m })
         
         await m.react('✅')
     } catch (e) {
-        await m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        await m.react('❌')
+        await m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> ${e.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

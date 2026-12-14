@@ -1,80 +1,84 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _ourincontextjs = require('../../src/lib/ourin-context.js');
+const { getDatabase } = require('../../src/lib/database')
+const { getRpgContextInfo } = require('../../src/lib/contextHelper')
 
 const pluginConfig = {
-  name: "dice",
-  alias: ["dadu", "roll"],
-  category: "rpg",
-  description: "Lempar dadu untuk gambling",
-  usage: ".dice <1-6> <bet>",
-  example: ".dice 6 5000",
-  isOwner: false,
-  isPremium: false,
-  isGroup: false,
-  isPrivate: false,
-  cooldown: 15,
-  energi: 1,
-  isEnabled: true,
-};
-
-async function handler(m, { sock }) {
-  const db = _ourindatabasejs.getDatabase.call(void 0, );
-  const user = db.getUser(m.sender);
-
-  const args = m.args || [];
-  const guess = parseInt(args[0]);
-  const bet = parseInt(args[1]);
-
-  if (!guess || guess < 1 || guess > 6) {
-    return m.reply(
-      `🎲 *Bandar Dadu Jalanan* 🎲\n\n` +
-        `Tebak angka yang bakal keluar! (1-6)\n\n` +
-        `*Cara Main:*\n` +
-        `👉 \`.dice <angka> <taruhan>\`\n\n` +
-        `*Contoh:*\n` +
-        `👉 \`.dice 6 5000\``
-    );
-  }
-
-  if (!bet || bet < 1000) {
-    return m.reply(`Mana ada bandar nerima taruhan segitu! Minimal bawa *Rp 1.000* sini! 🎲`);
-  }
-
-  if ((user.koin || 0) < bet) {
-    return m.reply(`Duit lu kurang bos! Di saku cuma ada *Rp ${(user.koin || 0).toLocaleString("id-ID")}*. Jangan ngutang di mari! 😤`);
-  }
-
-  user.koin -= bet;
-
-  await _ourincontextjs.sendRpgPreview.call(void 0, sock, m.chat, `🎲 Bandar mengocok dadu di dalam mangkok kayu... *krok krok krok*...`, "🎲 DADU JALANAN", "Rolling!", { quoted: m });
-  await new Promise((r) => setTimeout(r, 2500));
-
-  const result = Math.floor(Math.random() * 6) + 1;
-  const diceEmoji = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][result - 1];
-
-  const isWin = guess === result;
-
-  let txt = `*MANGKOK DIBUKA!* 🎲💥\n\n`;
-  txt += `Tebakan Lu: *${guess}*\n`;
-  txt += `Mata Dadu: *${result}* ${diceEmoji}\n\n`;
-
-  if (isWin) {
-    const winnings = bet * 5;
-    user.koin = (user.koin || 0) + winnings;
-    txt += `🎉 *GILA LU HOKI BANGET!*\n`;
-    txt += `💰 Uang Berlipat 5x: *+Rp ${winnings.toLocaleString("id-ID")}*`;
-  } else {
-    txt += `🤣 *HAHAHA MAMPUS LU SALAH!*\n`;
-    txt += `💸 Duit Lu Ditarik Bandar: *-Rp ${bet.toLocaleString("id-ID")}*`;
-  }
-
-  db.save();
-  await _ourincontextjs.sendRpgPreview.call(void 0, sock, m.chat, txt, "🎲 HASIL DADU", "Result!", { quoted: m });
+    name: 'dice',
+    alias: ['dadu', 'roll'],
+    category: 'rpg',
+    description: 'Lempar dadu untuk gambling',
+    usage: '.dice <1-6> <bet>',
+    example: '.dice 6 5000',
+    isOwner: false,
+    isPremium: false,
+    isGroup: false,
+    isPrivate: false,
+    cooldown: 15,
+    energi: 1,
+    isEnabled: true
 }
 
-exports.config = pluginConfig; exports.handler = handler;
+async function handler(m, { sock }) {
+    const db = getDatabase()
+    const user = db.getUser(m.sender)
+    
+    const args = m.args || []
+    const guess = parseInt(args[0])
+    const bet = parseInt(args[1])
+    
+    if (!guess || guess < 1 || guess > 6) {
+        return m.reply(
+            `🎲 *ᴅɪᴄᴇ ɢᴀᴍᴇ*\n\n` +
+            `╭┈┈⬡「 📋 *ᴜsᴀɢᴇ* 」\n` +
+            `┃ > Tebak angka 1-6!\n` +
+            `┃ > \`.dice 6 5000\`\n` +
+            `╰┈┈┈┈┈┈┈┈⬡`
+        )
+    }
+    
+    if (!bet || bet < 1000) {
+        return m.reply(
+            `❌ *ɪɴᴠᴀʟɪᴅ ʙᴇᴛ*\n\n` +
+            `> Minimal bet Rp 1.000!`
+        )
+    }
+    
+    if ((user.koin || 0) < bet) {
+        return m.reply(
+            `❌ *sᴀʟᴅᴏ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ*\n\n` +
+            `> Koin kamu: Rp ${(user.koin || 0).toLocaleString('id-ID')}\n` +
+            `> Butuh: Rp ${bet.toLocaleString('id-ID')}`
+        )
+    }
+    
+    user.koin -= bet
+    
+    await sock.sendMessage(m.chat, { text: `🎲 *ᴍᴇʟᴇᴍᴘᴀʀ ᴅᴀᴅᴜ...*`, contextInfo: getRpgContextInfo('🎲 DICE', 'Rolling!') }, { quoted: m })
+    await new Promise(r => setTimeout(r, 1500))
+    
+    const result = Math.floor(Math.random() * 6) + 1
+    const diceEmoji = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'][result - 1]
+    
+    const isWin = guess === result
+    
+    let txt = `🎲 *ᴅɪᴄᴇ ɢᴀᴍᴇ*\n\n`
+    txt += `> ${diceEmoji} Hasil: *${result}*\n`
+    txt += `> 🎯 Tebakan: *${guess}*\n\n`
+    
+    if (isWin) {
+        const winnings = bet * 5
+        user.koin = (user.koin || 0) + winnings
+        txt += `✅ *ᴋᴀᴍᴜ ᴍᴇɴᴀɴɢ!*\n`
+        txt += `> 💰 Win: *+Rp ${winnings.toLocaleString('id-ID')}* (5x)`
+    } else {
+        txt += `❌ *ᴋᴀᴍᴜ ᴋᴀʟᴀʜ!*\n`
+        txt += `> 💸 Lost: *-Rp ${bet.toLocaleString('id-ID')}*`
+    }
+    
+    db.save()
+    await sock.sendMessage(m.chat, { text: txt, contextInfo: getRpgContextInfo('🎲 DICE', 'Result!') }, { quoted: m })
+}
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

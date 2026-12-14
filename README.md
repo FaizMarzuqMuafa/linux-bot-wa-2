@@ -1,147 +1,163 @@
-# OURIN 3.5 — ULTIMATE EDITION (COMMONJS)
+# 🌸 Itsuki Bot — v5.0.0
 
-<div align="center">
+> *"Aku adalah Assistent yang paling bersinar!"* ✨
 
-```
-          ██████╗ ██╗   ██╗██████╗ ██╗███╗   ██╗
-         ██╔═══██╗██║   ██║██╔══██╗██║████╗  ██║
-         ██║   ██║██║   ██║██████╔╝██║██╔██╗ ██║
-         ██║   ██║██║   ██║██╔══██╗██║██║╚██╗██║
-         ╚██████╔╝╚██████╔╝██║  ██║██║██║ ╚████║
-          ╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝
-```
-
-**Next-Generation Multi-Device WhatsApp Bot**  
-*Full CommonJS (CJS) • Cantarelllaa Baileys Core • Enhanced Feature Set • Security Channel Protection*
-
-</div>
+WhatsApp Multi-Device Bot berbasis **nakano** (custom Baileys fork) dengan arsitektur plugin modular, karakter Assistent Itsuki, dan sistem RPG terintegrasi.
 
 ---
 
-## 🌟 Ringkasan Rilis v3.5
+## ✨ Fitur Utama
 
-Ourin 3.5 adalah versi pembaruan menyeluruh yang mengintegrasikan fitur-fitur pilihan dari multi-arsitektur ke dalam satu kesatuan native Ourin yang stabil, cepat, dan terorganisir.
-
-### 🔑 Sorotan Utama:
-1. **Full CommonJS Architecture (CJS)**:
-   - 100% source code menggunakan syntax standar CommonJS (`require` / `module.exports`).
-   - Tidak ada ketergantungan rapuh pada experimental ESM loaders.
-   - Kompatibilitas tinggi dengan ekosistem Node.js v22+.
-2. **WhatsApp Core: `cantarelllaa` (v1.1.18)**:
-   - Dukungan penuh untuk fitur modern WhatsApp: newsletter/channel reactions, community groups, ephemeral messages, dan interactive buttons.
-3. **Fitur Prioritas Termigrasi & Teruji**:
-   - **Alight Motion Premium (`.amprem`)**: Generate link aktivasi dan auto-claim magic link Alight Motion Premium.
-   - **React WhatsApp Channel (`.rch` / `.reactch`)**: Kirim reaksi emoji ke pesan WhatsApp Channel menggunakan socket native cantarelllaa dengan failover Cloud API.
-   - **Viu Premium (`.viuprem`)**: Pembuatan akun Viu Premium gratis terikat hardware Device ID.
-4. **Keamanan Sentral: Wajib Follow 2 Saluran WhatsApp**:
-   - Middleware terpusat yang memverifikasi keanggotaan pengguna di 2 channel resmi Ourin sebelum memberikan akses ke seluruh perintah bot.
-   - Fail-closed security architecture dengan mekanisme verifikasi resmi `.verif` dan pengecualian otomatis untuk Owner & Admin.
-5. **Koleksi Fitur Baru**:
-   - **Blackjack Casino Multiplayer (`.bj`)**: Meja kasino blackjack multipemain lengkap dengan dealer otomatis, hit, stand, dan double.
-   - **Peringatan & Radar Gempa BMKG (`.cekgempa`)**: Data gempa real-time M5.0+, gempa dirasakan, dan peta shakemap langsung dari BMKG.
-   - **Kamus Bahasa Daerah Indonesia (`.kamusdaerah`)**: Terjemahan bahasa daerah (Jawa, Sunda, Minang, Bali, dsb.) dua arah.
-   - **Kalkulator Zakat Syariah (`.zakat`)**: Zakat penghasilan, maal, emas, dan fitrah sesuai ketentuan BAZNAS.
-   - **Timer Produktivitas Pomodoro (`.pomodoro`)**: Manajemen waktu belajar/kerja 4 siklus fokus dan istirahat otomatis.
-   - **Anti Virtex & Crash Group (`.antivirtex`)**: Deteksi dan penghapusan otomatis karakter crash/virtex.
-   - **Audio Bass Booster (`.bass`)**: Equalizer bass boost via ffmpeg untuk voice note & audio.
-   - **TikTok Video Search (`.tiktoks`)**: Pencarian dan pengunduhan video TikTok tanpa watermark.
+- 🤖 **AI & Chat** — Integrasi AI untuk percakapan natural
+- 🎮 **RPG System** — Guild, karakter, battle, clan, dan ekonomi virtual
+- 🎨 **Canvas & Maker** — Generate gambar, stiker, dan konten visual
+- 📥 **Downloader** — YouTube, media sosial, dan berbagai platform
+- 🔍 **Search & Info** — Pencarian web, anime, info cuaca, dan lainnya
+- 🎵 **TTS** — Text-to-speech multi bahasa
+- 👥 **Group Management** — Tools admin grup lengkap
+- 🏪 **Store System** — Sistem toko, premium, dan transaksi
+- 🕌 **Islami** — Jadwal sholat, Al-Qur'an, dan doa harian
+- 🎯 **Fun & Games** — Quiz, werewolf, ular tangga, dan mini games
+- 🌐 **VPS Panel** — Integrasi manajemen server
+- 📊 **Stalker Tools** — Cek informasi publik
+- 🔄 **Auto Features** — YT notify, backup otomatis, dan lainnya
 
 ---
 
-## 📂 Struktur Direktori
-
-Struktur bawaan Ourin 3.5 dipertahankan 100% tanpa mengubah arsitektur aslinya:
+## 📂 Struktur Plugin
 
 ```
-OURIN 3.5/
-├── assets/                  # Asset visual, font, audio, dan gambar bot
-├── case/                    # Handler case command utama (case/ourin.js)
-├── config.js                # Konfigurasi bot, owner, session, dan pairing
-├── data/                    # Dataset pendukung (kamus, json, dsb.)
-├── database/                # Penyimpanan lokal (lowdb / JSON storage)
-├── index.js                 # Entry point bot
-├── package.json             # Manifest dependency (CommonJS)
-├── plugins/                 # 770+ Plugin modular terbagi dalam 37 kategori
-│   ├── ai/                  # AI & LLM chat (GPT, Gemini, CharacterAI)
-│   ├── anime/               # Fitur informasi & gambar anime
-│   ├── asupan/              # Konten media asupan
-│   ├── cek/                 # Fitur cek/tes & fun validator
-│   ├── clan/                # Sistem clan & guild
-│   ├── convert/             # Media converter (stiker, audio, bass boost)
-│   ├── download/            # Media downloader (YT, TT, IG, FB, Pin)
-│   ├── fun/                 # Game teks & hiburan
-│   ├── game/                # Game interaktif (Blackjack, Tebak, Werewolf)
-│   ├── group/               # Manajemen grup & proteksi (antivirtex, antilink)
-│   ├── islamic/             # Fitur religi Islam (Adzan, Doa, Zakat)
-│   ├── main/                # Menu utama, help, ping, dan informasi bot
-│   ├── owner/               # Perintah khusus owner & channel tools
-│   ├── panel/               # Manajemen panel Pterodactyl
-│   ├── rpg/                 # Sistem game RPG terintegrasi
-│   ├── search/              # Pencarian web, lagu, video, BMKG gempa
-│   ├── tools/               # Alat bantu (amprem, viuprem, reactch, pomodoro)
-│   └── user/                # Verifikasi, profil, dan level user
-└── src/                     # Core engine
-    ├── connection.js        # WhatsApp socket connection (cantarelllaa)
-    ├── handler.js           # Central message dispatcher & middleware
-    └── lib/                 # Modul internal pendukung
+plugins/
+├── ai/           # AI & chatbot
+├── anime/        # Info & download anime
+├── asupan/       # Konten feed
+├── canvas/       # Generate gambar
+├── cek/          # Tools cek berbagai info
+├── clan/         # Sistem clan
+├── convert/      # Konversi file & format
+├── download/     # Downloader media
+├── downloader/   # Downloader tambahan
+├── ephoto/       # Edit foto online
+├── fun/          # Hiburan & games
+├── game/         # Mini games
+├── group/        # Manajemen grup
+├── info/         # Informasi umum
+├── islamic/      # Konten islami
+├── jpm/          # JPM tools
+├── main/         # Core commands
+├── maker/        # Pembuat konten
+├── media/        # Media tools
+├── nsfw/         # Konten dewasa (locked)
+├── owner/        # Owner-only commands
+├── panel/        # VPS panel
+├── premium/      # Fitur premium
+├── primbon/      # Primbon & ramalan
+├── pushkontak/   # Push kontak
+├── quotes/       # Quotes & kata-kata
+├── random/       # Random generator
+├── religi/       # Konten religi
+├── rpg/          # Sistem RPG
+├── search/       # Pencarian
+├── stalker/      # Info publik
+├── sticker/      # Stiker tools
+├── store/        # Sistem toko
+├── tools/        # Tools umum
+├── tts/          # Text-to-speech
+├── user/         # User management
+├── utility/      # Utilitas
+└── vps/          # VPS management
 ```
 
 ---
 
-## 🚀 Panduan Instalasi & Pengoperasian
+## 🚀 Instalasi
 
-### 1. Persyaratan Sistem
-- **Node.js**: Versi 20.x atau 22.x (Rekomendasi: Node.js v22+)
-- **FFmpeg**: Terpasang di sistem (`ffmpeg -version`)
-- **Git** & **Internet Connection**
+### Prasyarat
+- Node.js v18+
+- npm / yarn
 
-### 2. Instalasi Dependensi
-Jalankan perintah berikut di root folder project:
+### Langkah
+
 ```bash
-npm install --legacy-peer-deps
-```
+# 1. Clone atau ekstrak source code
+git clone <repo-url>
+cd nakano-md
 
-### 3. Konfigurasi Bot (`config.js`)
-Buka file `config.js` dan sesuaikan pengaturan dasar:
-```javascript
-module.exports = {
-  owner: {
-    name: "Nama Anda",
-    number: ["6281234567890"], // Nomor WhatsApp owner (tanpa + atau 0)
-  },
-  session: {
-    pairingNumber: "6281234567890", // Nomor bot untuk Pairing Code
-    usePairingCode: true,           // true = Pairing Code, false = QR Code
-  },
-  bot: {
-    name: "OURIN 3.5 DELUXE",
-    version: "3.5",
-    developer: "Your Name",
-  },
-  // ...
-};
-```
+# 2. Install dependencies
+npm install
 
-### 4. Menjalankan Bot
-```bash
-# Menjalankan langsung:
-npm start
+# 3. Konfigurasi
+cp config.js.example config.js
+# Edit config.js sesuai kebutuhan
 
-# Atau dengan node langsung:
+# 4. Jalankan bot
 node index.js
 ```
 
 ---
 
-## 🔒 Sistem Keamanan: Saluran WhatsApp
+## ⚙️ Konfigurasi
 
-Untuk menjaga integritas komunitas resmi, bot dilengkapi middleware pemeriksaan saluran resmi:
-- **Channel 1:** `https://whatsapp.com/channel/0029VaBOlsv002TEjlntTE2D`
-- **Channel 2:** `https://whatsapp.com/channel/0029Vb8xSqi0AgWJaiZ9Qm16`
+Edit `config.js` dan sesuaikan:
 
-Pengguna baru yang belum terverifikasi akan dibatasi hingga mereka mengikuti kedua saluran dan mengetik `.verif`. Owner dan admin grup memiliki hak pengecualian otomatis (bypass).
+```js
+module.exports = {
+    ownerNumber: ['6281234567890'],  // Nomor owner
+    botName: 'Itsuki',
+    prefix: '.',
+    // ... dan lainnya
+}
+```
 
 ---
 
-## 📄 Lisensi & Hak Cipta
-Project Ourin 3.5 dikembangkan untuk keperluan otomasi pesan WhatsApp berbasis CommonJS berkinerja tinggi.
+## 📋 Requirements
+
+```
+Node.js    >= 22.0.0
+```
+
+Dependencies utama tersedia di `package.json`.
+
+---
+
+## 🛠️ Teknologi
+
+| Komponen | Teknologi |
+|---|---|
+| WhatsApp Client | nakano (custom Baileys fork) |
+| Runtime | Node.js |
+| Database | JSON file-based |
+| Image Processing | Canvas, Sharp |
+| AI | Google Gemini |
+
+---
+
+## 📝 Changelog
+
+### v5.0.0
+- Arsitektur plugin yang lebih modular
+- Sistem RPG & clan yang diperbaiki
+- Peningkatan performa handler
+- Auto YT notify
+- Berbagai bug fix dan optimisasi
+
+---
+
+## ⚠️ Disclaimer
+
+- Bot ini dibuat untuk keperluan edukasi dan personal
+- Gunakan sesuai [Terms of Service WhatsApp](https://www.whatsapp.com/legal/terms-of-service)
+- Developer tidak bertanggung jawab atas penyalahgunaan
+
+---
+
+## 📄 Lisensi
+
+[MIT License](LICENSE) © 2024-2025 𝐈𝐭𝐬𝐮𝐤𝐢 𝐍𝐚𝐤𝐚𝐧𝐨 - 𝐌𝐃™
+
+---
+
+<div align="center">
+  <i>Made with 💖 by 𝐈𝐭𝐬𝐮𝐤𝐢 𝐍𝐚𝐤𝐚𝐧𝐨 - 𝐌𝐃™</i>
+</div>

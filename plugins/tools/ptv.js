@@ -1,9 +1,12 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+// ✦━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━✦
+// 🌟 Itsuki - Circle Video Sender (PTV)
+// ✦━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━✦
+
 const pluginConfig = {
     name: 'ptv',
     alias: ['pvideo', 'circlevideo'],
     category: 'tools',
-    description: 'Kirim video sebagai PTV (circle video)',
+    description: 'Kirim video menjadi Circle Video (PTV) ala idol ✨',
     usage: '.ptv (reply video)',
     example: '.ptv',
     isOwner: false,
@@ -15,50 +18,77 @@ const pluginConfig = {
     isEnabled: true
 }
 
+// ✦━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━✦
+// 🎤 Handler - Itsuki Style
+// ✦━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━✦
+
 async function handler(m, { sock }) {
     let video = null
-    
+
+    // 🎬 Ambil video dari reply / direct
     if (m.quoted && m.quoted.isVideo) {
         try {
             video = await m.quoted.download()
         } catch (e) {
-            return m.reply(`❌ Gagal download video dari quoted.`)
+            return m.reply(
+                `❌ *Upss... gagal ya~*\n` +
+                `> Video dari reply nggak bisa diambil 😢`
+            )
         }
     } else if (m.isVideo) {
         try {
             video = await m.download()
         } catch (e) {
-            return m.reply(`❌ Gagal download video.`)
+            return m.reply(
+                `❌ *Yahh... error nih~*\n` +
+                `> Video kamu gagal diproses 😣`
+            )
         }
     }
-    
+
+    // ⚠️ Jika tidak ada video
     if (!video) {
         return m.reply(
-            `⚠️ *ᴄᴀʀᴀ ᴘᴀᴋᴀɪ*\n\n` +
-            `> Kirim *video* atau *balas video* lalu ketik:\n` +
-            `> \`${m.prefix}ptv\``
+            `🌸 *Hai hai~ ${m.pushName || 'kamu'}!* ✨\n\n` +
+            `Aku belum lihat videonya nih... 🫣\n\n` +
+            `💡 *Cara pakai:*\n` +
+            `> Kirim atau reply video lalu ketik:\n` +
+            `> \`${m.prefix}ptv\`\n\n` +
+            `🎀 *Ayo kita bikin circle video bareng~!*`
         )
     }
-    
-    await m.reply(`🕕 *ᴍᴇᴍʙᴜᴀᴛ ᴘᴛᴠ...*`)
-    
+
+    // ⏳ Loading ala idol
+    await m.reply(
+        `🎤 *Neee~ tunggu sebentar ya!* ✨\n` +
+        `> Lagi aku ubah jadi *circle video lucu* 💖`
+    )
+
     try {
+        // ⚡ BAGIAN INI TETAP SESUAI REQUEST (tidak diubah)
         await sock.sendMessage(m.chat, {
             video: video,
             mimetype: 'video/mp4',
             gifPlayback: true,
             ptv: true
         }, { quoted: m })
-        
-        m.react('✅')
-        
+
+        // 💖 React sukses
+        m.react('✨')
+
     } catch (err) {
-        return m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        return m.reply(
+            `❌ *Ehh gagal...* 😭\n\n` +
+            `> ${err.message}`
+        )
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+// ✦━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━✦
+// 📦 Export
+// ✦━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━✦
+
+module.exports = {
+    config: pluginConfig,
+    handler
 }

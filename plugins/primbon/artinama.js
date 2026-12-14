@@ -1,5 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { vamxGet } = require('../../src/lib/vamx')
+const axios = require('axios')
+
 const pluginConfig = {
     name: 'artinama',
     alias: ['namameaning', 'artinamaku'],
@@ -25,15 +26,13 @@ async function handler(m, { sock }) {
     m.react('📛')
     
     try {
-        const url = `https://api.siputzx.my.id/api/primbon/artinama?nama=${encodeURIComponent(nama)}`
-        const { data } = await _axios2.default.get(url, { timeout: 30000 })
-        
-        if (!_optionalChain([data, 'optionalAccess', _ => _.status]) || !_optionalChain([data, 'optionalAccess', _2 => _2.data])) {
+        const ar = await vamxGet('/api/v1/fun/artinama', { nama })
+        const arti = ar?.arti || ar?.meaning || ar?.description || ar?.result || ''
+        if (!arti || typeof arti !== 'string') {
             m.react('❌')
             return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Tidak dapat menganalisa nama`)
         }
-        
-        const result = data.data
+        const result = { nama: ar?.nama || nama, arti, catatan: ar?.catatan || ar?.note || '' }
         const response = `📛 *ᴀʀᴛɪ ɴᴀᴍᴀ*\n\n` +
             `> Nama: *${result.nama}*\n\n` +
             `${result.arti}\n\n` +
@@ -43,13 +42,12 @@ async function handler(m, { sock }) {
         await m.reply(response)
         
     } catch (error) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

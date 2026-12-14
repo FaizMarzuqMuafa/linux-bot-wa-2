@@ -1,6 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const axios = require('axios')
+const config = require('../../config')
+
 const pluginConfig = {
     name: 'delpanel',
     alias: ['hapuspanel', 'deletepanel'],
@@ -28,23 +28,23 @@ function getServerConfig(pteroConfig, serverKey) {
 
 function validateServerConfig(serverConfig) {
     const missing = []
-    if (!_optionalChain([serverConfig, 'optionalAccess', _ => _.domain])) missing.push('domain')
-    if (!_optionalChain([serverConfig, 'optionalAccess', _2 => _2.apikey])) missing.push('apikey (PTLA)')
+    if (!serverConfig?.domain) missing.push('domain')
+    if (!serverConfig?.apikey) missing.push('apikey (PTLA)')
     return missing
 }
 
 function getAvailableServers(pteroConfig) {
     const available = []
-    if (_optionalChain([pteroConfig, 'access', _3 => _3.server1, 'optionalAccess', _4 => _4.domain]) && _optionalChain([pteroConfig, 'access', _5 => _5.server1, 'optionalAccess', _6 => _6.apikey])) available.push('s1')
-    if (_optionalChain([pteroConfig, 'access', _7 => _7.server2, 'optionalAccess', _8 => _8.domain]) && _optionalChain([pteroConfig, 'access', _9 => _9.server2, 'optionalAccess', _10 => _10.apikey])) available.push('s2')
-    if (_optionalChain([pteroConfig, 'access', _11 => _11.server3, 'optionalAccess', _12 => _12.domain]) && _optionalChain([pteroConfig, 'access', _13 => _13.server3, 'optionalAccess', _14 => _14.apikey])) available.push('s3')
+    if (pteroConfig.server1?.domain && pteroConfig.server1?.apikey) available.push('s1')
+    if (pteroConfig.server2?.domain && pteroConfig.server2?.apikey) available.push('s2')
+    if (pteroConfig.server3?.domain && pteroConfig.server3?.apikey) available.push('s3')
     return available
 }
 
 async function handler(m, { sock }) {
-    const pteroConfig = _configjs2.default.pterodactyl
+    const pteroConfig = config.pterodactyl
     
-    const args = _optionalChain([m, 'access', _15 => _15.text, 'optionalAccess', _16 => _16.trim, 'call', _17 => _17(), 'access', _18 => _18.split, 'call', _19 => _19(' ')]) || []
+    const args = m.text?.trim().split(' ') || []
     let serverKey = 's1'
     let restArgs = args
     
@@ -66,7 +66,7 @@ async function handler(m, { sock }) {
     }
     
     const serverId = restArgs[0]
-    const option = _optionalChain([restArgs, 'access', _20 => _20[1], 'optionalAccess', _21 => _21.toLowerCase, 'call', _22 => _22()])
+    const option = restArgs[1]?.toLowerCase()
     const serverLabel = serverKey.toUpperCase()
     
     if (!serverId) {
@@ -84,11 +84,11 @@ async function handler(m, { sock }) {
     }
     
     try {
-        const serverRes = await _axios2.default.get(`${serverConfig.domain}/api/application/servers/${serverId}`, {
+        const serverRes = await axios.get(`${serverConfig.domain}/api/application/servers/${serverId}`, {
             headers: {
                 'Authorization': `Bearer ${serverConfig.apikey}`,
                 'Content-Type': 'application/json',
-                'Accept': 'Application/vnd.pterodactyl.v1+json'
+                'Accept': 'application/json'
             }
         })
         
@@ -98,7 +98,7 @@ async function handler(m, { sock }) {
         let userInfo = null
         let isUserAdmin = false
         try {
-            const userRes = await _axios2.default.get(`${serverConfig.domain}/api/application/users/${userId}`, {
+            const userRes = await axios.get(`${serverConfig.domain}/api/application/users/${userId}`, {
                 headers: { 'Authorization': `Bearer ${serverConfig.apikey}` }
             })
             userInfo = userRes.data.attributes
@@ -107,11 +107,11 @@ async function handler(m, { sock }) {
         
         await m.reply(`🗑️ *ᴍᴇɴɢʜᴀᴘᴜs ᴘᴀɴᴇʟ...*\n\n> Server: *${serverLabel}*\n> Panel: \`${server.name}\`\n> Mode: *${option === 'full' ? 'Server + User' : 'Server saja'}*`)
         
-        await _axios2.default.delete(`${serverConfig.domain}/api/application/servers/${serverId}`, {
+        await axios.delete(`${serverConfig.domain}/api/application/servers/${serverId}`, {
             headers: {
                 'Authorization': `Bearer ${serverConfig.apikey}`,
                 'Content-Type': 'application/json',
-                'Accept': 'Application/vnd.pterodactyl.v1+json'
+                'Accept': 'application/json'
             }
         })
         
@@ -121,11 +121,11 @@ async function handler(m, { sock }) {
         
         if (option === 'full' && userInfo && !isUserAdmin) {
             try {
-                await _axios2.default.delete(`${serverConfig.domain}/api/application/users/${userId}`, {
+                await axios.delete(`${serverConfig.domain}/api/application/users/${userId}`, {
                     headers: {
                         'Authorization': `Bearer ${serverConfig.apikey}`,
                         'Content-Type': 'application/json',
-                        'Accept': 'Application/vnd.pterodactyl.v1+json'
+                        'Accept': 'application/json'
                     }
                 })
                 result += `\n✅ *ᴜsᴇʀ ᴅɪʜᴀᴘᴜs*\n`
@@ -141,12 +141,12 @@ async function handler(m, { sock }) {
         return m.reply(result)
         
     } catch (err) {
-        return m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        const errMsg = err?.response?.data?.errors?.[0]?.detail || err.message
+        return m.reply(`❌ *ɢᴀɢᴀʟ ᴍᴇɴɢʜᴀᴘᴜs*\n\n> ${errMsg}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

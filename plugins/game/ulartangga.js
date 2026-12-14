@@ -1,13 +1,22 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
+/**
+ * 🐍🎲 ULAR TANGGA GAME
+ * Classic snake and ladder game with visual board
+ *
+ * Based on reference: RTXZY-MD-pro/plugins/game-ulartangga.js
+ * Enhanced for OurinAI with visual board and full contextInfo
+ */
 
+const hsAsset = require('../../src/lib/assets')
+const { getDatabase } = require("../../src/lib/database");
+const {
+  drawBoard,
+  getRandomMap,
+  DICE_STICKERS,
+} = require("../../src/lib/ulartangga");
+const config = require("../../config");
+const fs = require("fs");
+const path = require("path");
 
-
-
-var _ouringameulartanggajs = require('../../src/lib/ourin-game-ulartangga.js');
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
 const pluginConfig = {
   name: "ulartangga",
   alias: ["ut", "snakeladder", "sl"],
@@ -36,75 +45,62 @@ function uniqueMentions(mentions = []) {
 }
 
 let thumbUT = null;
-try {
-  const thumbPath = _path2.default.join(
-    process.cwd(),
-    "assets",
-    "image",
-    "ourin-games.jpg",
-  );
-  if (_fs2.default.existsSync(thumbPath)) {
-    thumbUT = _fs2.default.readFileSync(thumbPath);
-  }
-} catch (e) { }
+hsAsset.tryBuffer('images/nakano-games').then(b => { if (b) thumbUT = b }).catch(() => {});
 
-function utCtx(mentions) {
-  const saluranId = _optionalChain([_configjs2.default, 'access', _ => _.saluran, 'optionalAccess', _2 => _2.id]) || "120363400911374213@newsletter";
-  const saluranName = _optionalChain([_configjs2.default, 'access', _3 => _3.saluran, 'optionalAccess', _4 => _4.name]) || _optionalChain([_configjs2.default, 'access', _5 => _5.bot, 'optionalAccess', _6 => _6.name]) || "Ourin-AI";
-  const normalizedMentions = uniqueMentions(mentions);
-  return {
+function getUTContextInfo(
+  title = "🐍🎲 ULAR TANGGA",
+  body = "Permainan klasik!",
+  mentions = [],
+) {
+  const saluranId = config.saluran?.id || "120363412274875891@newsletter";
+  const saluranName = config.saluran?.name || config.bot?.name || "Ourin-AI";
+
+  const contextInfo = {
     forwardingScore: 9999,
     isForwarded: true,
-    mentionedJid: normalizedMentions.length ? normalizedMentions : undefined,
     forwardedNewsletterMessageInfo: {
       newsletterJid: saluranId,
       newsletterName: saluranName,
       serverMessageId: 127,
     },
   };
-}
 
-async function sendUT(sock, jid, text, title, body, mentions, options) {
-  const msgId = await sock.sendPreview(
-    jid,
-    {
-      caption: `${_configjs2.default.info.website} ${text}`,
-      url: `${_configjs2.default.info.website}`,
-      title: title || "🐍🎲 ULAR TANGGA",
-      description: body || "Permainan klasik!",
-      jpegThumbnail: thumbUT,
-      previewType: 0,
-    },
-    { contextInfo: utCtx(mentions), ...options },
-  );
-  return { key: { id: msgId, remoteJid: jid, fromMe: true } };
+  const normalizedMentions = uniqueMentions(mentions);
+  if (normalizedMentions.length) {
+    contextInfo.mentionedJid = normalizedMentions;
+  }
+  return contextInfo;
 }
 
 async function handler(m, { sock }) {
-  const db = _ourindatabasejs.getDatabase.call(void 0, );
+  const db = getDatabase();
   const args = m.args || [];
-  const action = _optionalChain([args, 'access', _7 => _7[0], 'optionalAccess', _8 => _8.toLowerCase, 'call', _9 => _9()]);
+  const action = args[0]?.toLowerCase();
   const ut = global.ulartanggaGames;
-  const prefix = m.prefix || _optionalChain([_configjs2.default, 'access', _10 => _10.command, 'optionalAccess', _11 => _11.prefix]) || ".";
+  const prefix = m.prefix || config.command?.prefix || ".";
 
   const commands = {
     create: async () => {
       if (ut[m.chat]) {
-        return sendUT(
-          sock,
+        return sock.sendMessage(
           m.chat,
-          `❌ *ROOM SUDAH ADA*\n\n` +
-          `> Masih ada sesi permainan di chat ini!\n` +
-          `> Host: @${ut[m.chat].host.split("@")[0]}\n` +
-          `> Status: ${ut[m.chat].status}`,
-          "🐍🎲 ULAR TANGGA",
-          "Permainan klasik!",
-          [ut[m.chat].host],
+          {
+            text:
+              `❌ *ROOM SUDAH ADA*\n\n` +
+              `> Masih ada sesi permainan di chat ini!\n` +
+              `> Host: @${ut[m.chat].host.split("@")[0]}\n` +
+              `> Status: ${ut[m.chat].status}`,
+            contextInfo: getUTContextInfo(
+              "🐍🎲 ULAR TANGGA",
+              "Permainan klasik!",
+              [ut[m.chat].host],
+            ),
+          },
           { quoted: m },
         );
       }
 
-      const mapConfig = _ouringameulartanggajs.getRandomMap.call(void 0, );
+      const mapConfig = getRandomMap();
 
       ut[m.chat] = {
         date: Date.now(),
@@ -121,25 +117,27 @@ async function handler(m, { sock }) {
       ut[m.chat].players[m.sender] = { rank: "HOST", position: 1 };
 
       await m.react("🎲");
-      await sendUT(
-        sock,
+      await sock.sendMessage(
         m.chat,
-        `🐍🎲 *ULAR TANGGA*\n\n` +
-        `Room berhasil dibuat!\n\n` +
-        `╭┈┈⬡「 📋 *INFO ROOM* 」\n` +
-        `┃ 👑 Host: @${m.sender.split("@")[0]}\n` +
-        `┃ 👥 Players: 1/4\n` +
-        `┃ 🗺️ Map: ${mapConfig.name}\n` +
-        `╰┈┈┈┈┈┈┈┈⬡\n\n` +
-        `╭┈┈⬡「 🎮 *COMMANDS* 」\n` +
-        `┃ ➕ \`${prefix}ut join\` - Gabung\n` +
-        `┃ ▶️ \`${prefix}ut start\` - Mulai\n` +
-        `┃ ℹ️ \`${prefix}ut info\` - Info room\n` +
-        `┃ 🚪 \`${prefix}ut exit\` - Keluar\n` +
-        `╰┈┈┈┈┈┈┈┈⬡`,
-        "🎲 ROOM CREATED",
-        "Ayo bergabung!",
-        [m.sender],
+        {
+          text:
+            `🐍🎲 *ULAR TANGGA*\n\n` +
+            `Room berhasil dibuat!\n\n` +
+            `╭┈┈⬡「 📋 *INFO ROOM* 」\n` +
+            `┃ 👑 Host: @${m.sender.split("@")[0]}\n` +
+            `┃ 👥 Players: 1/4\n` +
+            `┃ 🗺️ Map: ${mapConfig.name}\n` +
+            `╰┈┈┈┈┈┈┈┈⬡\n\n` +
+            `╭┈┈⬡「 🎮 *COMMANDS* 」\n` +
+            `┃ ➕ \`${prefix}ut join\` - Gabung\n` +
+            `┃ ▶️ \`${prefix}ut start\` - Mulai\n` +
+            `┃ ℹ️ \`${prefix}ut info\` - Info room\n` +
+            `┃ 🚪 \`${prefix}ut exit\` - Keluar\n` +
+            `╰┈┈┈┈┈┈┈┈⬡`,
+          contextInfo: getUTContextInfo("🎲 ROOM CREATED", "Ayo bergabung!", [
+            m.sender,
+          ]),
+        },
         { quoted: m },
       );
     },
@@ -175,22 +173,26 @@ async function handler(m, { sock }) {
         .join("\n");
 
       await m.react("✅");
-      await sendUT(
-        sock,
+      await sock.sendMessage(
         m.chat,
-        `✅ *PLAYER BERGABUNG*\n\n` +
-        `@${m.sender.split("@")[0]} masuk!\n\n` +
-        `╭┈┈⬡「 👥 *PLAYERS* 」\n` +
-        `${playerList
-          .split("\n")
-          .map((l) => `┃ ${l}`)
-          .join("\n")}\n` +
-        `╰┈┈┈┈┈┈┈┈⬡\n\n` +
-        `> Total: ${players.length}/4\n` +
-        `> ${players.length >= 2 ? `✅ Bisa mulai! \`${prefix}ut start\`` : "🕕 Butuh 1 player lagi"}`,
-        "👥 PLAYER JOINED",
-        `${players.length}/4 players`,
-        players,
+        {
+          text:
+            `✅ *PLAYER BERGABUNG*\n\n` +
+            `@${m.sender.split("@")[0]} masuk!\n\n` +
+            `╭┈┈⬡「 👥 *PLAYERS* 」\n` +
+            `${playerList
+              .split("\n")
+              .map((l) => `┃ ${l}`)
+              .join("\n")}\n` +
+            `╰┈┈┈┈┈┈┈┈⬡\n\n` +
+            `> Total: ${players.length}/4\n` +
+            `> ${players.length >= 2 ? `✅ Bisa mulai! \`${prefix}ut start\`` : "🕕 Butuh 1 player lagi"}`,
+          contextInfo: getUTContextInfo(
+            "👥 PLAYER JOINED",
+            `${players.length}/4 players`,
+            players,
+          ),
+        },
         { quoted: m },
       );
     },
@@ -204,7 +206,7 @@ async function handler(m, { sock }) {
         return m.reply(`❌ Permainan sudah berjalan!`);
       }
 
-      if (ut[m.chat].host !== m.sender && !_optionalChain([_configjs2.default, 'access', _12 => _12.isOwner, 'optionalCall', _13 => _13(m.sender)])) {
+      if (ut[m.chat].host !== m.sender && !config.isOwner?.(m.sender)) {
         return m.reply(`❌ Hanya host yang dapat memulai permainan!`);
       }
 
@@ -225,7 +227,7 @@ async function handler(m, { sock }) {
 
       // Draw initial board with all players at position 1
       const positions = players.map((p) => ut[m.chat].players[p].position);
-      const boardImage = await _ouringameulartanggajs.drawBoard.call(void 0, 
+      const boardImage = await drawBoard(
         ut[m.chat].map,
         positions[0] || null,
         positions[1] || null,
@@ -252,26 +254,35 @@ async function handler(m, { sock }) {
               `╰┈┈┈┈┈┈┈┈⬡\n\n` +
               `> 🎯 Giliran: @${players[0].split("@")[0]}\n` +
               `> Ketik *kocok* untuk lempar dadu!`,
-            contextInfo: utCtx(players),
+            contextInfo: getUTContextInfo(
+              "🎮 GAME STARTED",
+              "Lempar dadu!",
+              players,
+            ),
           },
           { quoted: m },
         );
       } else {
-        await sendUT(
-          sock,
+        // Fallback tanpa gambar
+        await sock.sendMessage(
           m.chat,
-          `🐍🎲 *PERMAINAN DIMULAI!*\n\n` +
-          `╭┈┈⬡「 👥 *PLAYERS* 」\n` +
-          `${playerList
-            .split("\n")
-            .map((l) => `┃ ${l}`)
-            .join("\n")}\n` +
-          `╰┈┈┈┈┈┈┈┈⬡\n\n` +
-          `> 🎯 Giliran: @${players[0].split("@")[0]}\n` +
-          `> Ketik *kocok* untuk lempar dadu!`,
-          "🎮 GAME STARTED",
-          "Lempar dadu!",
-          players,
+          {
+            text:
+              `🐍🎲 *PERMAINAN DIMULAI!*\n\n` +
+              `╭┈┈⬡「 👥 *PLAYERS* 」\n` +
+              `${playerList
+                .split("\n")
+                .map((l) => `┃ ${l}`)
+                .join("\n")}\n` +
+              `╰┈┈┈┈┈┈┈┈⬡\n\n` +
+              `> 🎯 Giliran: @${players[0].split("@")[0]}\n` +
+              `> Ketik *kocok* untuk lempar dadu!`,
+            contextInfo: getUTContextInfo(
+              "🎮 GAME STARTED",
+              "Lempar dadu!",
+              players,
+            ),
+          },
           { quoted: m },
         );
       }
@@ -315,7 +326,11 @@ async function handler(m, { sock }) {
             (currentTurn
               ? `\n\n> 🎯 Giliran: @${currentTurn.split("@")[0]}`
               : ""),
-          contextInfo: utCtx(players),
+          contextInfo: getUTContextInfo(
+            "📋 ROOM INFO",
+            `${players.length} players`,
+            players,
+          ),
         },
         { quoted: m },
       );
@@ -331,13 +346,16 @@ async function handler(m, { sock }) {
       }
 
       delete ut[m.chat].players[m.sender];
-      await sendUT(
-        sock,
+      await sock.sendMessage(
         m.chat,
-        `👋 @${m.sender.split("@")[0]} keluar dari permainan.`,
-        "🐍🎲 ULAR TANGGA",
-        "Permainan klasik!",
-        [m.sender],
+        {
+          text: `👋 @${m.sender.split("@")[0]} keluar dari permainan.`,
+          contextInfo: getUTContextInfo(
+            "🐍🎲 ULAR TANGGA",
+            "Permainan klasik!",
+            [m.sender],
+          ),
+        },
         { quoted: m },
       );
 
@@ -350,13 +368,16 @@ async function handler(m, { sock }) {
         const newHost = Object.keys(ut[m.chat].players)[0];
         ut[m.chat].host = newHost;
         ut[m.chat].players[newHost].rank = "HOST";
-        await sendUT(
-          sock,
+        await sock.sendMessage(
           m.chat,
-          `👑 Host dipindahkan ke @${newHost.split("@")[0]}`,
-          "🐍🎲 ULAR TANGGA",
-          "Permainan klasik!",
-          [newHost],
+          {
+            text: `👑 Host dipindahkan ke @${newHost.split("@")[0]}`,
+            contextInfo: getUTContextInfo(
+              "🐍🎲 ULAR TANGGA",
+              "Permainan klasik!",
+              [newHost],
+            ),
+          },
           { quoted: m },
         );
       }
@@ -365,14 +386,14 @@ async function handler(m, { sock }) {
       if (ut[m.chat].status === "PLAYING") {
         const players = Object.keys(ut[m.chat].players);
         ut[m.chat].turn = ut[m.chat].turn % players.length;
-        await sendUT(
-          sock,
-          m.chat,
-          `> Giliran: @${players[ut[m.chat].turn].split("@")[0]}\n> Ketik *kocok*`,
-          "🐍🎲 ULAR TANGGA",
-          "Permainan klasik!",
-          [players[ut[m.chat].turn]],
-        );
+        await sock.sendMessage(m.chat, {
+          text: `> Giliran: @${players[ut[m.chat].turn].split("@")[0]}\n> Ketik *kocok*`,
+          contextInfo: getUTContextInfo(
+            "🐍🎲 ULAR TANGGA",
+            "Permainan klasik!",
+            [players[ut[m.chat].turn]],
+          ),
+        });
       }
     },
 
@@ -381,7 +402,7 @@ async function handler(m, { sock }) {
         return m.reply(`❌ Tidak ada sesi permainan!`);
       }
 
-      if (ut[m.chat].host !== m.sender && !_optionalChain([_configjs2.default, 'access', _14 => _14.isOwner, 'optionalCall', _15 => _15(m.sender)])) {
+      if (ut[m.chat].host !== m.sender && !config.isOwner?.(m.sender)) {
         return m.reply(`❌ Hanya host yang dapat menghapus room!`);
       }
 
@@ -392,29 +413,29 @@ async function handler(m, { sock }) {
   };
 
   if (!action || !commands[action]) {
-    return sendUT(
-      sock,
+    return sock.sendMessage(
       m.chat,
-      `🐍🎲 *ULAR TANGGA*\n\n` +
-      `Permainan klasik yang penuh petualangan!\n` +
-      `Naiki tangga, hindari ular, sampai ke 100!\n\n` +
-      `╭┈┈⬡「 🎮 *COMMANDS* 」\n` +
-      `┃ 🎲 \`${prefix}ut create\` - Buat room\n` +
-      `┃ ➕ \`${prefix}ut join\` - Gabung room\n` +
-      `┃ ▶️ \`${prefix}ut start\` - Mulai game\n` +
-      `┃ ℹ️ \`${prefix}ut info\` - Info room\n` +
-      `┃ 🚪 \`${prefix}ut exit\` - Keluar\n` +
-      `┃ 🗑️ \`${prefix}ut delete\` - Hapus room\n` +
-      `╰┈┈┈┈┈┈┈┈⬡\n\n` +
-      `╭┈┈⬡「 🏆 *HADIAH* 」\n` +
-      `┃ 💰 +${WIN_REWARD.koin.toLocaleString()} Koin\n` +
-      `┃ ⭐ +${WIN_REWARD.exp.toLocaleString()} EXP\n` +
-      `┃ ⚡ +${WIN_REWARD.energi} Energi\n` +
-      `╰┈┈┈┈┈┈┈┈⬡\n\n` +
-      `> Min 2 player, Max 4 player`,
-      "🐍🎲 ULAR TANGGA",
-      "Ayo main!",
-      [],
+      {
+        text:
+          `🐍🎲 *ULAR TANGGA*\n\n` +
+          `Permainan klasik yang penuh petualangan!\n` +
+          `Naiki tangga, hindari ular, sampai ke 100!\n\n` +
+          `╭┈┈⬡「 🎮 *COMMANDS* 」\n` +
+          `┃ 🎲 \`${prefix}ut create\` - Buat room\n` +
+          `┃ ➕ \`${prefix}ut join\` - Gabung room\n` +
+          `┃ ▶️ \`${prefix}ut start\` - Mulai game\n` +
+          `┃ ℹ️ \`${prefix}ut info\` - Info room\n` +
+          `┃ 🚪 \`${prefix}ut exit\` - Keluar\n` +
+          `┃ 🗑️ \`${prefix}ut delete\` - Hapus room\n` +
+          `╰┈┈┈┈┈┈┈┈⬡\n\n` +
+          `╭┈┈⬡「 🏆 *HADIAH* 」\n` +
+          `┃ 💰 +${WIN_REWARD.koin.toLocaleString()} Koin\n` +
+          `┃ ⭐ +${WIN_REWARD.exp.toLocaleString()} EXP\n` +
+          `┃ ⚡ +${WIN_REWARD.energi} Energi\n` +
+          `╰┈┈┈┈┈┈┈┈⬡\n\n` +
+          `> Min 2 player, Max 4 player`,
+        contextInfo: getUTContextInfo("🐍🎲 ULAR TANGGA", "Ayo main!"),
+      },
       { quoted: m },
     );
   }
@@ -423,7 +444,7 @@ async function handler(m, { sock }) {
     await commands[action]();
   } catch (error) {
     console.error("[ULARTANGGA ERROR]", error);
-    m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
+    await m.reply(`❌ Error: ${error.message}`);
   }
 }
 
@@ -452,7 +473,7 @@ async function answerHandler(m, sock) {
     return true;
   }
 
-  const db = _ourindatabasejs.getDatabase.call(void 0, );
+  const db = getDatabase();
 
   // Roll dice
   const dadu = Math.floor(Math.random() * 6) + 1;
@@ -460,12 +481,15 @@ async function answerHandler(m, sock) {
 
   // Send dice sticker
   try {
-    const diceUrl = _ouringameulartanggajs.DICE_STICKERS[dadu - 1];
+    const diceUrl = DICE_STICKERS[dadu - 1];
     await sock.sendMessage(
       m.chat,
       {
         sticker: { url: diceUrl },
-        contextInfo: utCtx(),
+        contextInfo: getUTContextInfo(
+          `🎲 DADU: ${dadu}`,
+          PLAYER_NAMES[players.indexOf(m.sender)],
+        ),
       },
       { quoted: m },
     );
@@ -516,9 +540,9 @@ async function answerHandler(m, sock) {
 
     // Draw final board
     const positions = players.map(
-      (p) => _optionalChain([ut, 'access', _16 => _16[m.chat], 'access', _17 => _17.players, 'access', _18 => _18[p], 'optionalAccess', _19 => _19.position]) || null,
+      (p) => ut[m.chat].players[p]?.position || null,
     );
-    const boardImage = await _ouringameulartanggajs.drawBoard.call(void 0, 
+    const boardImage = await drawBoard(
       ut[m.chat].map,
       positions[0] || null,
       positions[1] || null,
@@ -542,23 +566,24 @@ async function answerHandler(m, sock) {
           `┃ ⚡ +${WIN_REWARD.energi} Energi\n` +
           `╰┈┈┈┈┈┈┈┈⬡\n\n` +
           `> GG WP! Main lagi? \`.ut create\``,
-        contextInfo: utCtx([m.sender]),
+        contextInfo: getUTContextInfo("🏆 WINNER!", `${name} menang!`, [
+          m.sender,
+        ]),
       });
     } else {
-      await sendUT(
-        sock,
-        m.chat,
-        `🎉 *PEMENANG!*\n\n` +
-        `${color} @${m.sender.split("@")[0]} sampai ke 100!\n\n` +
-        `╭┈┈⬡「 🎁 *HADIAH* 」\n` +
-        `┃ 💰 +${WIN_REWARD.koin.toLocaleString()} Koin\n` +
-        `┃ ⭐ +${WIN_REWARD.exp.toLocaleString()} EXP\n` +
-        `┃ ⚡ +${WIN_REWARD.energi} Energi\n` +
-        `╰┈┈┈┈┈┈┈┈⬡`,
-        "🏆 WINNER!",
-        `${name} menang!`,
-        [m.sender],
-      );
+      await sock.sendMessage(m.chat, {
+        text:
+          `🎉 *PEMENANG!*\n\n` +
+          `${color} @${m.sender.split("@")[0]} sampai ke 100!\n\n` +
+          `╭┈┈⬡「 🎁 *HADIAH* 」\n` +
+          `┃ 💰 +${WIN_REWARD.koin.toLocaleString()} Koin\n` +
+          `┃ ⭐ +${WIN_REWARD.exp.toLocaleString()} EXP\n` +
+          `┃ ⚡ +${WIN_REWARD.energi} Energi\n` +
+          `╰┈┈┈┈┈┈┈┈⬡`,
+        contextInfo: getUTContextInfo("🏆 WINNER!", `${name} menang!`, [
+          m.sender,
+        ]),
+      });
     }
 
     delete ut[m.chat];
@@ -571,8 +596,8 @@ async function answerHandler(m, sock) {
   const nextPlayer = players[nextTurn];
 
   // Draw updated board
-  const positions = players.map((p) => _optionalChain([ut, 'access', _20 => _20[m.chat], 'access', _21 => _21.players, 'access', _22 => _22[p], 'optionalAccess', _23 => _23.position]) || null);
-  const boardImage = await _ouringameulartanggajs.drawBoard.call(void 0, 
+  const positions = players.map((p) => ut[m.chat].players[p]?.position || null);
+  const boardImage = await drawBoard(
     ut[m.chat].map,
     positions[0] || null,
     positions[1] || null,
@@ -590,28 +615,28 @@ async function answerHandler(m, sock) {
         `${color} ${name}: *${oldPos}* → *${newPos}*${event}\n\n` +
         `> 🎯 Giliran: @${nextPlayer.split("@")[0]}\n` +
         `> Ketik *kocok*`,
-      contextInfo: utCtx([nextPlayer]),
+      contextInfo: getUTContextInfo("🎲 GILIRAN", PLAYER_NAMES[nextTurn], [
+        nextPlayer,
+      ]),
     });
   } else {
-    await sendUT(
-      sock,
-      m.chat,
-      `🎲 *DADU: ${dadu}* ${DICE_EMOJI[dadu - 1]}\n\n` +
-      `${color} ${name}: *${oldPos}* → *${newPos}*${event}\n\n` +
-      `> 🎯 Giliran: @${nextPlayer.split("@")[0]}\n` +
-      `> Ketik *kocok*`,
-      "🎲 GILIRAN",
-      PLAYER_NAMES[nextTurn],
-      [nextPlayer],
-    );
+    await sock.sendMessage(m.chat, {
+      text:
+        `🎲 *DADU: ${dadu}* ${DICE_EMOJI[dadu - 1]}\n\n` +
+        `${color} ${name}: *${oldPos}* → *${newPos}*${event}\n\n` +
+        `> 🎯 Giliran: @${nextPlayer.split("@")[0]}\n` +
+        `> Ketik *kocok*`,
+      contextInfo: getUTContextInfo("🎲 GILIRAN", PLAYER_NAMES[nextTurn], [
+        nextPlayer,
+      ]),
+    });
   }
 
   return true;
 }
 
-exports.config = pluginConfig; exports.handler = handler; exports.answerHandler = answerHandler;
-
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = {
+  config: pluginConfig,
+  handler,
+  answerHandler,
+};

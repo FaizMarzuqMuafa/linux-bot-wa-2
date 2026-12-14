@@ -1,7 +1,7 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _ourinuploaderjs = require('../../src/lib/ourin-uploader.js');
-var _ourinhttpjs = require('../../src/lib/ourin-http.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const axios = require('axios')
+const { uploadImage } = require('../../src/lib/uploader')
+const { vamxGet, vamxDownload } = require('../../src/lib/vamx')
+
 const pluginConfig = {
     name: 'tofigure',
     alias: ['figure', 'figurestyle'],
@@ -39,25 +39,24 @@ async function handler(m, { sock }) {
             return m.reply(`❌ Gagal mendownload gambar`)
         }
         
-        const imageUrl = await _ourinuploaderjs.uploadImage.call(void 0, buffer, 'image.jpg')
+        const imageUrl = await uploadImage(buffer, 'image.jpg')
         
-        const apiUrl = `https://api-faa.my.id/faa/tofigura?url=${encodeURIComponent(imageUrl)}`
-        const res = await _axios2.default.get(apiUrl, { responseType: 'arraybuffer' })
+        const result = await vamxGet('/api/v1/ai/tofigure', { url: imageUrl })
+        const res = await vamxDownload(result.url)
         
         m.react('✅')
         
-        await sock.sendMedia(m.chat, Buffer.from(res.data), null, m, {
+        await sock.sendMedia(m.chat, res, null, m, {
             type: 'image',
         })
         
     } catch (error) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

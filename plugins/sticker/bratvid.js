@@ -1,10 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _video = require('brat-canvas/video');
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _os = require('os'); var _os2 = _interopRequireDefault(_os);
+const { vamxGet } = require('../../src/lib/vamx')
+const axios = require('axios')
+const config = require('../../config')
 
 const pluginConfig = {
     name: 'bratvid',
@@ -22,34 +18,112 @@ const pluginConfig = {
     isEnabled: true
 }
 
-async function handler(m, { sock }) {
-    const text = m.args.join(' ')
-    if (!text) {
-        return m.reply(`🎬 *ʙʀᴀᴛ ᴀɴɪᴍᴀᴛᴇᴅ*\n\n> Masukkan teks\n\n\`Contoh: ${m.prefix}bratvid Hai semua\``)
+const MAX_LENGTH = 200
+
+// Ambil video dari API (support response langsung berupa video, atau JSON berisi url)
+async function fetchFromApi(url) {
+    const res = await axios.get(url, {
+        responseType: 'arraybuffer',
+        timeout: 30000
+    })
+    const type = String(res.headers['content-type'] || '')
+    let buffer = Buffer.from(res.data)
+
+    if (type.includes('json')) {
+        const json = JSON.parse(buffer.toString())
+        const link = json.url || json.result?.url || json.result || json.data?.url || json.data
+        if (typeof link !== 'string' || !/^https?:\/\//.test(link)) {
+            throw new Error('Response JSON tidak berisi url video')
+        }
+        const dl = await axios.get(link, { responseType: 'arraybuffer', timeout: 30000 })
+        buffer = Buffer.from(dl.data)
     }
-    
-    m.react('🕕')
-    
-    try {
-        const tempFile = _path2.default.join(_os2.default.tmpdir(), `brat-${Date.now()}.webp`)
-        const url = await _video.bratVid.call(void 0, text, {
-            outputFormat: 'mp4',
-        })
-        await _fs2.default.promises.writeFile(tempFile, url)
-        await sock.sendVideoAsSticker(m.chat, tempFile, m, {
-            packname: _configjs2.default.sticker.packname,
-            author: _configjs2.default.sticker.author
-        })
-        await _fs2.default.promises.unlink(tempFile)
-        m.react('✅')
-    } catch (error) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
-    }
+
+    if (!buffer.length) throw new Error('Response API kosong')
+    return buffer
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+// 1. VamxAPI
+async function generateVamx(text) {
+    const result = await vamxGet('/api/v1/canvas/bratvid', { text })
+    return fetchFromApi(result.url)
+}
+
+// 3. brat-canvas lokal (ESM, jadi pakai dynamic import)
+const CANDIDATES = ['brat-canvas/video', 'brat-canvas']
+let bratVidFn = null
+
+async function loadBratVid() {
+    if (bratVidFn) return bratVidFn
+
+    const errors = []
+    for (const id of CANDIDATES) {
+        try {
+            const mod = await import(id)
+            const fn = mod.bratVid || mod.default?.bratVid || (typeof mod.default === 'function' ? mod.default : null)
+            if (typeof fn === 'function') {
+                bratVidFn = fn
+                return fn
+            }
+            errors.push(`${id}: export bratVid tidak ada`)
+        } catch (e) {
+            errors.push(`${id}: ${e.message}`)
+        }
+    }
+    throw new Error(`brat-canvas tidak bisa dimuat. ${errors.join(' | ')}`)
+}
+
+async function generateLocal(text) {
+    const bratVid = await loadBratVid()
+    const vid = await bratVid(text, {
+        outputFormat: 'mp4',
+        fast_progress: true,
+        lyric: { maxWordPerLayer: 5 }
+    })
+    if (!vid) throw new Error('Hasil brat-canvas kosong')
+    return vid
+}
+
+async function handler(m, { sock }) {
+    const text = m.args.join(' ') || m.quoted?.text || m.quoted?.body || ''
+
+    if (!text) {
+        return m.reply(`🎬 *ʙʀᴀᴛ ᴀɴɪᴍᴀᴛᴇᴅ*\n\n> Masukkan teks atau reply pesan\n\n\`Contoh: ${m.prefix}bratvid Hai semua\``)
+    }
+
+    if (text.length > MAX_LENGTH) {
+        return m.reply(`❌ *ᴛᴇᴋs ᴛᴇʀʟᴀʟᴜ ᴘᴀɴᴊᴀɴɢ*\n\n> Maksimal ${MAX_LENGTH} karakter`)
+    }
+
+    m.react('🕕')
+
+    const methods = [
+        { name: 'vamxapi', run: generateVamx },
+        { name: 'brat-canvas', run: generateLocal }
+    ]
+
+    const errors = []
+
+    for (const method of methods) {
+        try {
+            const vid = await method.run(text)
+            await sock.sendVideoAsSticker(m.chat, vid, m, {
+                packname: config.sticker.packname,
+                author: config.sticker.author
+            })
+            m.react('✅')
+            return
+        } catch (error) {
+            errors.push(`${method.name}: ${error.message}`)
+            console.error(`[bratvid] ${method.name} gagal:`, error.message)
+        }
+    }
+
+    m.react('❌')
+    m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> Semua metode gagal\n\n${errors.map(e => `> ${e}`).join('\n')}`)
+}
+
+module.exports = {
+    config: pluginConfig,
+    handler
 }

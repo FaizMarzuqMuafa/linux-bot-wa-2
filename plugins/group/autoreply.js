@@ -1,7 +1,8 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
+const { getDatabase } = require('../../src/lib/database')
+const config = require('../../config')
+const fs = require('fs')
+const path = require('path')
+
 const pluginConfig = {
     name: 'autoreply',
     alias: ['smarttrigger', 'smarttriggers', 'ar'],
@@ -20,25 +21,25 @@ const pluginConfig = {
     isBotAdmin: false
 }
 
-const AUTOREPLY_MEDIA_DIR = _path2.default.join(process.cwd(), 'database', 'autoreply_media')
+const AUTOREPLY_MEDIA_DIR = path.join(process.cwd(), 'database', 'autoreply_media')
 
-if (!_fs2.default.existsSync(AUTOREPLY_MEDIA_DIR)) {
-    _fs2.default.mkdirSync(AUTOREPLY_MEDIA_DIR, { recursive: true })
+if (!fs.existsSync(AUTOREPLY_MEDIA_DIR)) {
+    fs.mkdirSync(AUTOREPLY_MEDIA_DIR, { recursive: true })
 }
 
 async function handler(m, { sock }) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     const args = m.args || []
-    const action = _optionalChain([args, 'access', _ => _[0], 'optionalAccess', _2 => _2.toLowerCase, 'call', _3 => _3()])
+    const action = args[0]?.toLowerCase()
     
-    const privateAutoreply = _nullishCoalesce(db.setting('autoreplyPrivate'), () => ( false))
+    const privateAutoreply = db.setting('autoreplyPrivate') ?? false
     
     if (action === 'private') {
         if (!m.isOwner) {
             return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Hanya owner yang bisa mengatur autoreply private!`)
         }
         
-        const subAction = _optionalChain([args, 'access', _4 => _4[1], 'optionalAccess', _5 => _5.toLowerCase, 'call', _6 => _6()])
+        const subAction = args[1]?.toLowerCase()
         
         if (subAction === 'on') {
             db.setting('autoreplyPrivate', true)
@@ -52,7 +53,7 @@ async function handler(m, { sock }) {
             return m.reply(`❌ *ᴀᴜᴛᴏʀᴇᴘʟʏ ᴘʀɪᴠᴀᴛᴇ ᴅɪɴᴏɴᴀᴋᴛɪꜰᴋᴀɴ*\n\n> Bot tidak akan merespon otomatis di private chat`)
         }
         
-        const currentStatus = _nullishCoalesce(db.setting('autoreplyPrivate'), () => ( false))
+        const currentStatus = db.setting('autoreplyPrivate') ?? false
         return m.reply(
             `📱 *AUTOREPLY PRIVATE*\n\n` +
             `Status: *${currentStatus ? '✅ AKTIF' : '❌ NONAKTIF'}*\n\n` +
@@ -67,7 +68,7 @@ async function handler(m, { sock }) {
             return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Hanya owner yang bisa mengatur global autoreply!`)
         }
         
-        const subAction = _optionalChain([args, 'access', _7 => _7[1], 'optionalAccess', _8 => _8.toLowerCase, 'call', _9 => _9()])
+        const subAction = args[1]?.toLowerCase()
         const globalCustomReplies = db.setting('globalCustomReplies') || []
         
         if (subAction === 'add') {
@@ -174,11 +175,11 @@ async function handler(m, { sock }) {
     }
     
     const groupData = db.getGroup(m.chat) || {}
-    const globalSmartTriggers = _nullishCoalesce(_nullishCoalesce(db.setting('smartTriggers'), () => ( _optionalChain([_configjs2.default, 'access', _10 => _10.features, 'optionalAccess', _11 => _11.smartTriggers]))), () => ( false))
+    const globalSmartTriggers = db.setting('smartTriggers') ?? config.features?.smartTriggers ?? false
     
     if (!action || action === 'status') {
         const groupStatus = groupData.autoreply
-        const effectiveStatus = _nullishCoalesce(groupStatus, () => ( globalSmartTriggers))
+        const effectiveStatus = groupStatus ?? globalSmartTriggers
         const customReplies = groupData.customReplies || []
         
         let text = `🤖 *SISTEM AUTOREPLY GRUP*\n\n`
@@ -278,8 +279,8 @@ async function handler(m, { sock }) {
         
         if (imageBuffer) {
             const filename = `${m.chat.replace('@g.us', '')}_${trigger.replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.jpg`
-            imagePath = _path2.default.join(AUTOREPLY_MEDIA_DIR, filename)
-            _fs2.default.writeFileSync(imagePath, imageBuffer)
+            imagePath = path.join(AUTOREPLY_MEDIA_DIR, filename)
+            fs.writeFileSync(imagePath, imageBuffer)
         }
         
         const customReplies = groupData.customReplies || []
@@ -295,10 +296,10 @@ async function handler(m, { sock }) {
         if (existingIndex !== -1) {
             if (customReplies[existingIndex].image && customReplies[existingIndex].image !== imagePath) {
                 try {
-                    if (_fs2.default.existsSync(customReplies[existingIndex].image)) {
-                        _fs2.default.unlinkSync(customReplies[existingIndex].image)
+                    if (fs.existsSync(customReplies[existingIndex].image)) {
+                        fs.unlinkSync(customReplies[existingIndex].image)
                     }
-                } catch (e2) {}
+                } catch {}
             }
             customReplies[existingIndex] = replyData
         } else {
@@ -339,10 +340,10 @@ async function handler(m, { sock }) {
         
         if (customReplies[index].image) {
             try {
-                if (_fs2.default.existsSync(customReplies[index].image)) {
-                    _fs2.default.unlinkSync(customReplies[index].image)
+                if (fs.existsSync(customReplies[index].image)) {
+                    fs.unlinkSync(customReplies[index].image)
                 }
-            } catch (e3) {}
+            } catch {}
         }
         
         customReplies.splice(index, 1)
@@ -362,7 +363,7 @@ async function handler(m, { sock }) {
         const defaultTriggers = [
             { trigger: '@mention', reply: '👋 Hai! Ada yang manggil bot?' },
             { trigger: 'p', reply: '💬 Budayakan salam sebelum percakapan!' },
-            { trigger: 'bot / ourin', reply: '🤖 Bot aktif dan siap!' },
+            { trigger: 'bot / nakano', reply: '🤖 Bot aktif dan siap!' },
             { trigger: 'assalamualaikum', reply: 'Waalaikumsalam saudaraku' }
         ]
         
@@ -400,8 +401,8 @@ async function handler(m, { sock }) {
         for (const r of customReplies) {
             if (r.image) {
                 try {
-                    if (_fs2.default.existsSync(r.image)) _fs2.default.unlinkSync(r.image)
-                } catch (e4) {}
+                    if (fs.existsSync(r.image)) fs.unlinkSync(r.image)
+                } catch {}
             }
         }
         
@@ -413,8 +414,7 @@ async function handler(m, { sock }) {
     return m.reply(`❌ *ᴀᴄᴛɪᴏɴ ᴛɪᴅᴀᴋ ᴠᴀʟɪᴅ*\n\n> Gunakan: \`on\`, \`off\`, \`private on/off\`, \`add\`, \`del\`, \`list\`, \`reset\``)
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

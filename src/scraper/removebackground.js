@@ -1,7 +1,8 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
+const fs = require('fs')
+
 async function pixa(img) {
   const form = new FormData()
-  form.append('image', new Blob([_fs2.default.readFileSync(img)], { type: 'image/jpeg' }), img.split('/').pop())
+  form.append('image', new Blob([fs.readFileSync(img)], { type: 'image/jpeg' }), img.split('/').pop())
   form.append('format', 'png')
   form.append('model', 'v1')
 
@@ -28,12 +29,4 @@ async function pixa(img) {
   return Buffer.from(await res.arrayBuffer())
 }
 
-exports.pixa = pixa;
-if (exports.default !== undefined) {
-  if (typeof exports.default === 'object' && exports.default !== null) {
-    module.exports = Object.assign(exports.default, exports);
-  } else {
-    module.exports = exports.default;
-  }
-  module.exports.default = exports.default;
-}
+module.exports = { pixa }

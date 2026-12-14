@@ -1,102 +1,108 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _formdata = require('form-data'); var _formdata2 = _interopRequireDefault(_formdata);
-var _crypto = require('crypto');
+const { vamxGet } = require('../../src/lib/vamx')
+const axios = require('axios')
+const FormData = require('form-data')
+const fetch = require('node-fetch')
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// ── Uploaders ──────────────────────────────────────────────────────────────
 
-const hdrs = {
-  "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
-  "Accept": "*/*",
-  "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
-  "Origin": "https://imgupscaler.ai",
-  "Referer": "https://imgupscaler.ai/",
-  "sec-ch-ua": '"Chromium";v="137", "Not/A)Brand";v="24"',
-  "sec-ch-ua-mobile": "?0",
-  "sec-ch-ua-platform": '"Linux"',
-  "sec-fetch-dest": "empty",
-  "sec-fetch-mode": "cors",
-};
+const termaiKey = 'AIzaBj7z2z3xBjsk'
+const termaiDomain = 'https://c.termai.cc'
 
-const api = _axios2.default.create({ baseURL: "https://api.imgupscaler.ai" });
-
-async function uploadBuf(buf) {
-  const ext = "jpg";
-  const form1 = new (0, _formdata2.default)();
-  form1.append("file_name", `${_crypto.randomUUID.call(void 0, )}.${ext}`);
-
-  const { data: reg } = await api.post("/api/common/upload/upload-image", form1, {
-    headers: { ...hdrs, ...form1.getHeaders(), "sec-fetch-site": "same-site" },
-  });
-  const { url: uploadUrl, object_name } = reg.result;
-
-  await _axios2.default.put(uploadUrl, buf, {
-    headers: { "Content-Type": "image/jpeg" },
-  });
-
-  const form2 = new (0, _formdata2.default)();
-  form2.append("object_name", object_name);
-
-  const { data: signed } = await api.post("/api/common/upload/sign-object", form2, {
-    headers: { ...hdrs, ...form2.getHeaders(), "sec-fetch-site": "same-site" },
-  });
-
-  return signed.result.url;
+async function uploadToTermai(buffer) {
+    const form = new FormData()
+    form.append('file', buffer, { filename: 'image.jpg', contentType: 'image/jpeg' })
+    const res = await fetch(`${termaiDomain}/api/upload?key=${termaiKey}`, {
+        method: 'POST', body: form, headers: form.getHeaders(), timeout: 30000
+    })
+    if (!res.ok) throw new Error('Termai gagal')
+    const data = await res.json()
+    if (!data?.status || !data?.path) throw new Error('Termai invalid response')
+    return data.path
 }
 
-async function live3d(
-  imageBuffer,
-  prompt = "ubah warna rambut jadi biru",
-) {
-  const imgUrl = await uploadBuf(imageBuffer);
+async function uploadToYpnk(buffer) {
+    const form = new FormData()
+    form.append('files', buffer, { filename: 'image.jpg', contentType: 'image/jpeg' })
+    const res = await fetch('https://cdn.ypnk.biz.id/upload', {
+        method: 'POST',
+        body: form,
+        headers: { ...form.getHeaders(), 'User-Agent': 'Mozilla/5.0' },
+        timeout: 30000
+    })
+    if (!res.ok) throw new Error('YPNK gagal')
+    const data = await res.json()
+    if (!data?.success || !data?.files?.[0]?.url) throw new Error('YPNK invalid response')
+    return `https://cdn.ypnk.biz.id${data.files[0].url}`
+}
 
-  const { data } = await _axios2.default.get(
-    `https://kyzznekoo.zone.id/api/img/v2/nanobanana?url=${encodeURIComponent(imgUrl)}&prompt=${encodeURIComponent(prompt)}`,
-    {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
-        "Content-Type": "application/json"
-      }
+async function uploadToQuax(buffer) {
+    const form = new FormData()
+    form.append('files[]', buffer, { filename: 'image.jpg', contentType: 'image/jpeg' })
+    const res = await fetch('https://qu.ax/upload.php', {
+        method: 'POST', body: form, headers: form.getHeaders(), timeout: 30000
+    })
+    if (!res.ok) throw new Error('Qu.ax gagal')
+    const data = await res.json()
+    if (!data?.success || !data?.files?.[0]?.url) throw new Error('Qu.ax invalid response')
+    return data.files[0].url
+}
+
+async function uploadToTmpFiles(buffer) {
+    const form = new FormData()
+    form.append('file', buffer, { filename: 'image.jpg', contentType: 'image/jpeg' })
+    const res = await fetch('https://tmpfiles.org/api/v1/upload', {
+        method: 'POST', body: form, headers: form.getHeaders(), timeout: 30000
+    })
+    if (!res.ok) throw new Error('TmpFiles gagal')
+    const data = await res.json()
+    if (!data?.data?.url) throw new Error('TmpFiles invalid response')
+    return data.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/')
+}
+
+async function uploadImage(buffer) {
+    const uploaders = [
+        { name: 'Termai',   fn: () => uploadToTermai(buffer) },
+        { name: 'YPNK',     fn: () => uploadToYpnk(buffer) },
+        { name: 'Qu.ax',    fn: () => uploadToQuax(buffer) },
+        { name: 'TmpFiles', fn: () => uploadToTmpFiles(buffer) },
+    ]
+
+    for (const u of uploaders) {
+        try {
+            const url = await u.fn()
+            console.log(`[live3d] Upload OK via ${u.name}: ${url}`)
+            return url
+        } catch (e) {
+            console.log(`[live3d] Upload gagal via ${u.name}:`, e.message)
+        }
     }
-  );
 
-  if (!_optionalChain([data, 'optionalAccess', _ => _.status]) || !_optionalChain([data, 'optionalAccess', _2 => _2.data, 'optionalAccess', _3 => _3.result_url])) {
-    throw new Error("Gagal mengedit gambar menggunakan nanobanana.");
-  }
-
-  const imgResponse = await _axios2.default.get(data.data.result_url, { responseType: "arraybuffer" });
-  const image = Buffer.from(imgResponse.data);
-  return { image };
+    throw new Error('Semua uploader gagal')
 }
 
-async function fluxImage(message, ratio = "1:1") {
-  const r = await _axios2.default.post(
-    "https://api.yuulabs.web.id/api/ai/flux-img",
-    {
-      message,
-      ratio,
-    },
-    {
-      headers: { "Content-Type": "application/json" },
-      timeout: 120000,
-    },
-  );
+// ── live3d ─────────────────────────────────────────────────────────────────
 
-  const data = r.data;
-  if (!_optionalChain([data, 'optionalAccess', _4 => _4.status]) || !_optionalChain([data, 'optionalAccess', _5 => _5.result, 'optionalAccess', _6 => _6.url])) {
-    throw new Error(_optionalChain([data, 'optionalAccess', _7 => _7.message]) || _optionalChain([data, 'optionalAccess', _8 => _8.error]) || "Gagal membuat gambar");
-  }
+async function live3d(img, prompt) {
+    console.log('[live3d] Start — prompt:', prompt)
 
-  return data.result;
+    const imageUrl = await uploadImage(img)
+    console.log('[live3d] Image URL:', imageUrl)
+
+    const nb = await vamxGet('/api/v1/ai/nanobanana', { url: imageUrl, prompt }, { timeout: 120000 })
+    const apiRes = await axios.get(nb.url, { responseType: 'arraybuffer', timeout: 120000 })
+
+    const contentType = apiRes.headers['content-type'] || ''
+    if (!contentType.includes('image')) {
+        const errText = Buffer.from(apiRes.data).toString('utf-8')
+        console.log('[live3d] API bukan gambar:', errText)
+        throw new Error(`API tidak mengembalikan gambar: ${errText.slice(0, 200)}`)
+    }
+
+    const image = Buffer.from(apiRes.data)
+    if (image.length < 100) throw new Error('Hasil edit kosong atau rusak')
+
+    console.log('[live3d] Done — size:', image.length)
+    return { image }
 }
 
-exports.live3d = live3d; exports.fluxImage = fluxImage;
-
-if (exports.default !== undefined) {
-  if (typeof exports.default === 'object' && exports.default !== null) {
-    module.exports = Object.assign(exports.default, exports);
-  } else {
-    module.exports = exports.default;
-  }
-  module.exports.default = exports.default;
-}
+module.exports = { live3d }

@@ -1,4 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
+const { getDatabase } = require('../../src/lib/database')
+
 const pluginConfig = {
     name: 'addkoin',
     alias: ['tambahkoin', 'givekoin', 'addcoin', 'adddcoin'],
@@ -16,8 +17,8 @@ const pluginConfig = {
 }
 
 const MAX_KOIN = 9000000000000
+
 function formatKoin(num) {
-    if (num === -1) return '∞ Unlimited'
     if (num >= 1000000000000) return (num / 1000000000000).toFixed(2) + 'T'
     if (num >= 1000000000) return (num / 1000000000).toFixed(2) + 'B'
     if (num >= 1000000) return (num / 1000000).toFixed(2) + 'M'
@@ -25,24 +26,25 @@ function formatKoin(num) {
     return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
-async function handler(m, { sock }) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
-    const args = m.args || []
+function extractTarget(m) {
+    if (m.quoted) return m.quoted.sender
+    if (m.mentionedJid?.length) return m.mentionedJid[0]
+    return null
+}
 
+async function handler(m, { sock }) {
+    const db = getDatabase()
+    const args = m.args
+    
     const numArg = args.find(a => !isNaN(a) && !a.startsWith('@'))
     let amount = parseInt(numArg) || 0
-
-    let targetJid = null
-    if (m.quoted) {
-        targetJid = m.quoted.sender
-    } else if (_optionalChain([m, 'access', _ => _.mentionedJid, 'optionalAccess', _2 => _2.length])) {
-        targetJid = m.mentionedJid[0]
-    }
-
+    
+    let targetJid = extractTarget(m)
+    
     if (!targetJid && amount > 0) {
         targetJid = m.sender
     }
-
+    
     if (!targetJid || amount <= 0) {
         return m.reply(
             `💰 *ᴀᴅᴅ ᴋᴏɪɴ*\n\n` +
@@ -52,31 +54,31 @@ async function handler(m, { sock }) {
             `\`Contoh: ${m.prefix}addkoin 100000\``
         )
     }
-
-    if (amount > MAX_KOIN) amount = MAX_KOIN
-
-    const user = db.getUser(targetJid) || db.setUser(targetJid)
-
-    if (user.koin === -1) {
-        return m.reply(
-            `💰 *INFORMATION*\n` +
-            `@${targetJid.split('@')[0]} sudah memiliki koin *∞ Unlimited*\n` +
-            `Tidak perlu menambahkan koin lagi`,
-            { mentions: [targetJid] }
-        )
+    
+    if (amount <= 0) {
+        return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Jumlah koin harus lebih dari 0`)
     }
-
+    
+    if (amount > MAX_KOIN) {
+        amount = MAX_KOIN
+    }
+    
     const newKoin = db.updateKoin(targetJid, amount)
-
-    await m.react('✅')
+    
+    m.react('✅')
+    
     await m.reply(
-        `✅ Berhasil menambahkan koin *@${targetJid.split('@')[0]}* sebanyak *${formatKoin(amount)}*`,
+        `✅ *ᴋᴏɪɴ ᴅɪᴛᴀᴍʙᴀʜ*\n\n` +
+        `╭┈┈⬡「 📋 *ᴅᴇᴛᴀɪʟ* 」\n` +
+        `┃ 👤 ᴜsᴇʀ: @${targetJid.split('@')[0]}\n` +
+        `┃ ➕ ᴛᴀᴍʙᴀʜ: *+${formatKoin(amount)}*\n` +
+        `┃ 💰 ᴛᴏᴛᴀʟ: *${formatKoin(newKoin)}*\n` +
+        `╰┈┈⬡`,
         { mentions: [targetJid] }
     )
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

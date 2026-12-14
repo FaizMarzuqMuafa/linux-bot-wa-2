@@ -1,43 +1,44 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinlidjs = require('../../src/lib/ourin-lid.js');
-const CPANEL_DIR = _path2.default.join(process.cwd(), 'database', 'cpanel')
+const fs = require('fs')
+const path = require('path')
+const config = require('../../config')
+const { isLid, lidToJid } = require('../../src/lib/lidHelper')
+
+const CPANEL_DIR = path.join(process.cwd(), 'database', 'cpanel')
 const VALID_SERVERS = ['v1', 'v2', 'v3', 'v4', 'v5']
 
 function ensureDir() {
-    if (!_fs2.default.existsSync(CPANEL_DIR)) {
-        _fs2.default.mkdirSync(CPANEL_DIR, { recursive: true })
+    if (!fs.existsSync(CPANEL_DIR)) {
+        fs.mkdirSync(CPANEL_DIR, { recursive: true })
     }
 }
 
 function getFilePath(version) {
-    return _path2.default.join(CPANEL_DIR, `gcseller_${version}.json`)
+    return path.join(CPANEL_DIR, `gcseller_${version}.json`)
 }
 
 function loadGcSeller(version) {
     ensureDir()
     const filePath = getFilePath(version)
-    if (!_fs2.default.existsSync(filePath)) return null
+    if (!fs.existsSync(filePath)) return null
     try {
-        return JSON.parse(_fs2.default.readFileSync(filePath, 'utf8'))
-    } catch (e) {
+        return JSON.parse(fs.readFileSync(filePath, 'utf8'))
+    } catch {
         return null
     }
 }
 
 function saveGcSeller(version, groupJid) {
     ensureDir()
-    _fs2.default.writeFileSync(getFilePath(version), JSON.stringify(groupJid), 'utf8')
+    fs.writeFileSync(getFilePath(version), JSON.stringify(groupJid), 'utf8')
 }
 
 function isGcSeller(chatJid, version) {
-    if (!_optionalChain([chatJid, 'optionalAccess', _ => _.endsWith, 'call', _2 => _2('@g.us')])) return false
+    if (!chatJid?.endsWith('@g.us')) return false
     return loadGcSeller(version) === chatJid
 }
 
 function getGcSellerVersion(chatJid) {
-    if (!_optionalChain([chatJid, 'optionalAccess', _3 => _3.endsWith, 'call', _4 => _4('@g.us')])) return null
+    if (!chatJid?.endsWith('@g.us')) return null
     for (const ver of VALID_SERVERS) {
         if (loadGcSeller(ver) === chatJid) return ver
     }
@@ -66,9 +67,9 @@ const pluginConfig = {
 function hasAccess(senderJid, isOwner) {
     if (isOwner) return true
     let jid = senderJid
-    if (_ourinlidjs.isLid.call(void 0, jid)) jid = _ourinlidjs.lidToJid.call(void 0, jid)
-    const number = _optionalChain([jid, 'optionalAccess', _5 => _5.replace, 'call', _6 => _6(/@.*$/, '')])
-    const ownerPanels = _optionalChain([_configjs2.default, 'access', _7 => _7.pterodactyl, 'optionalAccess', _8 => _8.ownerPanels]) || []
+    if (isLid(jid)) jid = lidToJid(jid)
+    const number = jid?.replace(/@.*$/, '')
+    const ownerPanels = config.pterodactyl?.ownerPanels || []
     return ownerPanels.includes(number)
 }
 
@@ -81,7 +82,7 @@ function parseCommand(cmd) {
     }
 }
 
-function handler(m) {
+async function handler(m) {
     const parsed = parseCommand(m.command)
     if (!parsed) return m.reply('❌ Command tidak valid.')
 
@@ -130,8 +131,12 @@ function handler(m) {
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler; exports.loadGcSeller = loadGcSeller; exports.saveGcSeller = saveGcSeller; exports.isGcSeller = isGcSeller; exports.getGcSellerVersion = getGcSellerVersion; exports.VALID_SERVERS = VALID_SERVERS;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler,
+    loadGcSeller,
+    saveGcSeller,
+    isGcSeller,
+    getGcSellerVersion,
+    VALID_SERVERS
 }

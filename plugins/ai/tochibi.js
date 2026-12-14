@@ -1,7 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _ourinuploaderjs = require('../../src/lib/ourin-uploader.js');
-var _ourinhttpjs = require('../../src/lib/ourin-http.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _seaartjs = require('../../src/scraper/seaart.js');
+const { uploadImage } = require('../../src/lib/uploader')
+const { vamxGet, vamxDownload } = require('../../src/lib/vamx')
+
 const pluginConfig = {
     name: 'tochibi',
     alias: ['chibi', 'chibistyle'],
@@ -39,25 +38,25 @@ async function handler(m, { sock }) {
             m.react('❌')
             return m.reply(`❌ Gagal mendownload gambar`)
         }
-
-        const PROMPT = `Transform into chibi style, big head and small body proportions, cute expression, big sparkling eyes, smooth shading, soft lighting, highly detailed, high quality`
         
-        const result = await _seaartjs.live3d.call(void 0, buffer, PROMPT)
+        const imageUrl = await uploadImage(buffer, 'image.jpg')
+        
+        const result = await vamxGet('/api/v1/ai/tochibi', { url: imageUrl })
+        const res = await vamxDownload(result.url)
         
         m.react('✅')
         
-        await sock.sendMedia(m.chat, result.image, null, m, {
+        await sock.sendMedia(m.chat, res, null, m, {
             type: 'image'
         })
         
     } catch (error) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

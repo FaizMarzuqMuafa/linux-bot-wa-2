@@ -1,12 +1,13 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _axioscookiejarsupport = require('axios-cookiejar-support');
-var _toughcookie = require('tough-cookie');
-var _formdata = require('form-data'); var _formdata2 = _interopRequireDefault(_formdata);
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _mimetypes = require('mime-types'); var _mimetypes2 = _interopRequireDefault(_mimetypes);
-const jar = new (0, _toughcookie.CookieJar)();
-const client = _axioscookiejarsupport.wrapper.call(void 0, _axios2.default.create({
+const axios = require('axios');
+const { wrapper } = require('axios-cookiejar-support');
+const { CookieJar } = require('tough-cookie');
+const FormData = require('form-data');
+const fs = require('fs');
+const path = require('path');
+const mime = require('mime-types');
+
+const jar = new CookieJar();
+const client = wrapper(axios.create({
     jar,
     withCredentials: true,
     timeout: 60000
@@ -63,7 +64,7 @@ const mconverter = {
         await initSession();
         const ext = filename.split('.').pop().toLowerCase();
 
-        const form = new (0, _formdata2.default)();
+        const form = new FormData();
         form.append('extensions', ext);
 
         try {
@@ -100,14 +101,14 @@ const mconverter = {
     convert: async (inputPath, targetFormat) => {
         await initSession();
 
-        if (!_fs2.default.existsSync(inputPath)) return { error: 'File tidak ada' };
+        if (!fs.existsSync(inputPath)) return { error: 'File tidak ada' };
 
-        const filename = _path2.default.basename(inputPath);
-        const fileSize = _fs2.default.statSync(inputPath).size;
-        const mimeType = _mimetypes2.default.lookup(inputPath) || 'application/octet-stream';
+        const filename = path.basename(inputPath);
+        const fileSize = fs.statSync(inputPath).size;
+        const mimeType = mime.lookup(inputPath) || 'application/octet-stream';
 
         try {
-            const chunk0 = _fs2.default.createReadStream(inputPath, { start: 0, end: 0 });
+            const chunk0 = fs.createReadStream(inputPath, { start: 0, end: 0 });
 
             const paramsInit = new URLSearchParams({
                 target_format: targetFormat,
@@ -118,7 +119,7 @@ const mconverter = {
                 captcha: ''
             });
 
-            const formInit = new (0, _formdata2.default)();
+            const formInit = new FormData();
             formInit.append('file', chunk0);
 
             const resInit = await client.post(
@@ -136,10 +137,10 @@ const mconverter = {
 
             while (startByte < fileSize) {
                 let endByte = Math.min(startByte + CHUNK_SIZE, fileSize);
-                const chunk = _fs2.default.createReadStream(inputPath, { start: startByte, end: endByte - 1 });
+                const chunk = fs.createReadStream(inputPath, { start: startByte, end: endByte - 1 });
 
                 const params = new URLSearchParams({ token, start_byte: startByte });
-                const form = new (0, _formdata2.default)();
+                const form = new FormData();
                 form.append('file', chunk);
 
                 const resChunk = await client.post(
@@ -172,10 +173,10 @@ const mconverter = {
                 );
 
                 const data = resPoll.data;
-                status = _optionalChain([data, 'access', _ => _.conversion_data, 'optionalAccess', _2 => _2.status]);
+                status = data.conversion_data?.status;
 
                 if (status === 'error') {
-                    throw new Error(_optionalChain([data, 'access', _3 => _3.error_data, 'optionalAccess', _4 => _4.error_reason]) || 'Unknown error');
+                    throw new Error(data.error_data?.error_reason || 'Unknown error');
                 }
 
                 if (status === 'finished') {
@@ -202,12 +203,4 @@ const mconverter = {
     }
 };
 
-exports.mconverter = mconverter;
-if (exports.default !== undefined) {
-  if (typeof exports.default === 'object' && exports.default !== null) {
-    module.exports = Object.assign(exports.default, exports);
-  } else {
-    module.exports = exports.default;
-  }
-  module.exports.default = exports.default;
-}
+module.exports = { mconverter };

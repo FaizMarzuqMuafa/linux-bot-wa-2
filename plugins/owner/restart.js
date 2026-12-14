@@ -1,6 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _child_process = require('child_process');
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { spawn } = require('child_process')
+const path = require('path')
+
 const pluginConfig = {
     name: 'restart',
     alias: ['reset', 'reboot', 'restartbot'],
@@ -19,64 +19,133 @@ const pluginConfig = {
 
 async function handler(m, { sock }) {
     try {
-        await m.react('🔄')
-        
+        // ============================================================
+        // START RESTART
+        // ============================================================
+
+        await m.react('💫')
+
         const startTime = Date.now()
-        
-        await sock.sendMessage(m.chat, {
-            text: `🔄 *ʀᴇsᴛᴀʀᴛɪɴɢ ʙᴏᴛ...*\n\n` +
-                  `╭┈┈⬡「 📊 *ɪɴꜰᴏ* 」\n` +
-                  `┃ ⏰ Time: ${new Date().toLocaleTimeString('id-ID')}\n` +
-                  `┃ 🔧 Method: Process Spawn\n` +
-                  `┃ 📦 PID: ${process.pid}\n` +
-                  `╰┈┈⬡\n\n` +
-                  `> Bot akan restart dalam 2 detik...\n` +
-                  `> Proses mungkin memakan waktu 10-30 detik`
-        }, { quoted: m })
-        
+
+        await sock.sendMessage(
+            m.chat,
+            {
+                text:
+                    `🎤 *ɪᴛsᴜᴋɪ ɴᴀᴋᴀɴᴏ — ʙᴀᴄᴋsᴛᴀɢᴇ* ✨\n\n` +
+                    `╭┈┈⬡「 💫 *ʀᴇsᴛᴀʀᴛ ᴛɪᴍᴇ* 」\n` +
+                    `┃\n` +
+                    `┃ 🎀 いつき～なかの✨ mau istirahat sebentar yaa~\n` +
+                    `┃ ✨ Panggung bot akan dimulai ulang.\n` +
+                    `┃ 💕 Jangan khawatir, いつき～なかの✨ bakal kembali!\n` +
+                    `┃\n` +
+                    `╰┈┈⬡\n\n` +
+                    `╭┈┈⬡「 📊 *ʙᴀᴄᴋsᴛᴀɢᴇ ɪɴғᴏ* 」\n` +
+                    `┃ ⏰ Time   : ${new Date().toLocaleTimeString('id-ID')}\n` +
+                    `┃ 🔧 Method : Process Spawn\n` +
+                    `┃ 📦 PID    : ${process.pid}\n` +
+                    `╰┈┈⬡\n\n` +
+                    `╭┈┈⬡「 🎀 *ᴘᴇʀsɪᴀᴘᴀɴ* 」\n` +
+                    `┃ 💫 Menyiapkan proses baru...\n` +
+                    `┃ 🔄 Memindahkan panggung...\n` +
+                    `┃ 🎤 いつき～なかの✨ akan kembali sebentar lagi~\n` +
+                    `╰┈┈⬡\n\n` +
+                    `> ✨ Restart dimulai dalam 2 detik...\n` +
+                    `> 💕 Proses startup biasanya membutuhkan 10–30 detik.\n\n` +
+                    `*「 ʟᴏᴠᴇ ɪs ᴀ ʙᴇᴀᴜᴛɪғᴜʟ ʟɪᴇ 」* 💫`
+            },
+            { quoted: m }
+        )
+
         console.log('[Restart] Command triggered by:', m.sender)
         console.log('[Restart] Initiating graceful restart...')
-        
+
+        // ============================================================
+        // DELAY SEBELUM SPAWN PROCESS BARU
+        // ============================================================
+
         setTimeout(() => {
             const cwd = process.cwd()
             const isWindows = process.platform === 'win32'
-            
-            let command, args
-            
+
+            let command
+            let args
+
+            // ========================================================
+            // WINDOWS
+            // ========================================================
+
             if (isWindows) {
                 command = 'cmd.exe'
                 args = ['/c', 'start', '/b', 'node', 'index.js']
+
+            // ========================================================
+            // LINUX / TERMUX / VPS
+            // ========================================================
+
             } else {
                 command = 'node'
                 args = ['index.js']
             }
-            
-            const child = _child_process.spawn.call(void 0, command, args, {
+
+            // ========================================================
+            // SPAWN PROCESS BARU
+            // ========================================================
+
+            const child = spawn(command, args, {
                 cwd: cwd,
                 detached: true,
                 stdio: 'ignore',
                 shell: isWindows,
-                env: { ...process.env, RESTARTED: 'true', RESTART_TIME: startTime.toString() }
+
+                env: {
+                    ...process.env,
+                    RESTARTED: 'true',
+                    RESTART_TIME: startTime.toString()
+                }
             })
-            
+
             child.unref()
-            
-            console.log('[Restart] New process spawned, exiting current process...')
-            
+
+            console.log(
+                '[Restart] New process spawned, exiting current process...'
+            )
+
+            // ========================================================
+            // EXIT PROCESS LAMA
+            // ========================================================
+
             setTimeout(() => {
                 process.exit(0)
             }, 500)
-            
+
         }, 2000)
-        
+
     } catch (error) {
-        await m.react('☢')
-        await m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+
+        // ============================================================
+        // RESTART ERROR
+        // ============================================================
+
+        await m.react('💔')
+
+        await m.reply(
+            `💔 *ʀᴇsᴛᴀʀᴛ ɢᴀɢᴀʟ~* 🎤\n\n` +
+            `╭┈┈⬡「 🎀 *ʙᴀᴄᴋsᴛᴀɢᴇ ᴇʀʀᴏʀ* 」\n` +
+            `┃\n` +
+            `┃ ❌ いつき～なかの✨ belum berhasil kembali ke panggung.\n` +
+            `┃\n` +
+            `┃ 📝 Error:\n` +
+            `┃ > ${error.message}\n` +
+            `┃\n` +
+            `╰┈┈⬡\n\n` +
+            `> 💫 Jangan panik yaa~\n` +
+            `> 🎤 Coba jalankan command restart lagi.\n` +
+            `> ✨ いつき～なかの✨ masih ada di backstage~`
+        )
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

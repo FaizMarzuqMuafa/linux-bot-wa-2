@@ -1,207 +1,390 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _ourinffmpegjs = require('./../../src/lib/ourin-ffmpeg.js');
-var _ourinhttpjs = require('../../src/lib/ourin-http.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { pinterestdl } = require('../../src/lib/pinterest')
+const path = require('path')
+const { queueFFmpeg } = require('./../../src/lib/ffmpegQueue')
+const { f } = require('../../src/lib/undici')
+const fs = require('fs')
+
 const pluginConfig = {
-  name: "pindl",
-  alias: ["pinterestdl", "pindownload", "pintdl"],
-  category: "download",
-  description: "Download gambar/video dari Pinterest",
-  usage: ".pindl <url>",
-  example: ".pindl https://pin.it/xxx",
-  isOwner: false,
-  isPremium: false,
-  isGroup: false,
-  isPrivate: false,
-  cooldown: 10,
-  energi: 1,
-  isEnabled: true,
-};
-async function handler(m, { sock }) {
-  const url = _optionalChain([m, 'access', _ => _.text, 'optionalAccess', _2 => _2.trim, 'call', _3 => _3()]);
-  if (!url) {
-    return m.reply(
-      `📌 *ᴘɪɴᴛᴇʀᴇsᴛ ᴅᴏᴡɴʟᴏᴀᴅ*\n\n` +
-        `> Download gambar/video dari Pinterest\n\n` +
-        `*ᴄᴏɴᴛᴏʜ:*\n` +
-        `> \`${m.prefix}pindl https://pin.it/xxx\`\n` +
-        `> \`${m.prefix}pindl https://pinterest.com/pin/xxx\``,
-    );
-  }
-  if (!url.includes("pinterest") && !url.includes("pin.it")) {
-    return m.reply("❌ URL tidak valid. Gunakan link Pinterest.");
-  }
-  m.react("🕕");
-  try {
-    const res = await _axios2.default.get(`https://api.azbry.com/api/download/pinterest?url=${encodeURIComponent(url)}`);
-    if (!res.data || !res.data.status || !res.data.result) {
-      throw new Error("Gagal mengambil data dari API Pinterest.");
-    }
-
-    const data = res.data.result;
-    const mediaList = [];
-
-    if (data.type === 'video') {
-        const vidUrl = _optionalChain([data, 'access', _4 => _4.videos, 'optionalAccess', _5 => _5[0], 'optionalAccess', _6 => _6.url]) || data.download;
-        if (vidUrl) mediaList.push({ type: 'video', url: vidUrl });
-    }
-
-    if (data.images && data.images.length > 0) {
-        const orig = data.images.find(img => img.name === 'orig') || data.images[data.images.length - 1];
-        if (orig && orig.url) mediaList.push({ type: 'image', url: orig.url });
-    } else if (data.type === 'image' && data.download) {
-        mediaList.push({ type: 'image', url: data.download });
-    }
-
-    if (mediaList.length === 0) {
-      throw new Error("Tidak ada media ditemukan");
-    }
-
-    for (const media of mediaList) {
-      if (media.type === "video") {
-        let masterUrl = media.url;
-        if (masterUrl.includes('.mp4')) {
-            masterUrl = masterUrl.replace(/720p|480p|360p|240p/g, 'hls').replace('.mp4', '.m3u8');
-        }
-
-        const tempDir = _path2.default.join(process.cwd(), "temp");
-        if (!_fs2.default.existsSync(tempDir)) _fs2.default.mkdirSync(tempDir, { recursive: true });
-        
-        const timestamp = Date.now();
-        const videoTemp = _path2.default.join(tempDir, `${timestamp}_v.mp4`);
-        const audioTemp = _path2.default.join(tempDir, `${timestamp}_a.mp4`);
-        const outputFile = _path2.default.join(tempDir, `${timestamp}_final.mp4`);
-
-        try {
-            const resHls = await _axios2.default.get(masterUrl, {
-                headers: {
-                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-                    'Referer': 'https://www.pinterest.com/'
-                }
-            });
-            const text = resHls.data;
-            const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
-
-            const baseUrl = masterUrl.substring(0, masterUrl.lastIndexOf("/") + 1);
-            let videoStreamUrl = null;
-            let audioStreamUrl = null;
-            let lastBandwidth = 0;
-
-            for (let i = 0; i < lines.length; i++) {
-              if (lines[i].startsWith("#EXT-X-STREAM-INF")) {
-                const bwMatch = lines[i].match(/BANDWIDTH=(\d+)/);
-                const bw = bwMatch ? parseInt(bwMatch[1]) : 0;
-                if (bw > lastBandwidth) {
-                  lastBandwidth = bw;
-                  const u = lines[i + 1];
-                  videoStreamUrl = _optionalChain([u, 'optionalAccess', _7 => _7.startsWith, 'call', _8 => _8("http")]) ? u : baseUrl + u;
-                }
-              }
-              if (lines[i].startsWith("#EXT-X-MEDIA") && lines[i].includes("TYPE=AUDIO")) {
-                const mUrl = lines[i].match(/URI="([^"]+)"/);
-                if (mUrl) audioStreamUrl = mUrl[1].startsWith("http") ? mUrl[1] : baseUrl + mUrl[1];
-              }
-            }
-
-            const ffmpegHdr = `-user_agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" -headers "Referer: https://www.pinterest.com/"`;
-
-            if (!videoStreamUrl) {
-                await _ourinffmpegjs.queueFFmpeg.call(void 0, `ffmpeg -y ${ffmpegHdr} -i "${masterUrl}" -c copy "${outputFile}"`);
-            } else {
-                await _ourinffmpegjs.queueFFmpeg.call(void 0, `ffmpeg -y ${ffmpegHdr} -i "${videoStreamUrl}" -c copy "${videoTemp}"`);
-                if (audioStreamUrl) {
-                    await _ourinffmpegjs.queueFFmpeg.call(void 0, `ffmpeg -y ${ffmpegHdr} -i "${audioStreamUrl}" -c copy "${audioTemp}"`);
-                    await _ourinffmpegjs.queueFFmpeg.call(void 0, `ffmpeg -y -i "${videoTemp}" -i "${audioTemp}" -c copy "${outputFile}"`);
-                } else {
-                    _fs2.default.renameSync(videoTemp, outputFile);
-                }
-            }
-            
-            await sock.sendMedia(m.chat, _fs2.default.readFileSync(outputFile), null, m, {
-                type: "video",
-                contextInfo: { forwardingScore: 99, isForwarded: true }
-            });
-
-        } catch (err) {
-            console.error("[PinDL HLS Error]:", err.message);
-            try {
-                // Fallback: Pinterest memblokir generic axios (403), jadi download manual pakai User-Agent
-                const fallbackBuffer = await _axios2.default.get(media.url, { 
-                    responseType: 'arraybuffer',
-                    headers: {
-                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-                        'Referer': 'https://www.pinterest.com/'
-                    }
-                });
-                await sock.sendMedia(m.chat, Buffer.from(fallbackBuffer.data), null, m, {
-                  type: "video",
-                  contextInfo: { forwardingScore: 99, isForwarded: true },
-                });
-            } catch (fallbackErr) {
-                console.error("[PinDL Fallback Error]:", fallbackErr.message);
-            }
-        } finally {
-            if (_fs2.default.existsSync(videoTemp)) _fs2.default.unlinkSync(videoTemp);
-            if (_fs2.default.existsSync(audioTemp)) _fs2.default.unlinkSync(audioTemp);
-            if (_fs2.default.existsSync(outputFile)) _fs2.default.unlinkSync(outputFile);
-        }
-      } else if (media.type === "image") {
-        if (media.url.includes("gif")) {
-          const tempPath = _path2.default.join(process.cwd(), "temp");
-          if (!_fs2.default.existsSync(tempPath))
-            _fs2.default.mkdirSync(tempPath, { recursive: true });
-          const id = Date.now();
-          const gifPath = _path2.default.join(tempPath, `pin-${id}.gif`);
-          const mp4Path = _path2.default.join(tempPath, `pin-${id}.mp4`);
-          try {
-            const raw = await _ourinhttpjs.f.call(void 0, media.url, "buffer");
-            if (!raw) throw new Error("Gagal download GIF");
-            _fs2.default.writeFileSync(gifPath, raw);
-            await _ourinffmpegjs.queueFFmpeg.call(void 0, 
-              `ffmpeg -y -ignore_loop 0 -i "${gifPath}" -t 30 -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -pix_fmt yuv420p -movflags faststart -preset ultrafast -an "${mp4Path}"`,
-            );
-            if (!_fs2.default.existsSync(mp4Path)) throw new Error("Gagal convert GIF");
-            await sock.sendMedia(m.chat, _fs2.default.readFileSync(mp4Path), null, m, {
-              type: "video",
-              gifPlayback: true,
-              contextInfo: {
-                forwardingScore: 99,
-                isForwarded: true,
-              },
-            });
-          } catch (gifErr) {
-            console.error("[PinDL] GIF convert error:", gifErr.message);
-            await sock.sendMedia(m.chat, media.url, null, m, {
-              type: "image",
-              contextInfo: { forwardingScore: 99, isForwarded: true },
-            });
-          } finally {
-            if (_fs2.default.existsSync(gifPath)) _fs2.default.unlinkSync(gifPath);
-            if (_fs2.default.existsSync(mp4Path)) _fs2.default.unlinkSync(mp4Path);
-          }
-        } else {
-          await sock.sendMedia(m.chat, media.url, null, m, {
-            type: "image",
-            contextInfo: {
-              forwardingScore: 99,
-              isForwarded: true,
-            },
-          });
-        }
-      }
-    }
-    m.react("✅");
-  } catch (error) {
-    console.error("[PinDL] Error:", error);
-    m.react("☢");
-    m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
-  }
+    name: 'pindl',
+    alias: ['pinterestdl', 'pindownload', 'pintdl'],
+    category: 'download',
+    description: 'Download gambar/video dari Pinterest',
+    usage: '.pindl <url>',
+    example: '.pindl https://pin.it/xxx',
+    isOwner: false,
+    isPremium: false,
+    isGroup: false,
+    isPrivate: false,
+    cooldown: 10,
+    energi: 1,
+    isEnabled: true
 }
-exports.config = pluginConfig; exports.handler = handler;
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+function formatNumber(n) {
+    if (n == null) return '-'
+    if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M'
+    if (n >= 1000) return (n / 1000).toFixed(1) + 'K'
+    return n.toString()
+}
+
+function formatDuration(ms) {
+    if (!ms) return null
+    const sec = Math.floor(ms / 1000)
+    const m = Math.floor(sec / 60)
+    const s = sec % 60
+    return m > 0 ? `${m}m ${s}s` : `${s}s`
+}
+
+async function handler(m, { sock }) {
+    const url = m.text?.trim()
+
+    if (!url) {
+        return m.reply(
+            `📌 *ᴘɪɴᴛᴇʀᴇsᴛ ᴅᴏᴡɴʟᴏᴀᴅ*\n\n` +
+            `Kyaa~ いつき～なかの✨ suka banget Pinterest! Tapi link-nya mana dulu dong~ 🌸\n\n` +
+            `*Cara pakai:*\n` +
+            `> \`${m.prefix}pindl https://pin.it/xxx\`\n` +
+            `> \`${m.prefix}pindl https://pinterest.com/pin/xxx\`\n` +
+            `> \`${m.prefix}pindl https://i.pinimg.com/originals/xxx.jpg\`\n\n` +
+            `_Support link pin, gambar, video, dan GIF~ ✨_`
+        )
+    }
+
+    // Validasi domain Pinterest
+    let parsedUrl
+
+    try {
+        parsedUrl = new URL(url)
+    } catch {
+        return m.reply(
+            `❌ *Ara ara~*\n\n` +
+            `> Format URL-nya tidak valid nih~ 🥺\n\n` +
+            `_Kirim link Pinterest yang benar ya~_`
+        )
+    }
+
+    const hostname = parsedUrl.hostname.toLowerCase()
+
+    const isPinterestUrl =
+        hostname === 'pinterest.com' ||
+        hostname.endsWith('.pinterest.com') ||
+        hostname === 'pin.it' ||
+        hostname.endsWith('.pin.it') ||
+        hostname === 'pinimg.com' ||
+        hostname.endsWith('.pinimg.com')
+
+    if (!['http:', 'https:'].includes(parsedUrl.protocol) || !isPinterestUrl) {
+        return m.reply(
+            `❌ *Ara ara~*\n\n` +
+            `> Itu bukan link Pinterest yang didukung いつき～なかの✨~ 🥺\n\n` +
+            `_Gunakan link pinterest.com, pin.it, atau i.pinimg.com ya~_`
+        )
+    }
+
+    // Gambar langsung dari CDN Pinterest tidak perlu lewat pinterestdl()
+    if (hostname === 'i.pinimg.com') {
+        try {
+            m.react('🕕')
+
+            const buffer = await f(url, 'buffer')
+
+            if (!buffer || !buffer.length) {
+                throw new Error('Gagal mengunduh gambar dari URL')
+            }
+
+            // Periksa signature file agar URL gambar palsu tidak dikirim sebagai gambar
+            const isJpeg =
+                buffer.length >= 3 &&
+                buffer[0] === 0xFF &&
+                buffer[1] === 0xD8 &&
+                buffer[2] === 0xFF
+
+            const isPng =
+                buffer.length >= 8 &&
+                buffer.subarray(0, 8).equals(
+                    Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+                )
+
+            const isWebp =
+                buffer.length >= 12 &&
+                buffer.toString('ascii', 0, 4) === 'RIFF' &&
+                buffer.toString('ascii', 8, 12) === 'WEBP'
+
+            const isGifFile =
+                buffer.length >= 6 &&
+                ['GIF87a', 'GIF89a'].includes(
+                    buffer.toString('ascii', 0, 6)
+                )
+
+            if (!isJpeg && !isPng && !isWebp && !isGifFile) {
+                throw new Error('URL tidak mengembalikan file gambar yang didukung')
+            }
+
+            const isGif = isGifFile
+
+            await sock.sendMedia(m.chat, buffer, null, m, {
+                type: isGif ? 'video' : 'image',
+                ...(isGif ? { gifPlayback: true } : {}),
+                caption:
+                    `📌 *ᴘɪɴᴛᴇʀᴇsᴛ ɪᴍᴀɢᴇ*\n\n` +
+                    `╭┈┈⬡「 📁 *ɪɴꜰᴏ ᴍᴇᴅɪᴀ* 」\n` +
+                    `┃ 📂 *Tipe:* ${isGif ? '🎞️ GIF' : '🖼️ Gambar'}\n` +
+                    `╰┈┈┈┈┈┈┈┈⬡\n\n` +
+                    `_Berhasil いつき～なかの✨ kirim gambarnya~ 💖_`,
+                contextInfo: {
+                    forwardingScore: 99,
+                    isForwarded: true
+                }
+            })
+
+            m.react('✅')
+        } catch (error) {
+            console.error('[PinDL] Direct image error:', error)
+            m.react('❌')
+            await m.reply(
+                `❌ *Gomen ne~* ✦\n\n` +
+                `> ${error.message}\n\n` +
+                `_Gambar gagal diunduh. Coba periksa link-nya ya~ 🌸_`
+            )
+        }
+
+        return
+    }
+
+    m.react('🕕')
+
+    try {
+        const result = await pinterestdl(url)
+
+        if (!result || !result.media || result.media.length === 0) {
+            throw new Error('Tidak ada media yang bisa didownload dari pin ini')
+        }
+
+        const media = result.media[0]
+        const isVideo = media.type === 'video'
+        const isGif = media.url?.toLowerCase().includes('.gif')
+        const mediaType = isVideo ? '🎥 Video' : isGif ? '🎞️ GIF' : '🖼️ Gambar'
+
+        // Informasi pin
+        let caption = `📌 *ᴘɪɴᴛᴇʀᴇsᴛ ᴅᴏᴡɴʟᴏᴀᴅ*\n\n`
+
+        caption += `╭┈┈⬡「 📋 *ɪɴꜰᴏ ᴘɪɴ* 」\n`
+        if (result.title) caption += `┃ 🏷️ *Judul:* ${result.title}\n`
+        if (result.description) caption += `┃ 📝 *Deskripsi:* ${result.description}\n`
+        if (result.link) caption += `┃ 🔗 *Link:* ${result.link}\n`
+        caption += `┃ 🆔 *Pin ID:* ${result.id || '-'}\n`
+        if (result.pinUrl) caption += `┃ 🔖 *Pin URL:* ${result.pinUrl}\n`
+        if (result.createdAt) caption += `┃ 📅 *Diposting:* ${result.createdAt}\n`
+        if (result.dominantColor) caption += `┃ 🎨 *Warna Dominan:* ${result.dominantColor}\n`
+        caption += `╰┈┈┈┈┈┈┈┈⬡\n\n`
+
+        // Informasi media
+        caption += `╭┈┈⬡「 📁 *ɪɴꜰᴏ ᴍᴇᴅɪᴀ* 」\n`
+        caption += `┃ 📂 *Tipe:* ${mediaType}\n`
+
+        if (isVideo) {
+            if (media.quality) caption += `┃ 📶 *Kualitas:* ${media.quality}\n`
+            if (media.width && media.height) {
+                caption += `┃ 📐 *Resolusi:* ${media.width}x${media.height}\n`
+            }
+            if (media.duration) {
+                caption += `┃ ⏱️ *Durasi:* ${formatDuration(media.duration)}\n`
+            }
+        } else if (media.width && media.height) {
+            caption += `┃ 📐 *Resolusi:* ${media.width}x${media.height}\n`
+        }
+
+        caption += `╰┈┈┈┈┈┈┈┈⬡\n\n`
+
+        // Informasi pemilik
+        if (result.pinner?.username) {
+            caption += `╭┈┈⬡「 👤 *ɪɴꜰᴏ ᴘᴇᴍɪʟɪᴋ* 」\n`
+            if (result.pinner.fullName) {
+                caption += `┃ 🧑 *Nama:* ${result.pinner.fullName}\n`
+            }
+
+            caption += `┃ 🪪 *Username:* @${result.pinner.username}\n`
+
+            if (result.pinner.followers != null) {
+                caption += `┃ 👥 *Followers:* ${formatNumber(result.pinner.followers)}\n`
+            }
+            if (result.pinner.profileUrl) {
+                caption += `┃ 🔗 *Profil:* ${result.pinner.profileUrl}\n`
+            }
+
+            caption += `╰┈┈┈┈┈┈┈┈⬡\n\n`
+        }
+
+        // Informasi board
+        if (result.board?.name) {
+            caption += `╭┈┈⬡「 📋 *ɪɴꜰᴏ ʙᴏᴀʀᴅ* 」\n`
+            caption += `┃ 📌 *Board:* ${result.board.name}\n`
+
+            if (result.board.url) {
+                caption += `┃ 🔗 *URL Board:* ${result.board.url}\n`
+            }
+
+            caption += `╰┈┈┈┈┈┈┈┈⬡\n\n`
+        }
+
+        // Statistik
+        caption += `╭┈┈⬡「 📊 *sᴛᴀᴛɪsᴛɪᴋ* 」\n`
+        caption += `┃ 🔁 *Repin/Save:* ${formatNumber(result.repinCount)}\n`
+        caption += `┃ 💬 *Komentar:* ${formatNumber(result.commentCount)}\n`
+        caption += `┃ ❤️ *Reaksi:* ${formatNumber(result.reactionCount)}\n`
+        caption += `╰┈┈┈┈┈┈┈┈⬡\n\n`
+
+        caption += `_Udah いつき～なかの✨ download-in buat kamu~ Semoga suka! 💖_`
+
+        // Download dan kirim video
+        if (isVideo) {
+            let sent = false
+
+            // Percobaan pertama: download sebagai buffer
+            try {
+                const videoBuffer = await f(media.url, 'buffer')
+
+                if (videoBuffer && videoBuffer.length > 10000) {
+                    await sock.sendMedia(m.chat, videoBuffer, null, m, {
+                        type: 'video',
+                        caption,
+                        contextInfo: {
+                            forwardingScore: 99,
+                            isForwarded: true
+                        }
+                    })
+
+                    sent = true
+                }
+            } catch (e) {
+                console.log('[PinDL] Buffer video gagal:', e.message)
+            }
+
+            // Percobaan kedua: kirim melalui URL
+            if (!sent) {
+                try {
+                    await sock.sendMedia(m.chat, media.url, null, m, {
+                        type: 'video',
+                        caption,
+                        contextInfo: {
+                            forwardingScore: 99,
+                            isForwarded: true
+                        }
+                    })
+
+                    sent = true
+                } catch (e) {
+                    console.log('[PinDL] URL video gagal:', e.message)
+                }
+            }
+
+            // Percobaan ketiga: kirim thumbnail dan URL video
+            if (!sent) {
+                const thumbCaption =
+                    `⚠️ *ᴘɪɴᴛᴇʀᴇsᴛ ᴅᴏᴡɴʟᴏᴀᴅ*\n\n` +
+                    `Gomen ne~ いつき～なかの✨ udah coba keras tapi videonya susah didownload... 🥺\n\n` +
+                    (result.title ? `> 🏷️ *Judul:* ${result.title}\n` : '') +
+                    `> 🆔 *Pin ID:* ${result.id || '-'}\n` +
+                    `> 🔗 *URL Video:*\n${media.url}\n\n` +
+                    `_Ini thumbnailnya dulu ya~ Coba buka URL di atas manual~ 💕_`
+
+                if (media.thumbnail) {
+                    await sock.sendMedia(m.chat, media.thumbnail, null, m, {
+                        type: 'image',
+                        caption: thumbCaption,
+                        contextInfo: {
+                            forwardingScore: 99,
+                            isForwarded: true
+                        }
+                    })
+                } else {
+                    await m.reply(thumbCaption)
+                }
+            }
+
+        // Download dan kirim gambar atau GIF
+        } else if (media.type === 'image') {
+            if (isGif) {
+                const tempPath = path.join(process.cwd(), 'temp')
+
+                if (!fs.existsSync(tempPath)) {
+                    fs.mkdirSync(tempPath, { recursive: true })
+                }
+
+                const id = Date.now()
+                const gifPath = path.join(tempPath, `pin-${id}.gif`)
+                const mp4Path = path.join(tempPath, `pin-${id}.mp4`)
+
+                try {
+                    const raw = await f(media.url, 'buffer')
+
+                    if (!raw || !raw.length) {
+                        throw new Error('Gagal download GIF')
+                    }
+
+                    fs.writeFileSync(gifPath, raw)
+
+                    await queueFFmpeg(
+                        `ffmpeg -y -ignore_loop 0 -i "${gifPath}" -t 30 -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -pix_fmt yuv420p -movflags faststart -preset ultrafast -an "${mp4Path}"`
+                    )
+
+                    if (!fs.existsSync(mp4Path)) {
+                        throw new Error('Gagal convert GIF')
+                    }
+
+                    await sock.sendMedia(m.chat, fs.readFileSync(mp4Path), null, m, {
+                        type: 'video',
+                        gifPlayback: true,
+                        caption,
+                        contextInfo: {
+                            forwardingScore: 99,
+                            isForwarded: true
+                        }
+                    })
+                } catch (gifErr) {
+                    console.error('[PinDL] GIF convert error:', gifErr.message)
+
+                    await sock.sendMedia(m.chat, media.url, null, m, {
+                        type: 'image',
+                        caption,
+                        contextInfo: {
+                            forwardingScore: 99,
+                            isForwarded: true
+                        }
+                    })
+                } finally {
+                    if (fs.existsSync(gifPath)) fs.unlinkSync(gifPath)
+                    if (fs.existsSync(mp4Path)) fs.unlinkSync(mp4Path)
+                }
+            } else {
+                await sock.sendMedia(m.chat, media.url, null, m, {
+                    type: 'image',
+                    caption,
+                    contextInfo: {
+                        forwardingScore: 99,
+                        isForwarded: true
+                    }
+                })
+            }
+        } else {
+            throw new Error(`Tipe media tidak didukung: ${media.type}`)
+        }
+
+        m.react('✅')
+
+    } catch (error) {
+        console.error('[PinDL] Error:', error)
+        m.react('❌')
+
+        await m.reply(
+            `❌ *Gomen ne~* ✦\n\n` +
+            `> ${error.message}\n\n` +
+            `_Ai udah coba yang terbaik tapi gagal juga... coba lagi nanti ya~ 🌸_`
+        )
+    }
+}
+
+module.exports = {
+    config: pluginConfig,
+    handler
 }

@@ -1,4 +1,4 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});function cekfemboy(nama) {
+function cekfemboy(nama) {
     try {
         if (!nama) throw new Error('Masukkan nama dulu dong!');
         
@@ -32,12 +32,4 @@
     }
 }
 
-exports. default = cekfemboy
-if (exports.default !== undefined) {
-  if (typeof exports.default === 'object' && exports.default !== null) {
-    module.exports = Object.assign(exports.default, exports);
-  } else {
-    module.exports = exports.default;
-  }
-  module.exports.default = exports.default;
-}
+module.exports = cekfemboy

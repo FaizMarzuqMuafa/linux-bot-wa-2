@@ -1,13 +1,13 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourindatabasejs = require('../../src/lib/ourin-database.js');
+const config = require('../../config')
+const { getDatabase } = require('../../src/lib/database')
 
 const pluginConfig = {
     name: 'botmode',
     alias: ['setmode', 'mode'],
     category: 'owner',
     description: 'Mengatur mode bot (md/cpanel/store/pushkontak/all)',
-    usage: '.botmode <mode>',
-    example: '.botmode store',
+    usage: '.botmode <mode> [--autoorder]',
+    example: '.botmode store --autoorder',
     isOwner: true,
     isPremium: false,
     isGroup: false,
@@ -17,103 +17,119 @@ const pluginConfig = {
     isEnabled: true
 }
 
-const VALID_MODES = ['md', 'cpanel', 'store', 'pushkontak', 'otp', 'all']
+const VALID_MODES = ['md', 'cpanel', 'store', 'pushkontak', 'all']
 
 const MODE_DESCRIPTIONS = {
     md: 'Mode default, semua fitur kecuali panel/store/pushkontak',
     cpanel: 'Mode panel, main + group + sticker + owner + tools + panel',
-    store: 'Mode store manual, main + group + sticker + owner + store',
+    store: 'Mode store, main + group + sticker + owner + store',
     pushkontak: 'Mode pushkontak, main + group + sticker + owner + pushkontak',
-    otp: 'Mode OTP service, main + group + sticker + owner + otp',
     all: 'Mode full, SEMUA fitur dari semua mode bisa diakses'
 }
 
 async function handler(m, { sock }) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     const args = m.args || []
-    
-    let mode = (args[0] || '').toLowerCase()
+    const mode = (args[0] || '').toLowerCase()
     const flags = args.slice(1).map(f => f.toLowerCase())
-    const globalMode = db.setting('botMode') || 'all'
+    const isAutoorder = mode === 'store' && (flags.includes('--autoorder') || flags.includes('autoorder') || flags.includes('-auto'))
+    
+    const globalMode = db.setting('botMode') || 'md'
     const groupData = m.isGroup ? (db.getGroup(m.chat) || {}) : {}
     const groupMode = groupData.botMode || null
     
     if (!mode) {
-        let txt = `╭┈┈⬡「 🤖 *ʙᴏᴛ ᴍᴏᴅᴇ* 」\n`
-        txt += `┃ ㊗ ɢʟᴏʙᴀʟ: *${globalMode.toUpperCase()}*\n`
-        
-        if (m.isGroup) {
-            txt += `┃ ㊗ ɢʀᴜᴘ: *${(groupMode || 'INHERIT').toUpperCase()}*\n`
-        }
-        txt += `╰┈┈⬡\n\n`
-        
-        txt += `╭┈┈⬡「 📋 *ᴀᴠᴀɪʟᴀʙʟᴇ ᴍᴏᴅᴇs* 」\n`
-        
+        const autoorderStatus = groupData.storeConfig?.autoorder ? '✅ ON' : '❌ OFF'
+        let txt = `╭┈┈⬡「 🤖 *ʙᴏᴛ ᴍᴏᴅᴇ* 」
+┃ ㊗ ɢʟᴏʙᴀʟ: *${globalMode.toUpperCase()}*
+${m.isGroup ? `┃ ㊗ ɢʀᴜᴘ: *${(groupMode || 'INHERIT').toUpperCase()}*\n` : ''}${m.isGroup && (groupMode === 'store' || (!groupMode && globalMode === 'store')) ? `┃ ㊗ ᴀᴜᴛᴏᴏʀᴅᴇʀ: *${autoorderStatus}*\n` : ''}╰┈┈⬡
+
+╭┈┈⬡「 📋 *ᴀᴠᴀɪʟᴀʙʟᴇ ᴍᴏᴅᴇs* 」
+`
         const currentMode = m.isGroup ? (groupMode || globalMode) : globalMode
-        
         for (const [key, desc] of Object.entries(MODE_DESCRIPTIONS)) {
             const isActive = key === currentMode ? ' ✅' : ''
             txt += `┃ ㊗ *${key.toUpperCase()}*${isActive}\n`
             txt += `┃   ${desc}\n`
         }
-        txt += `╰┈┈⬡\n\n`
-        
-        txt += `*ꜰʟᴀɢ sᴛᴏʀᴇ:*\n`
-        txt += `> \`${m.prefix}botmode store\` - Manual order\n`
-        txt += `> \`${m.prefix}botmode md\` → Mode default\n`
-        txt += `> \`${m.prefix}botmode all\` → Semua fitur`
+        txt += `╰┈┈⬡
+
+*ꜰʟᴀɢ sᴛᴏʀᴇ:*
+> \`${m.prefix}botmode store\` - Manual order
+> \`${m.prefix}botmode store --autoorder\` - Auto payment
+
+> \`${m.prefix}botmode md\` → Mode default
+> \`${m.prefix}botmode all\` → Semua fitur`
         
         await m.reply(txt)
         return
     }
-
+    
     if (!VALID_MODES.includes(mode)) {
         return m.reply(
             `❌ *ᴍᴏᴅᴇ ᴛɪᴅᴀᴋ ᴠᴀʟɪᴅ*\n\n` +
             `> Mode tersedia: \`${VALID_MODES.join(', ')}\``
         )
     }
-
+    
+    console.log('[Botmode] Debug:', { args: m.args, mode, flags, isAutoorder })
+    
     if (m.isGroup) {
         const newGroupData = {
             ...groupData,
             botMode: mode
         }
-
+        
         if (mode === 'store') {
             newGroupData.storeConfig = {
                 ...(groupData.storeConfig || {}),
-                products: _optionalChain([groupData, 'access', _ => _.storeConfig, 'optionalAccess', _2 => _2.products]) || []
+                autoorder: isAutoorder,
+                products: groupData.storeConfig?.products || []
             }
         }
-
+        
         db.setGroup(m.chat, newGroupData)
     } else {
         db.setting('botMode', mode)
     }
-
+    
     db.save()
-    await m.react('✅')
-
+    m.react('✅')
+    
     let extraInfo = ''
     if (mode === 'store' && m.isGroup) {
-        extraInfo = `\n\n📋 *Manual mode*\n> Admin perlu confirm order manual`
+        if (isAutoorder) {
+            try {
+                const pakasir = require('../../src/lib/pakasir')
+                if (!pakasir.isEnabled()) {
+                    extraInfo = `\n\n⚠️ *Pakasir belum dikonfigurasi!*\n> Set di config.js: pakasir.slug & pakasir.apiKey`
+                } else {
+                    extraInfo = `\n\n✅ *Autoorder aktif!*\n> Pembayaran otomatis via Pakasir`
+                }
+            } catch {
+                extraInfo = `\n\n⚠️ *Pakasir module not found*`
+            }
+        } else {
+            extraInfo = `\n\n📋 *Manual mode*\n> Admin perlu confirm order manual`
+        }
     }
-
+    
     await m.reply(
         `✅ *ᴍᴏᴅᴇ ᴅɪᴜʙᴀʜ*\n\n` +
         `> Mode: *${mode.toUpperCase()}*\n` +
         `> ${MODE_DESCRIPTIONS[mode]}\n` +
+        (mode === 'store' && m.isGroup ? `> Autoorder: *${isAutoorder ? 'ON' : 'OFF'}*` : '') +
         extraInfo +
         `\n\n` +
         (m.isGroup ? `> _Mode grup ini juga diubah._` : `> _Mode global diubah._`)
     )
-
+    
     console.log(`[BotMode] Changed to ${mode.toUpperCase()} by ${m.pushName} (${m.sender})`)
 }
 
-exports.config = pluginConfig; exports.handler = handler; exports.VALID_MODES = VALID_MODES; exports.MODE_DESCRIPTIONS = MODE_DESCRIPTIONS;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler,
+    VALID_MODES,
+    MODE_DESCRIPTIONS
 }

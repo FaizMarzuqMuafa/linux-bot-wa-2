@@ -1,115 +1,555 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _tempmailjs = require('../../src/scraper/tempmail.js');
+/**
+ * ✦ Itsuki — TempMail
+ * ✦ Category: Tools
+ */
+
+const {
+    createEmail,
+    getActiveEmail,
+    deleteActiveEmail,
+    checkInbox
+} = require('../../src/lib/tempMail')
+
+const { delay } = require('nakano')
+
 
 const pluginConfig = {
-  name: "tempmail",
-  alias: ["tmpmail", "tmp", "trashmail"],
-  category: "tools",
-  description: "Buat email sementara & cek inbox",
-  usage: ".tempmail create/inbox",
-  example: ".tempmail create",
-  isOwner: false,
-  isPremium: false,
-  isGroup: false,
-  isPrivate: false,
-  cooldown: 5,
-  energi: 0,
-  isEnabled: true,
-};
-
-async function handler(m) {
-  const db = _ourindatabasejs.getDatabase.call(void 0, );
-  const option = _optionalChain([m, 'access', _ => _.text, 'optionalAccess', _2 => _2.toLowerCase, 'call', _3 => _3(), 'optionalAccess', _4 => _4.trim, 'call', _5 => _5()]);
-
-  if (!option) {
-    const saved = _optionalChain([db, 'access', _6 => _6.getUser, 'call', _7 => _7(m.sender), 'optionalAccess', _8 => _8.tempmail]);
-    return m.reply(
-      `📧 *Temp Mail*\n\n` +
-        `Buat email sementara yang bisa terima pesan — cocok buat daftar akun tanpa kasih email asli.\n\n` +
-        `*PENGGUNAAN:*\n` +
-        `> *${m.prefix}tempmail create* — Bikin email baru\n` +
-        `> *${m.prefix}tempmail inbox* — Cek pesan masuk\n\n` +
-        (saved
-          ? `> Email aktif: *${saved}*\n`
-          : `> Belum punya email, ketik *${m.prefix}tempmail create* dulu\n`) +
-        `\n_Email ini bersifat sementara, bisa hilang kapan saja_`
-    );
-  }
-
-  if (option === "create") {
-    m.react("🕕");
-    const result = await _tempmailjs.TempMailCreate.call(void 0, );
-
-    if (!result.status) {
-      m.react("☢");
-      return m.reply(`❌ *Gagal Bikin Email*\n\n> ${result.error}`);
-    }
-
-    const userData = db.getUser(m.sender) || {};
-    userData.tempmail = result.email;
-    db.setUser(m.sender, userData);
-
-    m.react("✅");
-    return m.reply(
-      `📧 *Email Sementara Dibuat!*\n\n` +
-        `> 📬 Email: *${result.email}*\n\n` +
-        `Sekarang kamu bisa pakai email ini buat daftar apa aja.\n` +
-        `Cek pesan masuk dengan *${m.prefix}tempmail inbox*\n\n` +
-        `_Email ini sementara, jangan dipakai buat hal penting_`
-    );
-  }
-
-  if (option === "inbox") {
-    const saved = _optionalChain([db, 'access', _9 => _9.getUser, 'call', _10 => _10(m.sender), 'optionalAccess', _11 => _11.tempmail]);
-    if (!saved) {
-      m.react("❌");
-      return m.reply(
-        `❌ *Belum Ada Email*\n\n` +
-          `Kamu belum bikin email sementara.\n` +
-          `Ketik *${m.prefix}tempmail create* dulu.`
-      );
-    }
-
-    m.react("🕕");
-    const result = await _tempmailjs.TempMailInbox.call(void 0, saved);
-
-    if (!result.status) {
-      m.react("☢");
-      return m.reply(`❌ *Gagal Cek Inbox*\n\n> ${result.error}`);
-    }
-
-    if (result.count === 0) {
-      m.react("📭");
-      return m.reply(
-        `📭 *Inbox Kosong*\n\n` +
-          `> Email: *${saved}*\n\n` +
-          `Belum ada pesan masuk. Coba cek lagi nanti.`
-      );
-    }
-
-    let txt = `📬 *Inbox — ${result.count} Pesan*\n\n`;
-    txt += `> Email: *${saved}*\n\n`;
-
-    for (const msg of result.messages) {
-      txt += `*━━━━━━━━━━━━━━━━━━━━*\n`;
-      txt += `> 📧 Dari: *${msg.from}*\n`;
-      txt += `> 📌 Subjek: *${msg.subject}*\n`;
-      txt += `> 🕐 ${msg.created_at}\n`;
-      txt += `> 📝 ${_optionalChain([msg, 'access', _12 => _12.body_text, 'optionalAccess', _13 => _13.substring, 'call', _14 => _14(0, 500)]) || "(tidak ada isi)"}\n\n`;
-    }
-
-    m.react("✅");
-    return m.reply(txt.trim());
-  }
-
-  return m.reply(
-    `❌ *Opsi Tidak Valid*\n\n> Gunakan *${m.prefix}tempmail create* atau *${m.prefix}tempmail inbox*`
-  );
+    name: 'tempmail',
+    alias: ['tempemail', 'tmail'],
+    category: 'tools',
+    description: 'Bikin email sementara & cek inbox-nya',
+    usage: '.tempmail [new|inbox|delete]',
+    example: '.tempmail new | .tempmail inbox | .tempmail delete',
+    isOwner: false,
+    isPremium: false,
+    isGroup: false,
+    isPrivate: false,
+    cooldown: 5,
+    energi: 1,
+    isEnabled: true
 }
 
-exports.config = pluginConfig; exports.handler = handler;
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+// =========================================================
+// DMSG2
+// =========================================================
+
+async function dmsg2(
+    sock,
+    chatId,
+    stanzaId,
+    text
+) {
+
+    // =====================================================
+    // 1. EDIT PESAN .TEMPMAIL
+    // =====================================================
+
+    const editResult =
+        await sock.sendMessage(
+            chatId,
+            {
+                text: text || 'Hai',
+
+                edit: {
+                    remoteJid: chatId,
+                    fromMe: true,
+                    id: stanzaId
+                }
+            }
+        )
+
+    const editId =
+        editResult?.key?.id
+
+
+    // =====================================================
+    // 2. BUAT GROUP STATUS
+    // =====================================================
+
+    const tempMsg =
+        await sock.relayMessage(
+            chatId,
+            {
+                groupStatusMessageV2: {
+                    message: {
+                        extendedTextMessage: {
+                            text: 'tes',
+
+                            contextInfo: {
+                                isGroupStatus: true
+                            }
+                        }
+                    }
+                }
+            },
+            {}
+        )
+
+
+    const tempKey =
+        tempMsg?.key
+
+
+    const tempId =
+        tempKey?.id
+
+
+    // =====================================================
+    // 3. TUNGGU
+    // =====================================================
+
+    await delay(200)
+
+
+    // =====================================================
+    // 4. HAPUS GROUP STATUS
+    // =====================================================
+
+    if (tempKey) {
+
+        console.log(
+            '[TEMPMAIL/DMSG2] DELETE GROUP STATUS:',
+            JSON.stringify(
+                tempKey,
+                null,
+                2
+            )
+        )
+
+
+        await sock.sendMessage(
+            chatId,
+            {
+                delete: tempKey
+            }
+        )
+
+
+        await delay(200)
+    }
+
+
+    // =====================================================
+    // 5. TYPE 14
+    // =====================================================
+
+    if (tempId) {
+
+        const editedMsg =
+            await sock.relayMessage(
+                chatId,
+                {
+                    protocolMessage: {
+
+                        key: {
+                            remoteJid: chatId,
+                            fromMe: true,
+                            id: tempId
+                        },
+
+                        type: 14,
+
+                        editedMessage: {
+                            extendedTextMessage: {
+
+                                text: '\0',
+
+                                contextInfo: {
+                                    isGroupStatus: false
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    messageId: stanzaId
+                }
+            )
+
+
+        console.log(
+            '[TEMPMAIL/DMSG2] TYPE 14 RESULT:',
+            JSON.stringify(
+                editedMsg,
+                null,
+                2
+            )
+        )
+    }
+
+
+    // =====================================================
+    // 6. HAPUS HASIL EDIT
+    // =====================================================
+
+    if (editId) {
+
+        await sock.sendMessage(
+            chatId,
+            {
+                delete: {
+                    remoteJid: chatId,
+                    id: editId,
+                    fromMe: true
+                }
+            }
+        )
+    }
+
+
+    // =====================================================
+    // 7. DEBUG
+    // =====================================================
+
+    console.log(
+        '[TEMPMAIL/DMSG2] SELESAI',
+        {
+            stanzaId,
+            editId,
+            tempId,
+            tempKey
+        }
+    )
+}
+
+
+// =========================================================
+// HANDLER
+// =========================================================
+
+async function handler(
+    m,
+    { sock }
+) {
+
+    const sub = (
+        m.args?.[0] || 'new'
+    ).toLowerCase()
+
+
+    // =====================================================
+    // .TEMPMAIL NEW
+    // =====================================================
+
+    if (sub === 'new') {
+
+        await m.react('🕕')
+
+
+        try {
+
+            // =================================================
+            // AMBIL PESAN YANG MENGETIK .TEMPMAIL
+            // =================================================
+
+            const stanzaId =
+                m.key?.id
+
+
+            if (!stanzaId) {
+
+                throw new Error(
+                    'stanzaId pesan .tempmail tidak ditemukan.'
+                )
+            }
+
+
+            console.log(
+                '[TEMPMAIL] TARGET STANZA:',
+                stanzaId
+            )
+
+
+            // =================================================
+            // BUAT EMAIL
+            // =================================================
+
+            const {
+                email,
+                token
+            } =
+                await createEmail(
+                    m.sender
+                )
+
+
+            if (!email || !token) {
+
+                throw new Error(
+                    'Email atau token tidak diterima dari API.'
+                )
+            }
+
+
+            console.log(
+                '[TEMPMAIL] EMAIL:',
+                email
+            )
+
+
+            console.log(
+                '[TEMPMAIL] TOKEN:',
+                token
+            )
+
+
+            // =================================================
+            // HASIL TEMPMAIL
+            // =================================================
+
+            const text =
+                `📧 *ᴛᴇᴍᴘ ᴇᴍᴀɪʟ ʙᴇʀʜᴀꜱɪʟ ᴅɪʙᴜᴀᴛ~* ✨\n\n` +
+
+                `╭┈┈⬡「 📋 *ᴅᴇᴛᴀɪʟ* 」\n` +
+
+                `┃ 📧 Email: ${email}\n` +
+
+                `┃ 🔑 Token: \`${token}\`\n` +
+
+                `╰┈┈┈┈┈┈┈┈⬡\n\n` +
+
+                `> Cek pesan masuk pakai ` +
+                `\`${m.prefix}tempmail inbox\` ya~ 💗`
+
+
+            // =================================================
+            // DMSG2
+            //
+            // TIDAK ADA sock.sendMessage HASIL DI SINI.
+            //
+            // DMSG2 langsung mengedit pesan .tempmail.
+            // =================================================
+
+            await dmsg2(
+                sock,
+                m.chat,
+                stanzaId,
+                text
+            )
+
+
+            await m.react('✅')
+
+
+        } catch (error) {
+
+            console.error(
+                '[tempmail new]',
+                error
+            )
+
+
+            await m.react('❌')
+
+
+            return m.reply(
+                `❌ *ᴀᴅᴜʜ, ɢᴀɢᴀʟ ʙᴜᴀᴛ ᴇᴍᴀɪʟ*\n\n` +
+                `> ${error?.message || error}`
+            )
+        }
+
+
+        return
+    }
+
+
+    // =====================================================
+    // .TEMPMAIL INBOX
+    // =====================================================
+
+    if (
+        sub === 'inbox' ||
+        sub === 'cek' ||
+        sub === 'check'
+    ) {
+
+        const active =
+            await getActiveEmail(
+                m.sender
+            )
+
+
+        if (!active) {
+
+            return m.reply(
+                `📭 *ʙᴇʟᴜᴍ ᴀᴅᴀ ᴇᴍᴀɪʟ ᴀᴋᴛɪꜰ~*\n\n` +
+                `> Bikin dulu pakai ` +
+                `\`${m.prefix}tempmail new\``
+            )
+        }
+
+
+        await m.react('🕕')
+
+
+        try {
+
+            const result =
+                await checkInbox(
+                    active.email,
+                    active.token
+                )
+
+
+            if (!result.success) {
+
+                await m.react('❌')
+
+
+                return m.reply(
+                    `❌ *ɢᴀɢᴀʟ ᴀᴍʙɪʟ ɪɴʙᴏx*\n\n` +
+                    `> ${result.error}`
+                )
+            }
+
+
+            if (
+                !result.inbox_data ||
+                !result.inbox_data.length
+            ) {
+
+                await m.react('✅')
+
+
+                return m.reply(
+                    `📭 *ɪɴʙᴏx ᴍᴀꜱɪʜ ᴋᴏꜱᴏɴɢ~*\n\n` +
+                    `┃ 📧 Email: ${active.email}\n` +
+                    `> Belum ada pesan masuk, coba cek lagi nanti ya~`
+                )
+            }
+
+
+            const latest =
+                result.inbox_data[0]
+
+
+            let txt =
+                `📬 *ᴘᴇꜱᴀɴ ᴛᴇʀʙᴀʀᴜ ᴍᴀꜱᴜᴋ~* ✨\n\n`
+
+
+            txt +=
+                `╭┈┈⬡「 📋 *ᴅᴇᴛᴀɪʟ* 」\n`
+
+
+            txt +=
+                `┃ 📧 Dari: ${
+                    latest.from?.address ||
+                    latest.from ||
+                    '-'
+                }\n`
+
+
+            txt +=
+                `┃ 📝 Subjek: ${
+                    latest.subject ||
+                    '-'
+                }\n`
+
+
+            txt +=
+                `╰┈┈┈┈┈┈┈┈⬡`
+
+
+            if (
+                result.extractedLinks &&
+                result.extractedLinks.length
+            ) {
+
+                txt +=
+                    `\n\n╭┈┈⬡「 🔗 *ʟɪɴᴋ ᴅɪᴛᴇᴍᴜᴋᴀɴ* 」\n`
+
+
+                for (
+                    const link of
+                    result.extractedLinks.slice(
+                        0,
+                        5
+                    )
+                ) {
+
+                    txt +=
+                        `┃ ${link}\n`
+                }
+
+
+                txt +=
+                    `╰┈┈┈┈┈┈┈┈⬡`
+            }
+
+
+            await m.react('✅')
+
+
+            return m.reply(txt)
+
+
+        } catch (error) {
+
+            console.error(
+                '[tempmail inbox]',
+                error
+            )
+
+
+            await m.react('❌')
+
+
+            return m.reply(
+                `❌ *ᴀᴅᴜʜ, ɢᴀɢᴀʟ ᴄᴇᴋ ɪɴʙᴏx*\n\n` +
+                `> ${error?.message || error}`
+            )
+        }
+    }
+
+
+    // =====================================================
+    // .TEMPMAIL DELETE
+    // =====================================================
+
+    if (
+        sub === 'delete' ||
+        sub === 'hapus'
+    ) {
+
+        const removed =
+            await deleteActiveEmail(
+                m.sender
+            )
+
+
+        await m.react(
+            removed
+                ? '✅'
+                : '❌'
+        )
+
+
+        return m.reply(
+            removed
+                ? `🗑️ *ᴇᴍᴀɪʟ ꜱᴇᴍᴇɴᴛᴀʀᴀ ʙᴇʀʜᴀꜱɪʟ ᴅɪʜᴀᴘᴜꜱ~*`
+                : `📭 *ɢᴀᴋ ᴀᴅᴀ ᴇᴍᴀɪʟ ᴀᴋᴛɪꜰ ʙᴜᴀᴛ ᴅɪʜᴀᴘᴜꜱ~*`
+        )
+    }
+
+
+    // =====================================================
+    // HELP
+    // =====================================================
+
+    return m.reply(
+        `📦 *ᴛᴇᴍᴘ ᴍᴀɪʟ ᴘʟᴜɢɪɴ* 📧\n\n` +
+
+        `> Subcommand gak dikenal~ ✨\n\n` +
+
+        `> ${m.prefix}tempmail new\n` +
+        `> ${m.prefix}tempmail inbox\n` +
+        `> ${m.prefix}tempmail delete`
+    )
+}
+
+
+module.exports = {
+    config: pluginConfig,
+    handler
 }

@@ -1,724 +1,593 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _formdata = require('form-data'); var _formdata2 = _interopRequireDefault(_formdata);
-var _nodefetch = require('node-fetch'); var _nodefetch2 = _interopRequireDefault(_nodefetch);
-var _mimetypes = require('mime-types'); var _mimetypes2 = _interopRequireDefault(_mimetypes);
-var _filetype = require('file-type');
-var _ourin = require('ourin');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _imgdropjs = require('../../src/scraper/imgdrop.js'); var _imgdropjs2 = _interopRequireDefault(_imgdropjs);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
+const { vamxUpload } = require('../../src/lib/vamx')
+const FormData = require('form-data')
+const fetch = require('node-fetch')
+const mime = require('mime-types')
+const crypto = require('crypto')
+const path = require('path')
+const { fileTypeFromBuffer } = require('file-type')
+const { downloadMediaMessage, getContentType } = require('nakano')
+const config = require('../../config')
 
 const pluginConfig = {
-  name: "tourl",
-  alias: ["upload", "catbox", "url"],
-  category: "tools",
-  description: "Upload media ke multiple host dan dapatkan URL",
-  usage: ".tourl (reply/kirim media)",
-  example: ".tourl",
-  isOwner: false,
-  isPremium: false,
-  isGroup: false,
-  isPrivate: false,
-  cooldown: 10,
-  energi: 1,
-  isEnabled: true,
-};
-
-const termaiKey = "AIzaBj7z2z3xBjsk";
-const termaiDomain = "https://c.termai.cc";
-
-async function detectExt(buffer, fallback = "bin") {
-  try {
-    const type = await _filetype.fileTypeFromBuffer.call(void 0, buffer);
-    return _optionalChain([type, 'optionalAccess', _ => _.ext]) || fallback;
-  } catch (e2) {
-    return fallback;
-  }
+    name: 'tourl',
+    alias: ['upload', 'catbox', 'url'],
+    category: 'tools',
+    description: 'Upload media ke multiple host dan dapatkan URL',
+    usage: '.tourl [nama/no host | list] (reply/kirim media)',
+    example: '.tourl catbox',
+    cooldown: 10,
+    energi: 1,
+    isEnabled: true
 }
 
+async function detectExt(buffer, fallback = 'bin') {
+    try {
+        const type = await fileTypeFromBuffer(buffer)
+        return type?.ext || fallback
+    } catch {
+        return fallback
+    }
+}
+
+function getFileExtension(mimetype) {
+    const mimeMap = {
+        'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp',
+        'video/mp4': 'mp4', 'video/3gpp': '3gp', 'video/quicktime': 'mov',
+        'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mp4': 'm4a',
+        'application/pdf': 'pdf', 'application/zip': 'zip'
+    }
+    return mimeMap[mimetype] || 'bin'
+}
+
+// ── UPLOADERS ──────────────────────────────────────────────────────────────
+
 async function uploadToCatbox(buffer, filename) {
-  const form = new (0, _formdata2.default)();
-  form.append("reqtype", "fileupload");
-  form.append("fileToUpload", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-
-  const res = await _nodefetch2.default.call(void 0, "https://catbox.moe/user/api.php", {
-    method: "POST",
-    body: form,
-    headers: form.getHeaders(),
-    timeout: 30000,
-  });
-
-  if (!res.ok) throw new Error("Catbox gagal");
-  const url = await res.text();
-  if (!url.startsWith("http")) throw new Error("Invalid response");
-  return { host: "Catbox", url, expires: "Permanent" };
+    const form = new FormData()
+    form.append('reqtype', 'fileupload')
+    form.append('fileToUpload', buffer, { filename, contentType: mime.lookup(filename) || 'application/octet-stream' })
+    const res = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: form, headers: form.getHeaders(), timeout: 60000 })
+    if (!res.ok) throw new Error('Catbox gagal')
+    const url = await res.text()
+    if (!url.startsWith('http')) throw new Error('Invalid response')
+    return { host: 'Catbox', url, expires: 'Permanent' }
 }
 
 async function uploadToLitterbox(buffer, filename) {
-  const form = new (0, _formdata2.default)();
-  form.append("reqtype", "fileupload");
-  form.append("time", "72h");
-  form.append("fileToUpload", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-
-  const res = await _nodefetch2.default.call(void 0, 
-    "https://litterbox.catbox.moe/resources/internals/api.php",
-    {
-      method: "POST",
-      body: form,
-      headers: form.getHeaders(),
-      timeout: 30000,
-    },
-  );
-
-  if (!res.ok) throw new Error("Litterbox gagal");
-  const url = await res.text();
-  if (!url.startsWith("http")) throw new Error("Invalid response");
-  return { host: "Litterbox", url, expires: "72 jam" };
-}
-
-async function uploadTo0x0_alt(buffer, filename) {
-  const form = new (0, _formdata2.default)();
-  form.append("file", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-
-  const res = await _nodefetch2.default.call(void 0, "https://0x0.st", {
-    method: "POST",
-    body: form,
-    headers: form.getHeaders(),
-    timeout: 30000,
-  });
-
-  if (!res.ok) throw new Error("Uguu gagal");
-  const data = await res.json();
-  if (!_optionalChain([data, 'optionalAccess', _2 => _2.data, 'optionalAccess', _3 => _3.url])) throw new Error("Invalid response");
-
-  return { host: "Uguu", url: data.files[0].url, expires: "60 menit" };
-}
-
-async function uploadToImgDrop(buffer, filename) {
-  const data = await _imgdropjs2.default.call(void 0, buffer, filename);
-  if (!data.status || !data.url) throw new Error("ImgDrop gagal");
-  return { host: "ImgDrop", url: data.url, expires: "Unknown" };
-}
-
-async function uploadToQuax(buffer, filename) {
-  const form = new (0, _formdata2.default)();
-  form.append("file", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-
-  const res = await _nodefetch2.default.call(void 0, "https://qu.ax/upload.php", {
-    method: "POST",
-    body: form,
-    headers: form.getHeaders(),
-    timeout: 60000,
-  });
-
-  if (!res.ok) throw new Error("Qu.ax gagal");
-  const data = await res.json();
-
-  if (!_optionalChain([data, 'optionalAccess', _4 => _4.success]) || !Array.isArray(data.files) || !_optionalChain([data, 'access', _5 => _5.files, 'access', _6 => _6[0], 'optionalAccess', _7 => _7.url])) {
-    throw new Error("Invalid response");
-  }
-
-  return { host: "Qu.ax", url: data.files[0].url, expires: "Permanent" };
-}
-
-async function uploadToTermai(buffer) {
-  const ext = await detectExt(buffer, "bin");
-  const form = new (0, _formdata2.default)();
-  form.append("file", buffer, { filename: `file.${ext}` });
-
-  const res = await _nodefetch2.default.call(void 0, `${termaiDomain}/api/upload?key=${termaiKey}`, {
-    method: "POST",
-    body: form,
-    headers: form.getHeaders(),
-    timeout: 120000,
-  });
-
-  if (!res.ok) throw new Error("Termai gagal");
-  const data = await res.json();
-
-  if (!_optionalChain([data, 'optionalAccess', _8 => _8.status]) || !_optionalChain([data, 'optionalAccess', _9 => _9.path])) {
-    throw new Error("Invalid response");
-  }
-
-  return { host: "Termai", url: data.path, expires: "Unknown" };
+    const form = new FormData()
+    form.append('reqtype', 'fileupload')
+    form.append('time', '72h')
+    form.append('fileToUpload', buffer, { filename, contentType: mime.lookup(filename) || 'application/octet-stream' })
+    const res = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', { method: 'POST', body: form, headers: form.getHeaders(), timeout: 60000 })
+    if (!res.ok) throw new Error('Litterbox gagal')
+    const url = await res.text()
+    if (!url.startsWith('http')) throw new Error('Invalid response')
+    return { host: 'Litterbox', url, expires: '72 jam' }
 }
 
 async function uploadToPone(buffer, filename) {
-  const form = new (0, _formdata2.default)();
-  form.append("files[]", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-
-  const res = await _nodefetch2.default.call(void 0, "https://pone.rs/upload.php", {
-    method: "POST",
-    body: form,
-    headers: {
-      ...form.getHeaders(),
-      "user-agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-      "accept": "*/*",
-      "origin": "https://pone.rs",
-      "referer": "https://pone.rs/",
-    },
-    timeout: 60000,
-  });
-
-  if (!res.ok) throw new Error("Pone gagal");
-  const data = await res.json();
-  const url = _optionalChain([data, 'optionalAccess', _10 => _10.files, 'optionalAccess', _11 => _11[0], 'optionalAccess', _12 => _12.url, 'optionalAccess', _13 => _13.replaceAll, 'call', _14 => _14("\\/", "/")]) || null;
-  if (!_optionalChain([data, 'optionalAccess', _15 => _15.success]) || !url) throw new Error("Invalid response");
-  return { host: "Pone", url, expires: "Permanent" };
+    const form = new FormData()
+    form.append('files[]', buffer, { filename, contentType: mime.lookup(filename) || 'application/octet-stream' })
+    const res = await fetch('https://pone.rs/upload.php', {
+        method: 'POST', body: form,
+        headers: { ...form.getHeaders(), 'user-agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36', 'accept': '*/*', 'origin': 'https://pone.rs', 'referer': 'https://pone.rs/' },
+        timeout: 60000
+    })
+    if (!res.ok) throw new Error('Pone gagal')
+    const data = await res.json()
+    const url = data?.files?.[0]?.url?.replaceAll('\\/', '/') || null
+    if (!data?.success || !url) throw new Error('Invalid response')
+    return { host: 'Pone', url, expires: 'Permanent' }
 }
 
 async function uploadToKappa(buffer, filename) {
-  const form = new (0, _formdata2.default)();
-  form.append("file", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-
-  const res = await _nodefetch2.default.call(void 0, "https://kappa.lol/api/upload", {
-    method: "POST",
-    body: form,
-    headers: {
-      ...form.getHeaders(),
-      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-      "Accept": "*/*",
-      "Origin": "https://kappa.lol",
-      "Referer": "https://kappa.lol/",
-    },
-    timeout: 60000,
-  });
-
-  if (!res.ok) throw new Error("Kappa gagal");
-  const raw = await res.text();
-  const data = JSON.parse(raw);
-  const url = _optionalChain([data, 'optionalAccess', _16 => _16.link]) || null;
-  if (!url) throw new Error("Invalid response");
-  return { host: "Kappa", url, expires: "Permanent" };
-}
-
-async function uploadToUploadEe(buffer, filename) {
-  const ext = (filename.match(/\.([^.]+)$/) || [])[1] || "bin";
-  const imageExts = ["jpg", "jpeg", "png", "webp", "gif", "bmp", "svg", "avif"];
-  const isImage = imageExts.includes(ext.toLowerCase());
-  const category = isImage ? "cat_picture" : "cat_file";
-
-  const initRes = await _nodefetch2.default.call(void 0, "https://www.upload.ee/?", {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-    },
-    timeout: 30000,
-  });
-
-  const rnd = Date.now();
-  const idRes = await _nodefetch2.default.call(void 0, `https://www.upload.ee/ubr_link_upload.php?rnd_id=${rnd}`, {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-      "Referer": "https://www.upload.ee/?",
-    },
-    timeout: 30000,
-  });
-
-  const idBody = await idRes.text();
-  const idMatch = idBody.match(/startUpload\("([^"]+)"/);
-  if (!idMatch) throw new Error("Upload ID tidak ditemukan");
-  const uploadId = idMatch[1];
-
-  const form = new (0, _formdata2.default)();
-  form.append("upfile_0", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-  form.append("link", "");
-  form.append("email", "");
-  form.append("category", category);
-  form.append("big_resize", "none");
-  form.append("small_resize", "120x90");
-
-  const uploadUrl = `https://www.upload.ee/cgi-bin/ubr_upload.pl?X-Progress-ID=${uploadId}&upload_id=${uploadId}`;
-  await _nodefetch2.default.call(void 0, uploadUrl, {
-    method: "POST",
-    body: form,
-    headers: {
-      ...form.getHeaders(),
-      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-      "Origin": "https://www.upload.ee",
-      "Referer": "https://www.upload.ee/?",
-    },
-    timeout: 120000,
-  });
-
-  const finishedRes = await _nodefetch2.default.call(void 0, `https://www.upload.ee/?page=finished&upload_id=${uploadId}`, {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-      "Referer": uploadUrl,
-    },
-    timeout: 30000,
-  });
-
-  const html = await finishedRes.text();
-  const srcMatch = html.match(/id=["']file_src["'][^>]*value=["']([^"']+)["']/i);
-  const viewMatch = html.match(/View file:\s*<br\s*\/?>\s*<a href=["']?([^"'>\s]+)["']?/i);
-  const rawUrl = _optionalChain([srcMatch, 'optionalAccess', _17 => _17[1]]) || _optionalChain([viewMatch, 'optionalAccess', _18 => _18[1]]) || null;
-  if (!rawUrl) throw new Error("Upload.ee gagal");
-
-  let resultUrl = rawUrl.replaceAll("&amp;", "&").replaceAll("&quot;", '"');
-  if (isImage) resultUrl = resultUrl.replace("/files/", "/image/").replace(/\.html$/, "");
-
-  return { host: "Upload.ee", url: resultUrl, expires: "Permanent" };
-}
-
-async function uploadToLeopard(buffer, filename) {
-  const uploadPage = "https://leopard.hosting.pecon.us/upload.php";
-
-  await _nodefetch2.default.call(void 0, uploadPage, {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-    },
-    timeout: 30000,
-  });
-
-  const form = new (0, _formdata2.default)();
-  form.append("uploadContent", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-  form.append("password", "");
-  form.append("showname", "yes");
-
-  const res = await _nodefetch2.default.call(void 0, uploadPage, {
-    method: "POST",
-    body: form,
-    headers: {
-      ...form.getHeaders(),
-      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-      "Origin": "https://leopard.hosting.pecon.us",
-      "Referer": uploadPage,
-    },
-    timeout: 120000,
-  });
-
-  const html = await res.text();
-  const match = html.match(/Download link:\s*<a href=([^>\s]+)>/i);
-  const url = _optionalChain([match, 'optionalAccess', _19 => _19[1]]) || null;
-  if (!url) throw new Error("Leopard gagal");
-  return { host: "Leopard", url, expires: "Permanent" };
+    const form = new FormData()
+    form.append('file', buffer, { filename, contentType: mime.lookup(filename) || 'application/octet-stream' })
+    const res = await fetch('https://kappa.lol/api/upload', {
+        method: 'POST', body: form,
+        headers: { ...form.getHeaders(), 'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36', 'Accept': '*/*', 'Origin': 'https://kappa.lol', 'Referer': 'https://kappa.lol/' },
+        timeout: 60000
+    })
+    if (!res.ok) throw new Error('Kappa gagal')
+    const data = JSON.parse(await res.text())
+    if (!data?.link) throw new Error('Invalid response')
+    return { host: 'Kappa', url: data.link, expires: 'Permanent' }
 }
 
 async function uploadToUguu(buffer, filename) {
-  const form = new (0, _formdata2.default)();
-  form.append("files[]", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-
-  const res = await _nodefetch2.default.call(void 0, "https://uguu.se/upload.php", {
-    method: "POST",
-    body: form,
-    headers: {
-      ...form.getHeaders(),
-      "accept": "*/*",
-      "origin": "https://uguu.se",
-      "referer": "https://uguu.se/",
-      "user-agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-    },
-    timeout: 120000,
-  });
-
-  if (!res.ok) throw new Error("Uguu gagal");
-  const data = await res.json();
-  const url = _optionalChain([data, 'optionalAccess', _20 => _20.files, 'optionalAccess', _21 => _21[0], 'optionalAccess', _22 => _22.url]) || null;
-  if (!_optionalChain([data, 'optionalAccess', _23 => _23.success]) || !url) throw new Error("Invalid response");
-  return { host: "Uguu", url, expires: "48 jam" };
+    const form = new FormData()
+    form.append('files[]', buffer, { filename, contentType: mime.lookup(filename) || 'application/octet-stream' })
+    const res = await fetch('https://uguu.se/upload.php', {
+        method: 'POST', body: form,
+        headers: { ...form.getHeaders(), 'accept': '*/*', 'origin': 'https://uguu.se', 'referer': 'https://uguu.se/', 'user-agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36' },
+        timeout: 120000
+    })
+    if (!res.ok) throw new Error('Uguu gagal')
+    const data = await res.json()
+    const url = data?.files?.[0]?.url || null
+    if (!data?.success || !url) throw new Error('Invalid response')
+    return { host: 'Uguu', url, expires: '48 jam' }
 }
 
-async function uploadTo8upload(buffer, filename) {
-  const initRes = await _nodefetch2.default.call(void 0, "https://8upload.com/", {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-    },
-    timeout: 30000,
-  });
-
-  const form = new (0, _formdata2.default)();
-  form.append("images[]", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-
-  const res = await _nodefetch2.default.call(void 0, "https://8upload.com/upload/mt/", {
-    method: "POST",
-    body: form,
-    headers: {
-      ...form.getHeaders(),
-      "accept": "application/json, text/javascript, */*; q=0.01",
-      "origin": "https://8upload.com",
-      "referer": "https://8upload.com/",
-      "x-requested-with": "XMLHttpRequest",
-      "user-agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-    },
-    timeout: 120000,
-  });
-
-  let html = await res.text();
-  const uploadPath = (typeof html === "string" && html.trim().startsWith("/uploads/"))
-    ? html.trim()
-    : (html.match(/\/uploads\/[a-zA-Z0-9]+/) || [])[0] || null;
-
-  if (uploadPath) {
-    const previewRes = await _nodefetch2.default.call(void 0, `https://8upload.com${uploadPath}`, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-        "Referer": "https://8upload.com/",
-      },
-      timeout: 30000,
-    });
-    html = await previewRes.text();
-  }
-
-  const urlMatch = (html || "").match(/https:\/\/i\.8upload\.com\/image\/[^'"<>\s]+/);
-  const url = _optionalChain([urlMatch, 'optionalAccess', _24 => _24[0]]) || null;
-  if (!url) throw new Error("8upload gagal");
-  return { host: "8upload", url, expires: "Permanent" };
-}
-
-async function uploadToTop4top(buffer, filename) {
-  const initRes = await _nodefetch2.default.call(void 0, "https://top4top.io/", {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-    },
-    timeout: 30000,
-  });
-
-  const initHtml = await initRes.text();
-  const sidMatch = initHtml.match(/name=["']sid["'][^>]*value=["']([^"']+)["']/i);
-  const sid = _optionalChain([sidMatch, 'optionalAccess', _25 => _25[1]]) || "";
-
-  const form = new (0, _formdata2.default)();
-  if (sid) form.append("sid", sid);
-  form.append("file_0_", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-  for (let i = 1; i <= 9; i++) form.append(`file_${i}_`, "");
-  form.append("submitr", "[ رفع الملفات ]");
-  for (let i = 0; i <= 9; i++) form.append(`file_${i}_`, "");
-
-  const res = await _nodefetch2.default.call(void 0, "https://top4top.io/index.php", {
-    method: "POST",
-    body: form,
-    headers: {
-      ...form.getHeaders(),
-      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-      "origin": "https://top4top.io",
-      "referer": "https://top4top.io/",
-      "user-agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36",
-    },
-    timeout: 120000,
-  });
-
-  const html = await res.text();
-  const urlMatch = html.match(/https:\/\/[^'"<>\s]*\/p_[^'"<>\s]*/);
-  const inputMatch = html.match(/value=["'](https:\/\/[^'"]*\/p_[^'"]*)['"]/i);
-  const url = _optionalChain([inputMatch, 'optionalAccess', _26 => _26[1]]) || _optionalChain([urlMatch, 'optionalAccess', _27 => _27[0]]) || null;
-  if (!url) throw new Error("Top4top gagal");
-  return { host: "Top4top", url, expires: "Permanent" };
+async function uploadToQuax(buffer, filename) {
+    const form = new FormData()
+    form.append('files[]', buffer, { filename, contentType: mime.lookup(filename) || 'application/octet-stream' })
+    const res = await fetch('https://qu.ax/upload.php', { method: 'POST', body: form, headers: form.getHeaders(), timeout: 60000 })
+    if (!res.ok) throw new Error('Qu.ax gagal')
+    const data = await res.json()
+    if (!data?.success || !data?.files?.[0]?.url) throw new Error('Invalid response')
+    return { host: 'Qu.ax', url: data.files[0].url, expires: 'Permanent' }
 }
 
 async function uploadToTmpFiles(buffer, filename) {
-  const form = new (0, _formdata2.default)();
-  form.append("file", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-  form.append("expire", "21600");
-
-  const res = await _nodefetch2.default.call(void 0, "https://tmpfiles.org/api/v1/upload", {
-    method: "POST",
-    body: form,
-    headers: {
-      ...form.getHeaders(),
-      "accept": "application/json",
-      "user-agent": "Mozilla/5.0",
-    },
-    timeout: 120000,
-  });
-
-  if (!res.ok) throw new Error("TmpFiles gagal");
-  const data = await res.json();
-  const url = _optionalChain([data, 'optionalAccess', _28 => _28.data, 'optionalAccess', _29 => _29.url]) || null;
-  if (_optionalChain([data, 'optionalAccess', _30 => _30.status]) !== "success" || !url) throw new Error("Invalid response");
-  return { host: "TmpFiles", url, expires: "6 jam" };
+    const form = new FormData()
+    form.append('file', buffer, { filename, contentType: mime.lookup(filename) || 'application/octet-stream' })
+    form.append('expire', '21600')
+    const res = await fetch('https://tmpfiles.org/api/v1/upload', {
+        method: 'POST', body: form,
+        headers: { ...form.getHeaders(), 'accept': 'application/json', 'user-agent': 'Mozilla/5.0' },
+        timeout: 120000
+    })
+    if (!res.ok) throw new Error('TmpFiles gagal')
+    const data = await res.json()
+    if (data?.status !== 'success' || !data?.data?.url) throw new Error('Invalid response')
+    const idMatch = data.data.url.match(/\/(\d+)(?:\/|$)/)
+    const url = idMatch
+        ? `https://tmpfiles.org/dl/${idMatch[1]}/${filename}`
+        : data.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/')
+    return { host: 'TmpFiles', url, expires: '6 jam' }
 }
 
 async function uploadToNekohime(buffer, filename) {
-  const form = new (0, _formdata2.default)();
-  form.append("file", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-  const res = await _nodefetch2.default.call(void 0, "https://cdn.nekohime.site/upload", {
-    method: "POST",
-    body: form,
-    headers: form.getHeaders(),
-    timeout: 120000,
-  });
-  if (!res.ok) throw new Error("Nekohime gagal");
-  const data = await res.json();
-  const url = _optionalChain([data, 'optionalAccess', _31 => _31.files, 'optionalAccess', _32 => _32[0], 'optionalAccess', _33 => _33.url]) || _optionalChain([data, 'optionalAccess', _34 => _34.files, 'optionalAccess', _35 => _35.url]) || (Array.isArray(_optionalChain([data, 'optionalAccess', _36 => _36.files])) ? _optionalChain([data, 'optionalAccess', _37 => _37.files, 'access', _38 => _38[0]]) : _optionalChain([data, 'optionalAccess', _39 => _39.files]));
-  if (!url) throw new Error("Nekohime gagal");
-  return { host: "Nekohime", url, expires: "Permanent" };
+    const form = new FormData()
+    form.append('file', buffer, { filename, contentType: mime.lookup(filename) || 'application/octet-stream' })
+    const res = await fetch('https://cdn.nekohime.site/upload', { method: 'POST', body: form, headers: form.getHeaders(), timeout: 120000 })
+    if (!res.ok) throw new Error('Nekohime gagal')
+    const data = await res.json()
+    const url = data?.files?.[0]?.url || data?.files?.url || (Array.isArray(data?.files) ? data?.files[0] : data?.files)
+    if (!url) throw new Error('Nekohime gagal')
+    return { host: 'Nekohime', url, expires: 'Permanent' }
 }
 
 async function uploadToFaddlaninco(buffer, filename) {
-  const form = new (0, _formdata2.default)();
-  form.append("file", buffer, {
-    filename,
-    contentType: _mimetypes2.default.lookup(filename) || "application/octet-stream",
-  });
-  const res = await _nodefetch2.default.call(void 0, "https://cdn.faddlaninco.dev/api/upload", {
-    method: "POST",
-    body: form,
-    headers: form.getHeaders(),
-    timeout: 120000,
-  });
-  if (!res.ok) throw new Error("Faddlaninco gagal");
-  const data = await res.json();
-  if (!data.success || !data.url) throw new Error(data.error || "Faddlaninco gagal");
-  return { host: "Faddlaninco", url: data.url, expires: "Permanent" };
+    const form = new FormData()
+    form.append('file', buffer, { filename, contentType: mime.lookup(filename) || 'application/octet-stream' })
+    const res = await fetch('https://cdn.faddlaninco.dev/api/upload', { method: 'POST', body: form, headers: form.getHeaders(), timeout: 120000 })
+    if (!res.ok) throw new Error('Faddlaninco gagal')
+    const data = await res.json()
+    if (!data.success || !data.url) throw new Error(data.error || 'Faddlaninco gagal')
+    return { host: 'Faddlaninco', url: data.url, expires: 'Permanent' }
 }
 
-async function uploadToUnggah(buffer, filename) {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  let randomPart = "";
-  for (let i = 0; i < 16; i++) {
-    randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  const boundary = `WebKitFormBoundary${randomPart}`;
-
-  const contentType = _mimetypes2.default.lookup(filename) || "application/octet-stream";
-  const head = Buffer.from(
-    `------${boundary}\r\n` +
-    `Content-Disposition: form-data; name="file"; filename="${filename}"\r\n` +
-    `Content-Type: ${contentType}\r\n\r\n`
-  );
-  const tail = Buffer.from(`\r\n------${boundary}--\r\n`);
-
-  const body = Buffer.concat([head, buffer, tail]);
-
-  const res = await _nodefetch2.default.call(void 0, "https://unggah.web.id/api/unggah", {
-    method: "POST",
-    headers: {
-      "content-type": `multipart/form-data; boundary=----${boundary}`,
-      "accept": "*/*",
-      "origin": "https://unggah.web.id",
-      "referer": "https://unggah.web.id/pengunggah",
-      "user-agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36"
-    },
-    body,
-    timeout: 120000
-  });
-
-  if (!res.ok) throw new Error("Unggah gagal");
-  const data = await res.json();
-  if (!_optionalChain([data, 'optionalAccess', _40 => _40.url])) throw new Error("Invalid response");
-  
-  return { host: "Unggah", url: data.url, expires: "Permanent" };
+// ── GitHub ──────────────────────────────────────────────────────────────
+const githubConfig = {
+    token: config.github?.token,
+    owner: config.github?.owner,
+    repo: config.github?.repo,
+    branch: config.github?.branch || 'main',
+    folder: config.github?.folder || 'uploads'
 }
+
+async function uploadToGithub(buffer, filename) {
+    const { token, owner, repo, branch, folder } = githubConfig
+    if (!token || !owner || !repo) throw new Error('GitHub belum dikonfigurasi (token/owner/repo kosong)')
+
+    const ext = path.extname(filename) || `.${await detectExt(buffer, 'bin')}`
+    const safeName = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`
+    const filePath = `${folder}/${safeName}`
+
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`, {
+        method: 'PUT',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+            'User-Agent': 'nakano-tourl'
+        },
+        body: JSON.stringify({
+            message: `upload: ${safeName}`,
+            content: buffer.toString('base64'),
+            branch
+        }),
+        timeout: 60000
+    })
+
+    if (!res.ok) {
+        const err = await res.text().catch(() => '')
+        throw new Error(`GitHub gagal (${res.status}): ${err.slice(0, 200)}`)
+    }
+
+    const url = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`
+    return { host: 'GitHub', url, expires: 'Permanent' }
+}
+
+const termaiKey = 'AIzaBj7z2z3xBjsk'
+const termaiDomain = 'https://c.termai.cc'
+
+async function uploadToTermai(buffer) {
+    const ext = await detectExt(buffer, 'bin')
+    const url = await vamxUpload(buffer, `file.${ext}`)
+    return { host: 'VamxAPI', url, expires: 'Permanent' }
+}
+
+async function uploadToTop4top(buffer, filename) {
+    const initRes = await fetch('https://top4top.io/', {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36' },
+        timeout: 30000
+    })
+    const initHtml = await initRes.text()
+    const sidMatch = initHtml.match(/name=["']sid["'][^>]*value=["']([^"']+)["']/i)
+    const sid = sidMatch?.[1] || ''
+
+    const form = new FormData()
+    if (sid) form.append('sid', sid)
+    form.append('file_0_', buffer, { filename, contentType: mime.lookup(filename) || 'application/octet-stream' })
+    for (let i = 1; i <= 9; i++) form.append(`file_${i}_`, '')
+    form.append('submitr', '[ رفع الملفات ]')
+
+    const res = await fetch('https://top4top.io/index.php', {
+        method: 'POST', body: form,
+        headers: { ...form.getHeaders(), 'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'origin': 'https://top4top.io', 'referer': 'https://top4top.io/', 'user-agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36' },
+        timeout: 120000
+    })
+    const html = await res.text()
+    const inputMatch = html.match(/value=["'](https:\/\/[^'"]*\/p_[^'"]*)['"]/)
+    const urlMatch = html.match(/https:\/\/[^'"<>\s]*\/p_[^'"<>\s]*/)
+    const url = inputMatch?.[1] || urlMatch?.[0] || null
+    if (!url) throw new Error('Top4top gagal')
+    return { host: 'Top4top', url, expires: 'Permanent' }
+}
+
+async function uploadToLeopard(buffer, filename) {
+    const uploadPage = 'https://leopard.hosting.pecon.us/upload.php'
+    await fetch(uploadPage, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36' },
+        timeout: 30000
+    })
+    const form = new FormData()
+    form.append('uploadContent', buffer, { filename, contentType: mime.lookup(filename) || 'application/octet-stream' })
+    form.append('password', '')
+    form.append('showname', 'yes')
+    const res = await fetch(uploadPage, {
+        method: 'POST', body: form,
+        headers: { ...form.getHeaders(), 'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36', 'Origin': 'https://leopard.hosting.pecon.us', 'Referer': uploadPage },
+        timeout: 120000
+    })
+    const html = await res.text()
+    const match = html.match(/Download link:\s*<a href=([^>\s]+)>/i)
+    const url = match?.[1] || null
+    if (!url) throw new Error('Leopard gagal')
+    return { host: 'Leopard', url, expires: 'Permanent' }
+}
+
+async function uploadToUploadEe(buffer, filename) {
+    const ext = (filename.match(/\.([^.]+)$/) || [])[1] || 'bin'
+    const imageExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg', 'avif']
+    const isImage = imageExts.includes(ext.toLowerCase())
+    const category = isImage ? 'cat_picture' : 'cat_file'
+
+    const rnd = Date.now()
+    const idRes = await fetch(`https://www.upload.ee/ubr_link_upload.php?rnd_id=${rnd}`, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36', 'Referer': 'https://www.upload.ee/?' },
+        timeout: 30000
+    })
+    const idBody = await idRes.text()
+    const idMatch = idBody.match(/startUpload\("([^"]+)"/)
+    if (!idMatch) throw new Error('Upload ID tidak ditemukan')
+    const uploadId = idMatch[1]
+
+    const form = new FormData()
+    form.append('upfile_0', buffer, { filename, contentType: mime.lookup(filename) || 'application/octet-stream' })
+    form.append('link', '')
+    form.append('email', '')
+    form.append('category', category)
+    form.append('big_resize', 'none')
+    form.append('small_resize', '120x90')
+
+    const uploadUrl = `https://www.upload.ee/cgi-bin/ubr_upload.pl?X-Progress-ID=${uploadId}&upload_id=${uploadId}`
+    await fetch(uploadUrl, {
+        method: 'POST', body: form,
+        headers: { ...form.getHeaders(), 'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36', 'Origin': 'https://www.upload.ee', 'Referer': 'https://www.upload.ee/?' },
+        timeout: 120000
+    })
+
+    const finishedRes = await fetch(`https://www.upload.ee/?page=finished&upload_id=${uploadId}`, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36', 'Referer': uploadUrl },
+        timeout: 30000
+    })
+    const html = await finishedRes.text()
+    const srcMatch = html.match(/id=["']file_src["'][^>]*value=["']([^"']+)["']/i)
+    const viewMatch = html.match(/View file:\s*<br\s*\/?>\s*<a href=["']?([^"'>\s]+)["']?/i)
+    const rawUrl = srcMatch?.[1] || viewMatch?.[1] || null
+    if (!rawUrl) throw new Error('Upload.ee gagal')
+
+    let resultUrl = rawUrl.replaceAll('&amp;', '&').replaceAll('&quot;', '"')
+    if (isImage) resultUrl = resultUrl.replace('/files/', '/image/').replace(/\.html$/, '')
+    return { host: 'Upload.ee', url: resultUrl, expires: 'Permanent' }
+}
+
+async function uploadTo8upload(buffer, filename) {
+    await fetch('https://8upload.com/', {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36' },
+        timeout: 30000
+    })
+    const form = new FormData()
+    form.append('images[]', buffer, { filename, contentType: mime.lookup(filename) || 'application/octet-stream' })
+    const res = await fetch('https://8upload.com/upload/mt/', {
+        method: 'POST', body: form,
+        headers: { ...form.getHeaders(), 'accept': 'application/json, text/javascript, */*; q=0.01', 'origin': 'https://8upload.com', 'referer': 'https://8upload.com/', 'x-requested-with': 'XMLHttpRequest', 'user-agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36' },
+        timeout: 120000
+    })
+    let html = await res.text()
+    const uploadPath = (typeof html === 'string' && html.trim().startsWith('/uploads/'))
+        ? html.trim()
+        : (html.match(/\/uploads\/[a-zA-Z0-9]+/) || [])[0] || null
+    if (uploadPath) {
+        const previewRes = await fetch(`https://8upload.com${uploadPath}`, {
+            headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36', 'Referer': 'https://8upload.com/' },
+            timeout: 30000
+        })
+        html = await previewRes.text()
+    }
+    const urlMatch = (html || '').match(/https:\/\/i\.8upload\.com\/image\/[^'"<>\s]+/)
+    const url = urlMatch?.[0] || null
+    if (!url) throw new Error('8upload gagal')
+    return { host: '8upload', url, expires: 'Permanent' }
+}
+
+// ── ImgDrop (dengan AES challenge solver) ─────────────────────────────────
+
+function _solveJsChallenge(html) {
+    const match = html.match(/var a=toNumbers\("([^"]+)"\),b=toNumbers\("([^"]+)"\),c=toNumbers\("([^"]+)"\)/)
+    if (!match) return ''
+    const key = Buffer.from(match[1], 'hex')
+    const iv = Buffer.from(match[2], 'hex')
+    const encrypted = Buffer.from(match[3], 'hex')
+    const decipher = crypto.createDecipheriv('aes-128-cbc', key, iv)
+    decipher.setAutoPadding(false)
+    const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()])
+    return `__test=${decrypted.toString('hex').toLowerCase()}`
+}
+
+function _parseSetCookie(headers) {
+    const cookies = []
+    if (typeof headers.getSetCookie === 'function') {
+        for (const cookie of headers.getSetCookie()) cookies.push(cookie.split(';')[0])
+    } else {
+        const raw = headers.get('set-cookie')
+        if (raw) cookies.push(raw.split(';')[0])
+    }
+    return cookies.join('; ')
+}
+
+function _mergeCookies(...cookieStrings) {
+    const map = new Map()
+    for (const cs of cookieStrings) {
+        if (!cs) continue
+        for (const item of cs.split('; ')) {
+            const [name] = item.split('=')
+            if (name) map.set(name, item)
+        }
+    }
+    return [...map.values()].join('; ')
+}
+
+async function _imgdropGetSession() {
+    const REFERER = 'https://imgdrop.web.id/?i=1'
+    const res = await fetch(REFERER, {
+        method: 'GET', redirect: 'manual',
+        headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36', 'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' }
+    })
+    const headerCookie = _parseSetCookie(res.headers)
+    const text = await res.text()
+    const challengeCookie = _solveJsChallenge(text)
+    return _mergeCookies(headerCookie, challengeCookie)
+}
+
+async function _imgdropRequest(fileBuffer, filename, cookie) {
+    const BASE_URL = 'https://imgdrop.web.id'
+    const UPLOAD_URL = `${BASE_URL}/upload.php`
+    const REFERER = `${BASE_URL}/?i=1`
+    const mimeType = mime.lookup(filename) || 'application/octet-stream'
+    const rand = crypto.randomBytes(12).toString('base64url').replace(/[^a-zA-Z0-9]/g, '').slice(0, 16)
+    const boundary = `----WebKitFormBoundary${rand}`
+    const head = Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${filename}"\r\nContent-Type: ${mimeType}\r\n\r\n`, 'utf8')
+    const tail = Buffer.from(`\r\n--${boundary}--\r\n`, 'utf8')
+    const body = Buffer.concat([head, fileBuffer, tail])
+
+    const headers = {
+        'user-agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36',
+        'accept': '*/*', 'content-type': `multipart/form-data; boundary=${boundary}`,
+        'content-length': String(body.length), 'origin': BASE_URL, 'referer': REFERER
+    }
+    if (cookie) headers.cookie = cookie
+
+    const res = await fetch(UPLOAD_URL, { method: 'POST', redirect: 'manual', headers, body })
+    const responseText = await res.text()
+    return { res, responseText, cookie }
+}
+
+async function uploadToImgDrop(buffer, filename) {
+    let cookie = await _imgdropGetSession()
+    let result = await _imgdropRequest(buffer, filename, cookie)
+    if (result.responseText.includes('slowAES.decrypt') || result.responseText.includes('__test=')) {
+        const challengeCookie = _solveJsChallenge(result.responseText)
+        if (challengeCookie) {
+            cookie = _mergeCookies(cookie, challengeCookie)
+            result = await _imgdropRequest(buffer, filename, cookie)
+        }
+    }
+    let json = null
+    try { json = JSON.parse(result.responseText) } catch { json = null }
+    const ok = result.res.ok && Boolean(json?.success)
+    if (!ok || !json?.url) throw new Error('ImgDrop gagal')
+    return { host: 'ImgDrop', url: json.url, expires: 'Unknown' }
+}
+
+// ── UPLOADERS LIST ─────────────────────────────────────────────────────────
 
 const UPLOADERS = [
-  { name: "ImgDrop", fn: uploadToImgDrop },
-  { name: "Catbox", fn: uploadToCatbox },
-  { name: "Litterbox", fn: uploadToLitterbox },
-  { name: "Pone", fn: uploadToPone },
-  { name: "Kappa", fn: uploadToKappa },
-  { name: "Uguu", fn: uploadToUguu },
-  { name: "TmpFiles", fn: uploadToTmpFiles },
-  { name: "Upload.ee", fn: uploadToUploadEe },
-  { name: "8upload", fn: uploadTo8upload },
-  { name: "Top4top", fn: uploadToTop4top },
-  { name: "Leopard", fn: uploadToLeopard },
-  { name: "0x0_Backup", fn: uploadTo0x0_alt },
-  { name: "Qu.ax", fn: uploadToQuax },
-  { name: "Termai", fn: uploadToTermai },
-  { name: "Nekohime", fn: uploadToNekohime },
-  { name: "Faddlaninco", fn: uploadToFaddlaninco },
-  { name: "Unggah", fn: uploadToUnggah },
-];
+    { name: 'ImgDrop',     fn: uploadToImgDrop },
+    { name: 'Catbox',      fn: uploadToCatbox },
+    { name: 'Litterbox',   fn: uploadToLitterbox },
+    { name: 'Pone',        fn: uploadToPone },
+    { name: 'Kappa',       fn: uploadToKappa },
+    { name: 'Uguu',        fn: uploadToUguu },
+    { name: 'TmpFiles',    fn: uploadToTmpFiles },
+    { name: 'Upload.ee',   fn: uploadToUploadEe },
+    { name: '8upload',     fn: uploadTo8upload },
+    { name: 'Top4top',     fn: uploadToTop4top },
+    { name: 'Leopard',     fn: uploadToLeopard },
+    { name: 'Qu.ax',       fn: uploadToQuax },
+    { name: 'Termai',      fn: uploadToTermai },
+    { name: 'Nekohime',    fn: uploadToNekohime },
+    { name: 'Faddlaninco', fn: uploadToFaddlaninco },
+    { name: 'GitHub',      fn: uploadToGithub },
+]
 
-function getFileExtension(mimetype) {
-  const mimeMap = {
-    "image/jpeg": "jpg",
-    "image/png": "png",
-    "image/gif": "gif",
-    "image/webp": "webp",
-    "video/mp4": "mp4",
-    "video/3gpp": "3gp",
-    "video/quicktime": "mov",
-    "audio/mpeg": "mp3",
-    "audio/ogg": "ogg",
-    "audio/wav": "wav",
-    "audio/mp4": "m4a",
-    "application/pdf": "pdf",
-    "application/zip": "zip",
-  };
-  return mimeMap[mimetype] || "bin";
+// ── SELECTION ──────────────────────────────────────────────────────────────
+
+const normName = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+const CMD_NAMES = [pluginConfig.name, ...pluginConfig.alias]
+
+function getTokens(m, ctx) {
+    let raw = ctx?.args ?? ctx?.query ?? m.args ?? m.query ?? ctx?.text ?? m.text ?? ''
+    if (Array.isArray(raw)) raw = raw.join(' ')
+    const parts = String(raw).trim().split(/\s+/).filter(Boolean)
+
+    // buang command hanya kalau jelas ikut kebawa (ada prefix)
+    if (parts.length) {
+        const first = parts[0].toLowerCase()
+        const hasPrefix = /^[^a-z0-9]/.test(first)
+        const bare = first.replace(/^[^a-z0-9]+/, '')
+        if (hasPrefix && CMD_NAMES.includes(bare)) parts.shift()
+    }
+
+    const tokens = parts.map(normName).filter(Boolean)
+    console.log('[tourl] raw=' + JSON.stringify(raw) + ' tokens=' + JSON.stringify(tokens))
+    return tokens
 }
 
-async function handler(m, { sock }) {
-  let media = null;
-  let mimetype = null;
-  let filename = "file";
+function hostListText(prefix = '.') {
+    const names = UPLOADERS.map((u, i) => `${i + 1}. ${u.name}`).join('\n')
+    return (
+        `📋 *DAFTAR HOST*\n\n${names}\n\n` +
+        `*Cara pakai:*\n` +
+        `• \`${prefix}tourl\` → semua host\n` +
+        `• \`${prefix}tourl catbox\` → hanya Catbox\n` +
+        `• \`${prefix}tourl 1\` → hanya nomor 1`
+    )
+}
 
-  if (_optionalChain([m, 'access', _41 => _41.quoted, 'optionalAccess', _42 => _42.message])) {
-    const type = _ourin.getContentType.call(void 0, m.quoted.message);
-    if (!type || type === "conversation" || type === "extendedTextMessage") {
-      return m.reply("⚠️ Kak, tolong reply ke file (gambar/video/audio/berkas) ya!");
+// return { list } | { mode: 'list' } | { error }
+function resolveSelection(tokens) {
+    if (tokens.length === 0) return { list: UPLOADERS }
+    if (tokens[0] === 'list') return { mode: 'list' }
+
+    const picked = []
+    const unknown = []
+    for (const t of tokens) {
+        const found = /^\d+$/.test(t)
+            ? UPLOADERS[parseInt(t, 10) - 1]
+            : UPLOADERS.find((u) => normName(u.name) === t)
+        if (found) { if (!picked.includes(found)) picked.push(found) }
+        else unknown.push(t)
     }
+    if (unknown.length) return { error: `⚠️ Host tidak dikenal: *${unknown.join(', ')}*` }
+    return { list: picked }
+}
 
-    try {
-      media = await _ourin.downloadMediaMessage.call(void 0, 
-        { key: m.quoted.key, message: m.quoted.message },
-        "buffer",
-        {},
-      );
-      const content = m.quoted.message[type];
-      mimetype = _optionalChain([content, 'optionalAccess', _43 => _43.mimetype]) || "application/octet-stream";
-      filename = _optionalChain([content, 'optionalAccess', _44 => _44.fileName]) || `file.${getFileExtension(mimetype)}`;
-    } catch (e) {
-      return m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
-    }
-  } else if (m.message) {
-    const type = _ourin.getContentType.call(void 0, m.message);
-    if (!type || type === "conversation" || type === "extendedTextMessage") {
-      let txt = `📤 *MEDIA UPLOADER* 📤\n\n`;
-      txt += `Halo kak! Butuh link untuk media kamu? Aku bisa bantu uploadin ke berbagai server gratisan loh!\n\n`;
-      txt += `*Cara Pakai:*\n`;
-      txt += `👉 Kirim media dengan caption \`${m.prefix}tourl\`\n`;
-      txt += `👉 Atau reply media yang udah ada dengan \`${m.prefix}tourl\``;
-      return m.reply(txt);
-    }
+// ── RUNNER (paralel) ───────────────────────────────────────────────────────
 
-    try {
-      media = await _ourin.downloadMediaMessage.call(void 0, 
-        { key: m.key, message: m.message },
-        "buffer",
-        {},
-      );
-      const content = m.message[type];
-      mimetype = _optionalChain([content, 'optionalAccess', _45 => _45.mimetype]) || "application/octet-stream";
-      filename = _optionalChain([content, 'optionalAccess', _46 => _46.fileName]) || `file.${getFileExtension(mimetype)}`;
-    } catch (e) {
-      return m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
-    }
-  }
-
-  if (!media || media.length === 0) {
-    return m.reply("❌ Waduh kak, medianya nggak kebaca. Coba kirim ulang deh!");
-  }
-
-  await m.react("🕕");
-
-  const results = [];
-  const failed = [];
-
-  for (const uploader of UPLOADERS) {
-    try {
-      const result = await uploader.fn(media, filename);
-      results.push(result);
-    } catch (e) {
-      failed.push(uploader.name);
-    }
-  }
-
-  if (results.length === 0) {
-    await m.react("❌");
-    return m.reply(`❌ Aduh kak, semuanya pada error pas upload!\n\n> Gagal di server: ${failed.join(", ")}`);
-  }
-
-  let text = `🚀 *UPLOAD BERHASIL!* 🚀\n\n`;
-  text += `Yeay! Media kamu udah berhasil di-upload ke server awan. Silakan pilih linknya dan salin pakai tombol di bawah ya kak! ✨\n\n`;
-
-  let contentTxt = "";
-  results.forEach((r, i) => {
-    const status = r.expires === "Permanent" ? "∞ Permanen" : r.expires;
-    contentTxt += `☁️ *Server :* ${r.host}\n`;
-    contentTxt += `⏳ *Expired :* ${status}\n`;
-    contentTxt += `🔗 *Link :*\n`;
-    contentTxt += `${r.url}`;
-    if (i < results.length - 1) contentTxt += `\n\n`;
-  });
-
-  text += contentTxt.split("\n").map(line => `${line}`).join("\n");
-
-  if (failed.length > 0) {
-    text += `\n\n⚠️ _Fyi kak, ada yang gagal di server: ${failed.join(", ")}_`;
-  }
-
-  try {
-    let headerMedia = null;
-    if (mimetype.startsWith('image') || mimetype.startsWith('video')) {
-      const preMsg = await _ourin.generateWAMessage.call(void 0, m.chat, { 
-        [mimetype.startsWith('image') ? 'image' : 'video']: media 
-      }, { userJid: sock.user.id });
-      headerMedia = mimetype.startsWith('image') ? 
-        { imageMessage: preMsg.message.imageMessage } : 
-        { videoMessage: preMsg.message.videoMessage };
-    }
-
-    const msg = _ourin.generateWAMessageFromContent.call(void 0, m.chat, {
-      viewOnceMessage: {
-        message: {
-          messageContextInfo: {
-            deviceListMetadata: {},
-            deviceListMetadataVersion: 2
-          },
-          interactiveMessage: _ourin.proto.Message.InteractiveMessage.create({
-            body: _ourin.proto.Message.InteractiveMessage.Body.create({ text: text }),
-            footer: _ourin.proto.Message.InteractiveMessage.Footer.create({ text: _configjs2.default.bot.name }),
-            header: _ourin.proto.Message.InteractiveMessage.Header.create({
-              title: "T O U R L",
-              hasMediaAttachment: !!headerMedia,
-              ...headerMedia
-            }),
-            nativeFlowMessage: _ourin.proto.Message.InteractiveMessage.NativeFlowMessage.create({
-              buttons: results.slice(0, 5).map((r, i) => ({
-                name: "cta_copy",
-                buttonParamsJson: JSON.stringify({
-                  display_text: `📋 Salin Link ${r.host}`,
-                  id: `copy_${i}`,
-                  copy_code: r.url
-                })
-              }))
-            })
-          })
+async function runUploads(list, media, filename) {
+    const results = []
+    const failed = []
+    const settled = await Promise.allSettled(list.map((u) => u.fn(media, filename)))
+    settled.forEach((s, i) => {
+        const name = list[i].name
+        if (s.status === 'fulfilled') {
+            results.push(s.value)
+            console.log('[tourl] OK ' + name + ': ' + s.value.url)
+        } else {
+            failed.push(name)
+            console.log('[tourl] GAGAL ' + name + ': ' + (s.reason?.message || s.reason))
         }
-      }
-    }, { quoted: m });
-
-    await sock.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
-  } catch (err) {
-    await m.reply(text);
-  }
-
-  await m.react("✅");
+    })
+    return { results, failed }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
+// ── HANDLER ────────────────────────────────────────────────────────────────
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+async function handler(m, ctx) {
+    const { sock } = ctx
+
+    const sel = resolveSelection(getTokens(m, ctx))
+    if (sel.error) return m.reply(`${sel.error}\n\n${hostListText(m.prefix)}`)
+    if (sel.mode === 'list') return m.reply(hostListText(m.prefix))
+
+    let media = null
+    let mimetype = null
+    let filename = 'file'
+
+    if (m.quoted?.message) {
+        const type = getContentType(m.quoted.message)
+        if (!type || type === 'conversation' || type === 'extendedTextMessage') {
+            return m.reply('⚠️ Reply media (gambar/video/audio/file)!')
+        }
+        try {
+            media = await downloadMediaMessage({ key: m.quoted.key, message: m.quoted.message }, 'buffer', {})
+            const content = m.quoted.message[type]
+            mimetype = content?.mimetype || 'application/octet-stream'
+            filename = content?.fileName || `file.${getFileExtension(mimetype)}`
+        } catch (e) {
+            return m.reply(`❌ Gagal download: ${e.message}`)
+        }
+    } else if (m.message) {
+        const type = getContentType(m.message)
+        if (!type || type === 'conversation' || type === 'extendedTextMessage') {
+            return m.reply(
+                `📤 *MEDIA UPLOADER* 📤\n\n` +
+                `*Cara Pakai:*\n` +
+                `👉 Kirim media dengan caption \`${m.prefix}tourl\`\n` +
+                `👉 Atau reply media yang udah ada dengan \`${m.prefix}tourl\`\n\n` +
+                `Pilih host: \`${m.prefix}tourl catbox\` atau \`${m.prefix}tourl 1\`\n` +
+                `Daftar host: \`${m.prefix}tourl list\``
+            )
+        }
+        try {
+            media = await downloadMediaMessage({ key: m.key, message: m.message }, 'buffer', {})
+            const content = m.message[type]
+            mimetype = content?.mimetype || 'application/octet-stream'
+            filename = content?.fileName || `file.${getFileExtension(mimetype)}`
+        } catch (e) {
+            return m.reply(`❌ Gagal download: ${e.message}`)
+        }
+    }
+
+    if (!media || media.length === 0) return m.reply('⚠️ Media tidak ditemukan!')
+
+    m.react('🕕')
+
+    const { results, failed } = await runUploads(sel.list, media, filename)
+
+    if (results.length === 0) {
+        m.react('❌')
+        return m.reply(`❌ Semua upload gagal!\n\n> Gagal: ${failed.join(', ')}`)
+    }
+
+    const linkOptions = results.map((r) => ({
+        url: r.url,
+        title: `${r.host} — ${r.expires === 'Permanent' ? '∞ Permanen' : r.expires}`
+    }))
+
+    let text = `🚀 *UPLOAD BERHASIL!* 🚀\n\n`
+    text += `Yeay! Media kamu udah berhasil di-upload ke server awan~ ✨`
+    if (failed.length > 0) text += `\n⚠️ _Gagal: ${failed.join(', ')}_`
+
+    await m.reply(text, { link: linkOptions })
+    m.react('✅')
+}
+
+module.exports = {
+    config: pluginConfig,
+    handler
 }

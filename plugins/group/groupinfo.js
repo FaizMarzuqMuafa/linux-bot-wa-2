@@ -1,10 +1,9 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj; } else { var newObj = {}; if (obj != null) { for (var key in obj) { if (Object.prototype.hasOwnProperty.call(obj, key)) { newObj[key] = obj[key]; } } } newObj.default = obj; return newObj; } } function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _ourinlidjs = require('../../src/lib/ourin-lid.js');
-var _ourintimejs = require('../../src/lib/ourin-time.js'); var timeHelper = _interopRequireWildcard(_ourintimejs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { getParticipantJid, resolveAnyLidToJid } = require('../../src/lib/lidHelper')
+const timeHelper = require('../../src/lib/timeHelper')
+
 const pluginConfig = {
     name: 'groupinfo',
-    alias: ['infogroup', 'gcinfo', 'infogc', 'gc'],
+    alias: ['infogroup', 'gcinfo', 'infogc'],
     category: 'group',
     description: 'Menampilkan informasi lengkap grup',
     usage: '.groupinfo',
@@ -32,14 +31,14 @@ async function handler(m, { sock, db }) {
         const admins = participants.filter(p => p.admin)
 
         let ownerJid = null
-        if (groupMeta.owner) ownerJid = _ourinlidjs.resolveAnyLidToJid.call(void 0, groupMeta.owner, participants)
+        if (groupMeta.owner) ownerJid = resolveAnyLidToJid(groupMeta.owner, participants)
         if (!ownerJid || ownerJid.includes('@lid')) {
             const superAdmin = participants.find(p => p.admin === 'superadmin')
-            if (superAdmin) ownerJid = _ourinlidjs.getParticipantJid.call(void 0, superAdmin)
+            if (superAdmin) ownerJid = getParticipantJid(superAdmin)
         }
         if (!ownerJid || ownerJid.includes('@lid')) {
             const firstAdmin = admins[0]
-            if (firstAdmin) ownerJid = _ourinlidjs.getParticipantJid.call(void 0, firstAdmin)
+            if (firstAdmin) ownerJid = getParticipantJid(firstAdmin)
         }
 
         const group = db.getGroup(m.chat) || {}
@@ -56,7 +55,7 @@ async function handler(m, { sock, db }) {
         let ppUrl = null
         try {
             ppUrl = await sock.profilePictureUrl(m.chat)
-        } catch (e) {}
+        } catch {}
 
         const isOpen = groupMeta.announce === false || !groupMeta.announce
 
@@ -84,6 +83,7 @@ async function handler(m, { sock, db }) {
         text += `🛡️ *PROTEKSI*\n`
         text += `AntiLink: ${featureStatus(group.antilink)}\n`
         text += `AntiBot: ${featureStatus(group.antibot)}\n`
+        text += `AntiSpam: ${featureStatus(group.antispam)}\n`
         text += `AntiToxic: ${featureStatus(group.antitoxic)}\n`
         text += `AntiRemove: ${featureStatus(group.antiremove)}\n`
         text += `AntiHidetag: ${featureStatus(group.antihidetag)}\n`
@@ -98,27 +98,26 @@ async function handler(m, { sock, db }) {
         const mentions = ownerJid && !ownerJid.includes(':') ? [ownerJid] : []
 
         if (ppUrl) {
-
+            const axios = require('axios')
             try {
-                const ppBuffer = Buffer.from((await _axios2.default.get(ppUrl, { responseType: 'arraybuffer', timeout: 10000 })).data)
+                const ppBuffer = Buffer.from((await axios.get(ppUrl, { responseType: 'arraybuffer', timeout: 10000 })).data)
                 await sock.sendMessage(m.chat, {
                     image: ppBuffer,
                     caption: text,
                     mentions
                 }, { quoted: m })
-            } catch (e2) {
+            } catch {
                 await m.reply(text, { mentions })
             }
         } else {
             await m.reply(text, { mentions })
         }
     } catch (error) {
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        await m.reply(`❌ Error: ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

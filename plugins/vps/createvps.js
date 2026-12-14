@@ -1,6 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const axios = require('axios')
+const config = require('../../config')
+
 const VPS_SPECS = {
     'vps1g1c': { size: 's-1vcpu-1gb', ram: '1GB', cpu: '1 vCPU' },
     'vps2g1c': { size: 's-1vcpu-2gb', ram: '2GB', cpu: '1 vCPU' },
@@ -38,16 +38,16 @@ function generatePassword(length = 12) {
 
 function hasAccess(sender, isOwner) {
     if (isOwner) return true
-    const cleanSender = _optionalChain([sender, 'optionalAccess', _ => _.split, 'call', _2 => _2('@'), 'access', _3 => _3[0]])
+    const cleanSender = sender?.split('@')[0]
     if (!cleanSender) return false
-    const doConfig = _configjs2.default.digitalocean || {}
+    const doConfig = config.digitalocean || {}
     const sellers = doConfig.sellers || []
     const ownerPanels = doConfig.ownerPanels || []
     return sellers.includes(cleanSender) || ownerPanels.includes(cleanSender)
 }
 
 async function handler(m, { sock }) {
-    const doConfig = _configjs2.default.digitalocean || {}
+    const doConfig = config.digitalocean || {}
     const token = doConfig.token
     
     if (!token) {
@@ -58,7 +58,7 @@ async function handler(m, { sock }) {
         return m.reply(`❌ *ᴀᴋsᴇs ᴅɪᴛᴏʟᴀᴋ*\n\n> Fitur ini hanya untuk Owner/Seller.`)
     }
     
-    const hostname = _optionalChain([m, 'access', _4 => _4.text, 'optionalAccess', _5 => _5.trim, 'call', _6 => _6()])
+    const hostname = m.text?.trim()
     if (!hostname) {
         return m.reply(
             `⚠️ *ᴄᴀʀᴀ ᴘᴀᴋᴀɪ*\n\n` +
@@ -97,13 +97,13 @@ chpasswd: { expire: False }
 ssh_pwauth: True`,
         private_networking: null,
         volumes: null,
-        tags: ['ourin-bot']
+        tags: ['nakano-bot']
     }
     
     await m.reply(`🛠️ *ᴍᴇᴍʙᴜᴀᴛ ᴠᴘs...*\n\n> Hostname: \`${hostname}\`\n> Spec: ${spec.ram} RAM, ${spec.cpu}\n> Region: ${region}`)
     
     try {
-        const response = await _axios2.default.post('https://api.digitalocean.com/v2/droplets', dropletData, {
+        const response = await axios.post('https://api.digitalocean.com/v2/droplets', dropletData, {
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`
@@ -117,13 +117,13 @@ ssh_pwauth: True`,
         
         await new Promise(resolve => setTimeout(resolve, 60000))
         
-        const infoRes = await _axios2.default.get(`https://api.digitalocean.com/v2/droplets/${dropletId}`, {
+        const infoRes = await axios.get(`https://api.digitalocean.com/v2/droplets/${dropletId}`, {
             headers: { 'Authorization': `Bearer ${token}` }
         })
         
         const dropletInfo = infoRes.data.droplet
-        const ipv4 = _optionalChain([dropletInfo, 'access', _7 => _7.networks, 'optionalAccess', _8 => _8.v4, 'optionalAccess', _9 => _9.find, 'call', _10 => _10(n => n.type === 'public')])
-        const ip = _optionalChain([ipv4, 'optionalAccess', _11 => _11.ip_address]) || 'Tidak tersedia'
+        const ipv4 = dropletInfo.networks?.v4?.find(n => n.type === 'public')
+        const ip = ipv4?.ip_address || 'Tidak tersedia'
         
         const detailTxt = `✅ *ᴠᴘs ʙᴇʀʜᴀsɪʟ ᴅɪʙᴜᴀᴛ*\n\n` +
             `╭─「 📋 *ᴅᴇᴛᴀɪʟ ᴠᴘs* 」\n` +
@@ -145,12 +145,12 @@ ssh_pwauth: True`,
         await m.reply(`✅ *ᴠᴘs ʙᴇʀʜᴀsɪʟ ᴅɪʙᴜᴀᴛ*\n\n> Data dikirim ke private chat.`)
         
     } catch (err) {
-        return m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        const errMsg = err?.response?.data?.message || err.message
+        return m.reply(`❌ *ɢᴀɢᴀʟ ᴍᴇᴍʙᴜᴀᴛ ᴠᴘs*\n\n> ${errMsg}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

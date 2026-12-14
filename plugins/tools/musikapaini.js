@@ -1,172 +1,263 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _formdata = require('form-data'); var _formdata2 = _interopRequireDefault(_formdata);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourin = require('ourin');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _ourinapimanagerjs = require('../../src/lib/ourin-apimanager.js'); var _ourinapimanagerjs2 = _interopRequireDefault(_ourinapimanagerjs);
-var _ourincontextjs = require('../../src/lib/ourin-context.js');
+const hsAsset = require('../../src/lib/assets')
+const axios = require('axios')
+const FormData = require('form-data')
+const config = require('../../config')
+const { downloadMediaMessage } = require('nakano')
+const path = require('path')
+const fs = require('fs')
+const os = require('os')
+const crypto = require('crypto')
+const { execFile } = require('child_process')
 
 const pluginConfig = {
-  name: "musikapaini",
-  alias: ["whatmusic", "shazam", "recognizemusic", "mai"],
-  category: "tools",
-  description: "Identifikasi lagu dari audio",
-  usage: ".musikapaini (reply audio)",
-  example: ".musikapaini",
-  cooldown: 20,
-  energi: 2,
-  isEnabled: true,
-};
-
-async function uploadTo0x0(buffer, filename) {
-  const form = new (0, _formdata2.default)();
-  form.append("file", buffer, {
-    filename,
-    contentType: "application/octet-stream",
-  });
-
-  const res = await _axios2.default.post(
-    "https://c.termai.cc/api/upload?key=AIzaBj7z2z3xBjsk",
-    form,
-    {
-      headers: form.getHeaders(),
-      timeout: 60000,
-    },
-  );
-
-  if (!_optionalChain([res, 'access', _ => _.data, 'optionalAccess', _2 => _2.status]) ? res.data.path : "") throw new Error("Upload gagal");
-  return res.data;
+    name: 'musikapaini',
+    alias: ['whatmusic', 'shazam', 'idmusik', 'ai-shazam'],
+    category: 'tools',
+    description: 'Identifikasi lagu lewat suara bersama いつき～なかの✨-chan! ✨',
+    usage: '.musikapaini (reply audio)',
+    example: '.musikapaini',
+    cooldown: 15,
+    energi: 2,
+    isEnabled: true
 }
 
+// 🌸 Thumbnail fallback
+let thumbTools = null
+hsAsset.tryBuffer('images/nakano-tools').then(b => { if (b) thumbTools = b }).catch(() => {})
+
+// 🌸 Hard timeout wrapper — memastikan promise APAPUN nggak nyangkut selamanya
+// walau axios/timeout internalnya gagal ke-trigger (koneksi nyangkut, dsb).
+function withTimeout(promise, ms, label) {
+    let timer
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`⏱️ Timeout: ${label} kelamaan (>${ms / 1000}s)`)), ms)
+    })
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
+
+// 🌸 Convert buffer audio APAPUN formatnya (ogg/opus, m4a, webm, dll) jadi mp3 asli.
+// Ini penting karena API pengenal musik biasanya decode berdasarkan ekstensi file —
+// kalau isinya ogg/opus tapi dikasih nama .mp3, API bisa gagal decode dan selalu
+// balikin "tidak ditemukan" walau lagunya jelas dan full.
+async function convertToMp3(buffer) {
+    const tmpDir = os.tmpdir()
+    const id = crypto.randomBytes(6).toString('hex')
+    const inputPath = path.join(tmpDir, `nakano_in_${id}`)
+    const outputPath = path.join(tmpDir, `nakano_out_${id}.mp3`)
+
+    fs.writeFileSync(inputPath, buffer)
+
+    try {
+        await new Promise((resolve, reject) => {
+            execFile(
+                'ffmpeg',
+                ['-y', '-i', inputPath, '-vn', '-ar', '44100', '-ac', '2', '-b:a', '192k', outputPath],
+                { timeout: 30000 },
+                (err) => (err ? reject(err) : resolve())
+            )
+        })
+
+        return fs.readFileSync(outputPath)
+    } finally {
+        // 🌸 Bersih-bersih file sementara, apapun hasilnya
+        try { fs.unlinkSync(inputPath) } catch {}
+        try { fs.unlinkSync(outputPath) } catch {}
+    }
+}
+
+// 🌸 Ambil thumbnail dari YouTube
+function getYoutubeThumbnail(urls = []) {
+    if (!Array.isArray(urls)) return null
+
+    const yt = urls.find(v => v.includes('youtu'))
+    if (!yt) return null
+
+    const match = yt.match(/(?:youtu\.be\/|v=)([^&]+)/)
+    if (!match) return null
+
+    const videoId = match[1]
+    return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+}
+
+// 🌸 Context Info
+function getContextInfo(title, body, thumbUrl = null) {
+    const saluranId = config.saluran?.id || 'https://whatsapp.com/channel/0029VbDytkmBqbrF0rFKr12w'
+    const saluranName = 'Stars of B-Komachi ✨'
+
+    return {
+        forwardingScore: 999,
+        isForwarded: true,
+        forwardedNewsletterMessageInfo: {
+            newsletterJid: saluranId,
+            newsletterName: saluranName,
+            serverMessageId: 127
+        },
+    }
+}
+
+// 🌸 Upload audio
+async function uploadToTmpFiles(buffer, filename) {
+    const form = new FormData()
+    form.append('file', buffer, { filename, contentType: 'application/octet-stream' })
+
+    const res = await axios.post('https://tmpfiles.org/api/v1/upload', form, {
+        headers: form.getHeaders(),
+        timeout: 60000
+    })
+
+    if (!res.data?.data?.url) throw new Error('Duh, いつき～なかの✨ gagal upload audionya.. 😭')
+
+    return res.data.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/')
+}
+
+// 🌸 Identifikasi lagu — primary API
+async function detectWithPrimary(audioUrl) {
+    const apiUrl = `https://api.nexray.web.id/tools/whatsmusic?url=${encodeURIComponent(audioUrl)}`
+    const { data } = await axios.get(apiUrl, { timeout: 30000 })
+    if (!data?.status || !data?.result) return null
+    return data.result
+}
+
+// 🌸 Identifikasi lagu — fallback API
+async function detectWithFallback(audioUrl) {
+    const apiUrl = `https://api-faa.my.id/faa/whatmusic?url=${encodeURIComponent(audioUrl)}`
+    const { data } = await axios.get(apiUrl, { timeout: 30000 })
+    if (!data?.status || !data?.result) return null
+    return data.result
+}
+
+// 🌸 Handler utama
 async function handler(m, { sock }) {
-  let audioBuffer = null;
-  let filename = "audio.mp3";
+    let audioBuffer = null
 
-  if (_optionalChain([m, 'access', _3 => _3.quoted, 'optionalAccess', _4 => _4.message])) {
-    const quotedMsg = m.quoted.message;
-    const audioMsg = quotedMsg.audioMessage || quotedMsg.documentMessage;
+    const quoted = m.quoted ? m.quoted : m
+    const msg = quoted.message || quoted
+    const mime = (quoted.msg || quoted).mimetype || ''
 
-    if (audioMsg) {
-      try {
-        audioBuffer = await _ourin.downloadMediaMessage.call(void 0, 
-          { key: m.quoted.key, message: quotedMsg },
-          "buffer",
-          {},
-        );
-        filename = audioMsg.fileName || "audio.mp3";
-      } catch (e) {}
-    }
-  }
-
-  if (!audioBuffer && m.message) {
-    const audioMsg = m.message.audioMessage || m.message.documentMessage;
-    if (audioMsg) {
-      try {
-        audioBuffer = await m.download();
-        filename = audioMsg.fileName || "audio.mp3";
-      } catch (e2) {}
-    }
-  }
-
-  if (!audioBuffer) {
-    return m.reply(
-      `🎵 *ᴍᴜsɪᴋ ᴀᴘᴀ ɪɴɪ?*\n\n` +
-        `> Identifikasi lagu dari audio\n\n` +
-        `*Cara pakai:*\n` +
-        `> Reply audio dengan \`${m.prefix}musikapaini\`\n` +
-        `> Atau kirim audio + caption command`,
-    );
-  }
-
-  m.react("🎵");
-
-  try {
-    await m.reply("🕕 *ᴍᴇɴɢᴜᴘʟᴏᴀᴅ...*\n\n> Mengupload audio...");
-
-    const audioUrl = await uploadTo0x0(audioBuffer, filename);
-
-    await m.reply("🔍 *ᴍᴇɴɢɪᴅᴇɴᴛɪꜰɪᴋᴀsɪ...*\n\n> Mencari info lagu...");
-
-    const data = await _ourinapimanagerjs2.default.neoxr.whatMusic(
-      {
-        url: audioUrl,
-        apikey: _optionalChain([_configjs2.default, 'access', _5 => _5.APIkey, 'optionalAccess', _6 => _6.neoxr]) || "Milik-Bot-OurinMD",
-      },
-      {
-        timeout: 60000,
-      },
-    );
-
-    if (!_optionalChain([data, 'optionalAccess', _7 => _7.status]) || !_optionalChain([data, 'optionalAccess', _8 => _8.data])) {
-      m.react("❌");
-      return m.reply("❌ *ɢᴀɢᴀʟ*\n\n> Lagu tidak dikenali atau API error");
+    // 🎧 Ambil audio (dibatasi 25s, biar nggak nyangkut kalau media expired)
+    if (/audio|voice/.test(mime) || msg.audioMessage) {
+        try {
+            audioBuffer = await withTimeout(
+                downloadMediaMessage({ key: quoted.key, message: msg }, 'buffer', {}),
+                25000,
+                'download audio'
+            )
+        } catch (e) {
+            console.error('[musikapaini] Download Error:', e.message)
+        }
     }
 
-    const music = data.data;
-    const links = music.links || {};
-
-    let text = `🎵 *ʟᴀɢᴜ ᴅɪᴛᴇᴍᴜᴋᴀɴ!*\n\n`;
-    text += `╭┈┈⬡「 📋 *ɪɴꜰᴏ* 」\n`;
-    text += `┃ 🎶 Title: ${music.title || "-"}\n`;
-    text += `┃ 👤 Artist: ${music.artist || "-"}\n`;
-    text += `┃ 💿 Album: ${music.album || "-"}\n`;
-    text += `┃ 📅 Release: ${music.release || "-"}\n`;
-    text += `╰┈┈┈┈┈┈┈┈⬡\n\n`;
-
-    const buttons = [];
-
-    if (_optionalChain([links, 'access', _9 => _9.spotify, 'optionalAccess', _10 => _10.track, 'optionalAccess', _11 => _11.id])) {
-      buttons.push({
-        name: "cta_url",
-        buttonParamsJson: JSON.stringify({
-          display_text: "🎧 Spotify",
-          url: `https://open.spotify.com/track/${links.spotify.track.id}`,
-        }),
-      });
+    if (!audioBuffer) {
+        return m.reply(
+            `🌟 *Hᴀɪ Hᴀɪ! Iᴛ's Aɪ-ᴄʜᴀɴ!* 🌟\n\n` +
+            `Aduuuh... いつき～なかの✨ nggak dengar apa-apa nih. 🎤\n\n` +
+            `*Caranya:* \n` +
+            `> Reply audio/vn-nya terus ketik \`${m.prefix}${pluginConfig.name}\` ya!`
+        )
     }
 
-    if (_optionalChain([links, 'access', _12 => _12.youtube, 'optionalAccess', _13 => _13.vid])) {
-      buttons.push({
-        name: "cta_url",
-        buttonParamsJson: JSON.stringify({
-          display_text: "▶️ YouTube",
-          url: `https://youtube.com/watch?v=${links.youtube.vid}`,
-        }),
-      });
+    m.react('🎤')
+
+    // 🌸 Watchdog keseluruhan proses — kalau lebih dari 70s belum selesai, paksa gagal
+    // supaya user selalu dapat balasan, nggak diem loading selamanya.
+    try {
+        await withTimeout(processMusic(m, sock, audioBuffer), 70000, 'proses identifikasi lagu')
+    } catch (error) {
+        console.error('[musikapaini] FATAL:', error.message)
+        m.react('❌')
+        m.reply(`💔 *Aᴅᴜʜ, ᴇʀʀᴏʀ!* \n\n> ${error.message}`)
     }
-
-    if (_optionalChain([links, 'access', _14 => _14.deezer, 'optionalAccess', _15 => _15.track, 'optionalAccess', _16 => _16.id])) {
-      buttons.push({
-        name: "cta_url",
-        buttonParamsJson: JSON.stringify({
-          display_text: "🎵 Deezer",
-          url: `https://deezer.com/track/${links.deezer.track.id}`,
-        }),
-      });
-    }
-
-    const msgContent = {
-      text,
-      footer: "🎵 Music Recognition",
-      contextInfo: _ourincontextjs.saluranCtx.call(void 0, ),
-    };
-
-    if (buttons.length > 0) {
-      msgContent.interactiveButtons = buttons;
-    }
-
-    await sock.sendMessage(m.chat, msgContent, { quoted: m });
-
-    m.react("✅");
-  } catch (error) {
-    m.react("☢");
-    m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
-  }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
+// 🌸 Proses inti (dipisah biar bisa dibungkus watchdog)
+async function processMusic(m, sock, audioBuffer) {
+    await m.reply('✨ *Sɪᴀᴘ-sɪᴀᴘ!* いつき～なかの✨ sedang mendengarkan melodi indahnya... ✨')
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+    console.log('[musikapaini] step: converting audio to mp3...')
+    let mp3Buffer
+    try {
+        mp3Buffer = await withTimeout(convertToMp3(audioBuffer), 30000, 'konversi audio ke mp3')
+    } catch (e) {
+        console.warn('[musikapaini] Convert error, pakai buffer asli sebagai fallback:', e.message)
+        mp3Buffer = audioBuffer
+    }
+    console.log('[musikapaini] step: convert done')
+
+    console.log('[musikapaini] step: uploading audio...')
+    const audioUrl = await withTimeout(
+        uploadToTmpFiles(mp3Buffer, `detect_${Date.now()}.mp3`),
+        45000,
+        'upload audio'
+    )
+    console.log('[musikapaini] step: upload done ->', audioUrl)
+
+    // 🌸 Coba primary dulu, fallback kalau error atau result kosong
+    let res = null
+
+    console.log('[musikapaini] step: trying primary API...')
+    try {
+        res = await withTimeout(detectWithPrimary(audioUrl), 32000, 'primary API')
+    } catch (e) {
+        console.warn('[musikapaini] Primary API error, trying fallback...', e.message)
+    }
+
+    if (!res) {
+        console.log('[musikapaini] step: trying fallback API...')
+        try {
+            res = await withTimeout(detectWithFallback(audioUrl), 32000, 'fallback API')
+        } catch (e) {
+            console.warn('[musikapaini] Fallback API error:', e.message)
+        }
+    }
+
+    if (!res) {
+        m.react('💔')
+        return m.reply('Gomen ne.. 😭 いつき～なかの✨ tidak bisa mengenali lagunya. Mungkin suaranya kurang jelas?')
+    }
+
+    console.log('[musikapaini] step: result found ->', res.title)
+
+    // 🎯 Thumbnail ambil dari YouTube
+    const thumbUrl = getYoutubeThumbnail(res.url)
+
+    // 📝 Caption
+    let caption = `🌟 *Lᴀɢᴜɴʏᴀ Kᴇᴛᴇᴍᴜ! Yᴀʏ!* 🌟\n\n`
+    caption += `┌───〔 *ᴍᴜsɪᴄ ɪɴғᴏ* 〕\n`
+    caption += `│ 🎵 *Judul:* ${res.title}\n`
+    caption += `│ 👤 *Artis:* ${res.artist}\n`
+    caption += `│ 🎯 *Akurasi:* ${res.score}%\n`
+    caption += `│ 📅 *Rilis:* ${res.release || '-'}\n`
+    caption += `│ ⏳ *Durasi:* ${res.duration || '-'}\n`
+    caption += `└────────────⬡\n\n`
+
+    if (Array.isArray(res.url) && res.url.length > 0) {
+        caption += `*Dengerin di sini yuk:* ✨\n`
+        res.url.forEach((link) => {
+            if (link.includes('spotify')) caption += `> 🎧 [Spotify](${link})\n`
+            else if (link.includes('youtu')) caption += `> ▶️ [YouTube](${link})\n`
+            else if (link.includes('deezer')) caption += `> 🎵 [Deezer](${link})\n`
+            else caption += `> 🔗 [Link](${link})\n`
+        })
+        caption += `\n`
+    }
+
+    caption += `*"Lies are the most exquisite love!"* ✨`
+
+    const contextInfo = getContextInfo(
+        `🎶 Music Found by いつき～なかの✨-chan`,
+        `Song: ${res.title}`,
+        thumbUrl
+    )
+
+    await sock.sendMessage(m.chat, {
+        text: caption,
+        contextInfo
+    }, { quoted: m })
+
+    m.react('⭐')
+}
+
+module.exports = {
+    config: pluginConfig,
+    handler
 }

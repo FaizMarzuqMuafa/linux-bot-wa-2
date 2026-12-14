@@ -1,4 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
+const { getDatabase } = require('../../src/lib/database')
+
 const pluginConfig = {
     name: 'slowmode',
     alias: ['slow', 'setslowmode'],
@@ -32,9 +33,9 @@ const MODES = {
 }
 
 async function handler(m, { sock }) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     const args = m.args || []
-    const subCmd = _optionalChain([args, 'access', _ => _[0], 'optionalAccess', _2 => _2.toLowerCase, 'call', _3 => _3()])
+    const subCmd = args[0]?.toLowerCase()
     let groupData = db.getGroup(m.chat) || {}
 
     if (!subCmd || subCmd === 'status') {
@@ -78,7 +79,7 @@ async function handler(m, { sock }) {
         delayArg = args[1]
     } else if (PRESETS[subCmd]) {
         delay = PRESETS[subCmd]
-        mode = _optionalChain([args, 'access', _4 => _4[1], 'optionalAccess', _5 => _5.toLowerCase, 'call', _6 => _6()]) === 'onlycommand' || _optionalChain([args, 'access', _7 => _7[1], 'optionalAccess', _8 => _8.toLowerCase, 'call', _9 => _9()]) === 'oc'
+        mode = args[1]?.toLowerCase() === 'onlycommand' || args[1]?.toLowerCase() === 'oc'
             ? 'onlycommand' : 'all'
     } else {
         delay = parseInt(subCmd)
@@ -104,7 +105,7 @@ async function handler(m, { sock }) {
         slowmode: { enabled: true, delay, mode }
     })
 
-    const presetName = _optionalChain([Object, 'access', _10 => _10.entries, 'call', _11 => _11(PRESETS), 'access', _12 => _12.find, 'call', _13 => _13(([, v]) => v === delay), 'optionalAccess', _14 => _14[0]])
+    const presetName = Object.entries(PRESETS).find(([, v]) => v === delay)?.[0]
     const label = presetName ? ` (${presetName})` : ''
     const modeDesc = MODES[mode]
 
@@ -121,7 +122,7 @@ function checkSlowmode(m, sock, db) {
     if (!m.isGroup) return false
 
     const groupData = db.getGroup(m.chat) || {}
-    if (!_optionalChain([groupData, 'access', _15 => _15.slowmode, 'optionalAccess', _16 => _16.enabled])) return false
+    if (!groupData.slowmode?.enabled) return false
 
     const sm = groupData.slowmode
     const mode = sm.mode || 'all'
@@ -142,7 +143,7 @@ function checkSlowmode(m, sock, db) {
     lastMessageTime.set(key, now)
 
     if (lastMessageTime.size > 5000) {
-        const cutoff = now - 600000
+        const cutoff = now - 600_000
         for (const [k, v] of lastMessageTime) {
             if (v < cutoff) lastMessageTime.delete(k)
         }
@@ -151,8 +152,8 @@ function checkSlowmode(m, sock, db) {
     return false
 }
 
-exports.config = pluginConfig; exports.handler = handler; exports.checkSlowmode = checkSlowmode;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler,
+    checkSlowmode
 }

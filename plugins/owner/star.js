@@ -1,11 +1,14 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }const pluginConfig = {
-    name: ['star', 'bintang'],
-    alias: [],
+const pluginConfig = {
+    name: 'star',
+    alias: ['bintang'],
     category: 'owner',
     description: 'Beri/hapus bintang pada pesan',
     usage: '.star (reply pesan) atau .star hapus (reply pesan)',
     example: '.star',
     isOwner: true,
+    isPremium: false,
+    isGroup: false,
+    isPrivate: false,
     cooldown: 3,
     energi: 0,
     isEnabled: true
@@ -14,14 +17,17 @@
 async function handler(m, { sock }) {
     if (!m.quoted) {
         return m.reply(
-            '⭐ *sᴛᴀʀ ᴍᴇssᴀɢᴇ*\n\n' +
-            '> `.star` (reply pesan) — Beri bintang\n' +
-            '> `.star hapus` (reply pesan) — Hapus bintang'
+            `⭐ *ɪᴛsᴜᴋɪ ɴᴀᴋᴀɴᴏ sᴛᴀʀ*\n\n` +
+            `"Mau tandain pesan mana, Sayang~?" 🌟\n\n` +
+            `> \`${m.prefix}star\` (reply pesan) — Beri bintang\n` +
+            `> \`${m.prefix}star hapus\` (reply pesan) — Hapus bintang`
         )
     }
 
-    const unstar = _optionalChain([m, 'access', _ => _.args, 'access', _2 => _2[0], 'optionalAccess', _3 => _3.toLowerCase, 'call', _4 => _4()]) === 'hapus' || _optionalChain([m, 'access', _5 => _5.args, 'access', _6 => _6[0], 'optionalAccess', _7 => _7.toLowerCase, 'call', _8 => _8()]) === 'unstar'
+    const unstar = m.args[0]?.toLowerCase() === 'hapus' || m.args[0]?.toLowerCase() === 'unstar'
     const key = m.quoted.key
+
+    m.react('⭐')
 
     try {
         await sock.chatModify({
@@ -31,20 +37,20 @@ async function handler(m, { sock }) {
             }
         }, m.chat)
 
-        await m.react('⭐')
+        await m.react('✅')
         return m.reply(
             unstar
-                ? '❌ *Bintang dihapus dari pesan*'
-                : '⭐ *Pesan ditandai bintang*'
+                ? `❌ *ʙɪɴᴛᴀɴɢ ᴅɪʜᴀᴘᴜs*\n\n"Oke, bintangnya aku hapus ya~" 😴`
+                : `⭐ *ᴘᴇsᴀɴ ᴅɪᴛᴀɴᴅᴀɪ ʙɪɴᴛᴀɴɢ*\n\n"Yeay! Pesannya aku bintangin~ 💖"`
         )
     } catch (err) {
-        return m.reply(`❌ Gagal: ${err.message}`)
+        m.react('💔')
+        return m.reply(
+            `💔 *ᴇʀʀᴏʀ ᴘᴀɴɢɢᴜɴɢ*\n\n` +
+            `"Kyaa~ gagal nih~" 🎤\n\n` +
+            `> Masalah: ${err.message}`
+        )
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = { config: pluginConfig, handler }

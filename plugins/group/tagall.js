@@ -1,67 +1,77 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+const { getParticipantJid, getParticipantJids } = require('../../src/lib/lidHelper')
 
-
-var _ourinlidjs = require('../../src/lib/ourin-lid.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
 const pluginConfig = {
-  name: "tagall",
-  alias: ["all", "everyone"],
-  category: "group",
-  description: "Tag semua member grup",
-  usage: ".tagall <pesan>",
-  example: ".tagall Halo semua!",
-  isOwner: false,
-  isPremium: false,
-  isGroup: true,
-  isPrivate: false,
-  cooldown: 30,
-  energi: 0,
-  isEnabled: true,
-  isAdmin: true,
-  isBotAdmin: false,
-};
-
-async function handler(m, { sock }) {
-  const text = m.text || "Tag All Members";
-
-  try {
-    const groupMeta = m.groupMetadata;
-    const participants = groupMeta.participants || [];
-
-    if (participants.length === 0) {
-      await m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Tidak ada member di grup ini.`);
-      return;
-    }
-
-    const targetParticipants = participants.filter((participant) => {
-      return _ourinlidjs.getParticipantJid.call(void 0, participant) !== m.sender;
-    });
-
-    if (targetParticipants.length === 0) {
-      await m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Tidak ada member lain yang bisa di-tag.`);
-      return;
-    }
-
-    const mentions = _ourinlidjs.getParticipantJids.call(void 0, targetParticipants);
-    const memberList = targetParticipants
-      .map((participant) => `@${_ourinlidjs.getParticipantJid.call(void 0, participant).split("@")[0]}`)
-      .join("\n")
-      .trim();
-
-    await m.reply(
-      `*Pesan:* ${text}\n\n` +
-        `\`\`\`━━━ ${targetParticipants.length} MEMBER TOTAL ━━━\`\`\`\n` +
-        memberList,
-      { mentions: mentions },
-    );
-  } catch (error) {
-    m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
-  }
+    name: 'tagall',
+    alias: ['all', 'everyone'],
+    category: 'group',
+    description: 'Tag semua member grup kecuali bot & pengirim, dengan info pengumuman (pengirim di-mention, style Itsuki)',
+    usage: '.tagall <pesan>',
+    example: '.tagall Halo semua!',
+    isOwner: false,
+    isPremium: false,
+    isGroup: true,
+    isPrivate: false,
+    cooldown: 30,
+    energi: 0,
+    isEnabled: true,
+    isAdmin: true,
+    isBotAdmin: true
 }
 
-exports.config = pluginConfig; exports.handler = handler;
+async function handler(m, { sock }) {
+    const text = m.text || 'Halo semua!'
+    const botId = sock.user.id.split(':')[0] + '@s.whatsapp.net'
+    const senderId = m.sender
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+    try {
+        const groupMeta = m.groupMetadata
+        const participants = groupMeta.participants || []
+
+        if (!participants.length) {
+            return await m.reply(`❌ *GAGAL*\n\n> Tidak ada member di grup ini.`)
+        }
+
+        // Filter member: hapus bot & pengirim
+        const memberMentions = getParticipantJids(participants)
+            .filter(jid => jid !== botId && jid !== senderId)
+
+        const memberList = participants
+            .filter(p => {
+                const jid = getParticipantJid(p)
+                return jid !== botId && jid !== senderId
+            })
+            .map(p => `> @${getParticipantJid(p).split('@')[0]}`)
+            .join('\n')
+            .trim()
+
+        // Nama pengirim
+        const senderObj = participants.find(p => getParticipantJid(p) === senderId)
+        const senderName = senderObj?.name || `@${senderId.split('@')[0]}`
+
+        // Gabungkan mentions (pengirim + member)
+        const allMentions = [senderId, ...memberMentions]
+
+        // Border & style Itsuki Idol (lebih rapi)
+        const topBorder = '╔═══════════════════╗'
+        const midBorder = '╠═══════════════════╣'
+        const bottomBorder = '╚═══════════════════╝'
+
+        const message = `${topBorder}\n` +
+                        `*_--📢 Pengumuman oleh @${senderId.split('@')[0]} --_*\n` +
+                        `${midBorder}\n\n` +
+                        `${text}\n\n` +
+                        `\`\`\`━━━ ${memberMentions.length} MEMBER ━━━\`\`\`\n` +
+                        `${memberList}\n` +
+                        `${bottomBorder}`
+
+        await m.reply(message, { mentions: allMentions })
+
+    } catch (err) {
+        await m.reply(`❌ *ERROR*\n\n> ${err.message}`)
+    }
+}
+
+module.exports = {
+    config: pluginConfig,
+    handler
 }

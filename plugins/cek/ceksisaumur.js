@@ -1,4 +1,4 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});const pluginConfig = {
+const pluginConfig = {
     name: 'ceksisaumur',
     alias: ['sisaumur', 'umur'],
     category: 'cek',
@@ -15,9 +15,6 @@
 }
 
 async function handler(m) {
-        
-    const mentioned = m.mentionedJid[0] || m.sender
-
         
     const tahun = Math.floor(Math.random() * 80) + 20
     const bulan = Math.floor(Math.random() * 12)
@@ -36,17 +33,16 @@ async function handler(m) {
     
     let txt = mentioned === m.sender ? `Hai @${mentioned.split('@')[0]}
     
-Sisa umur kamu *${tahun} Tahun ${bulan} Bulan ${hari} Hari*
+Tingkat kesisaumuran kamu *${percent}%*
 \`\`\`${desc}\`\`\`` : `Kamu ingin ngecek tingkat kesisaumuran @${mentioned.split('@')[0]} yak? 
     
-Sisa umur dia sebesar *${tahun} Tahun ${bulan} Bulan ${hari} Hari*
+Tingkat kesisaumuran dia sebesar *${percent}%*
 \`\`\`${desc}\`\`\``
     
     await m.reply(txt, { mentions: [mentioned] })
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

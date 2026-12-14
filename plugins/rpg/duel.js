@@ -1,102 +1,111 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _ourinleveljs = require('../../src/lib/ourin-level.js');
-var _ourincontextjs = require('../../src/lib/ourin-context.js');
+const { getDatabase } = require('../../src/lib/database')
+const { addExpWithLevelCheck } = require('../../src/lib/levelHelper')
+const { getRpgContextInfo } = require('../../src/lib/contextHelper')
 
 const pluginConfig = {
-  name: "duel",
-  alias: ["pvp", "fight"],
-  category: "rpg",
-  description: "Duel PvP dengan player lain",
-  usage: ".duel @user <bet>",
-  example: ".duel @user 5000",
-  isOwner: false,
-  isPremium: false,
-  isGroup: true,
-  isPrivate: false,
-  cooldown: 120,
-  energi: 1,
-  isEnabled: true,
-};
-
-async function handler(m, { sock }) {
-  const db = _ourindatabasejs.getDatabase.call(void 0, );
-  const args = m.args || [];
-
-  const target = _optionalChain([m, 'access', _ => _.mentionedJid, 'optionalAccess', _2 => _2[0]]) || _optionalChain([m, 'access', _3 => _3.quoted, 'optionalAccess', _4 => _4.sender]);
-  const bet = parseInt(args[1]) || 1000;
-
-  if (!target) {
-    let txt = `⚔️ *DUEL TARUHAN* ⚔️\n\n`;
-    txt += `Tantang teman kamu untuk duel dengan uang taruhan kak!\n\n`;
-    txt += `*Cara Menantang:*\n`;
-    txt += `👉 \`.duel @user 5000\`\n`;
-    txt += `_(Artinya kamu ngajak dia duel dengan taruhan Rp 5.000)_`;
-    return m.reply(txt);
-  }
-
-  if (target === m.sender) {
-    return m.reply(`Hihihi kak, masak kamu mau ngajak berantem sama cermin? Tag teman yang lain yuk! 😂`);
-  }
-
-  if (bet < 1000) {
-    return m.reply(`Wah taruhannya kekecilan kak! Minimal uang taruhan buat duel itu *Rp 1.000* ya! 💸`);
-  }
-
-  const player1 = db.getUser(m.sender);
-  const player2 = db.getUser(target) || db.setUser(target);
-
-  if ((player1.koin || 0) < bet) {
-    return m.reply(`Aduh kak, saldo kamu nggak cukup buat pasang taruhan segitu!\nKoin kamu sekarang: *Rp ${(player1.koin || 0).toLocaleString("id-ID")}*`);
-  }
-
-  if ((player2.koin || 0) < bet) {
-    return m.reply(`Yah kak, sepertinya saldo lawan kamu nggak cukup buat meladeni taruhan ini. Cari lawan lain atau turunin taruhannya ya!`);
-  }
-
-  if (!player1.rpg) player1.rpg = {};
-  if (!player2.rpg) player2.rpg = {};
-
-  player1.rpg.health = player1.rpg.health || 100;
-  player2.rpg.health = player2.rpg.health || 100;
-
-  if (player1.rpg.health < 30) {
-    return m.reply(`Eh tunggu kak! Darah kamu sekarat banget (*${player1.rpg.health} HP*). Minimal harus punya *30 HP* buat ikut duel. Istirahat dulu yuk! 💉`);
-  }
-
-  await _ourincontextjs.sendRpgPreview.call(void 0, sock, m.chat, `⚔️ *DUEL DIMULAI!* ⚔️\n\n@${m.sender.split("@")[0]} dengan berani menantang @${target.split("@")[0]}!\n💰 Total Taruhan di Tengah: *Rp ${(bet * 2).toLocaleString("id-ID")}*`, "⚔️ ARENA DUEL", "Bertarung!", { quoted: m });
-
-  await new Promise((r) => setTimeout(r, 2000));
-
-  const p1Power = (player1.rpg.level || 1) * 10 + Math.random() * 50;
-  const p2Power = (player2.rpg.level || 1) * 10 + Math.random() * 50;
-
-  const winner = p1Power > p2Power ? m.sender : target;
-  const loser = winner === m.sender ? target : m.sender;
-  const winnerData = winner === m.sender ? player1 : player2;
-  const loserData = winner === m.sender ? player2 : player1;
-
-  winnerData.koin = (winnerData.koin || 0) + bet;
-  loserData.koin = (loserData.koin || 0) - bet;
-  loserData.rpg.health = Math.max(0, (loserData.rpg.health || 100) - 20);
-
-  const expGain = 500;
-  await _ourinleveljs.addExpWithLevelCheck.call(void 0, sock, { ...m, sender: winner }, db, winnerData, expGain);
-
-  db.save();
-
-  let txt = `⚔️ *HASIL DUEL BERDARAH* ⚔️\n\n`;
-  txt += `🏆 *Pemenang:* @${winner.split("@")[0]}\n`;
-  txt += `💀 *Kalah:* @${loser.split("@")[0]} (Mundur dengan luka parah)\n\n`;
-  txt += `🎁 *Pemenang Berhak Membawa Pulang:*\n`;
-  txt += `> 💰 Uang Taruhan Lawan: *+Rp ${bet.toLocaleString("id-ID")}*\n`;
-  txt += `> ✨ Bonus EXP Pertarungan: *+${expGain} EXP*`;
-
-  await _ourincontextjs.sendRpgPreview.call(void 0, sock, m.chat, txt, "⚔️ ARENA DUEL", "Hasil Duel!", { quoted: m });
+    name: 'duel',
+    alias: ['pvp', 'fight'],
+    category: 'rpg',
+    description: 'Duel PvP dengan player lain',
+    usage: '.duel @user <bet>',
+    example: '.duel @user 5000',
+    isOwner: false,
+    isPremium: false,
+    isGroup: true,
+    isPrivate: false,
+    cooldown: 120,
+    energi: 1,
+    isEnabled: true
 }
 
-exports.config = pluginConfig; exports.handler = handler;
+async function handler(m, { sock }) {
+    const db = getDatabase()
+    const args = m.args || []
+    
+    const target = m.mentionedJid?.[0] || m.quoted?.sender
+    const bet = parseInt(args[1]) || 1000
+    
+    if (!target) {
+        return m.reply(
+            `⚔️ *ᴅᴜᴇʟ ᴘᴠᴘ*\n\n` +
+            `╭┈┈⬡「 📋 *ᴜsᴀɢᴇ* 」\n` +
+            `┃ > Tag lawan duel!\n` +
+            `┃ > \`.duel @user 5000\`\n` +
+            `╰┈┈┈┈┈┈┈┈⬡`
+        )
+    }
+    
+    if (target === m.sender) {
+        return m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> Tidak bisa duel diri sendiri!`)
+    }
+    
+    if (bet < 1000) {
+        return m.reply(`❌ *ɪɴᴠᴀʟɪᴅ ʙᴇᴛ*\n\n> Minimal bet Rp 1.000!`)
+    }
+    
+    const player1 = db.getUser(m.sender)
+    const player2 = db.getUser(target) || db.setUser(target)
+    
+    if ((player1.koin || 0) < bet) {
+        return m.reply(
+            `❌ *sᴀʟᴅᴏ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ*\n\n` +
+            `> Koin kamu: Rp ${(player1.koin || 0).toLocaleString('id-ID')}\n` +
+            `> Butuh: Rp ${bet.toLocaleString('id-ID')}`
+        )
+    }
+    
+    if ((player2.koin || 0) < bet) {
+        return m.reply(
+            `❌ *ʟᴀᴡᴀɴ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ*\n\n` +
+            `> Balance lawan tidak cukup untuk bet!`
+        )
+    }
+    
+    if (!player1.rpg) player1.rpg = {}
+    if (!player2.rpg) player2.rpg = {}
+    
+    player1.rpg.health = player1.rpg.health || 100
+    player2.rpg.health = player2.rpg.health || 100
+    
+    if (player1.rpg.health < 30) {
+        return m.reply(
+            `❌ *ʜᴇᴀʟᴛʜ ᴛᴇʀʟᴀʟᴜ ʀᴇɴᴅᴀʜ*\n\n` +
+            `> Minimal 30 HP untuk duel!\n` +
+            `> Health kamu: ${player1.rpg.health} HP`
+        )
+    }
+    
+    await sock.sendMessage(m.chat, { text: `⚔️ *ᴅᴜᴇʟ ᴅɪᴍᴜʟᴀɪ*\n\n> @${m.sender.split('@')[0]} vs @${target.split('@')[0]}\n> 💰 Bet: Rp ${bet.toLocaleString('id-ID')}`, contextInfo: getRpgContextInfo('⚔️ DUEL', 'Fight!') }, { quoted: m })
+    
+    await new Promise(r => setTimeout(r, 2000))
+    
+    const p1Power = (player1.rpg.level || 1) * 10 + Math.random() * 50
+    const p2Power = (player2.rpg.level || 1) * 10 + Math.random() * 50
+    
+    const winner = p1Power > p2Power ? m.sender : target
+    const loser = winner === m.sender ? target : m.sender
+    const winnerData = winner === m.sender ? player1 : player2
+    const loserData = winner === m.sender ? player2 : player1
+    
+    winnerData.koin = (winnerData.koin || 0) + bet
+    loserData.koin = (loserData.koin || 0) - bet
+    loserData.rpg.health = Math.max(0, (loserData.rpg.health || 100) - 20)
+    
+    const expGain = 500
+    await addExpWithLevelCheck(sock, { ...m, sender: winner }, db, winnerData, expGain)
+    
+    db.save()
+    
+    let txt = `⚔️ *ʜᴀsɪʟ ᴅᴜᴇʟ*\n\n`
+    txt += `🏆 Pemenang: @${winner.split('@')[0]}\n`
+    txt += `💀 Kalah: @${loser.split('@')[0]}\n\n`
+    txt += `> 💰 Hadiah: Rp ${bet.toLocaleString('id-ID')}\n`
+    txt += `> 🚄 Exp: +${expGain} (winner)`
+    
+    await sock.sendMessage(m.chat, { text: txt, contextInfo: getRpgContextInfo('⚔️ DUEL', 'Result!') }, { quoted: m })
+}
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

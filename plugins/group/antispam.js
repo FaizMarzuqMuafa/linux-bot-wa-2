@@ -1,192 +1,286 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+/**
+ * Antispam plugin (lightweight, per-group).
+ * Mendeteksi pesan cepat/berulang per user di grup.
+ *
+ * Handler API (dipakai src/handler.js):
+ *   checkSpam(m, sock, db) -> boolean
+ *   handleSpamAction(m, sock, db) -> Promise<void>|void
+ */
+const config = require('../../config')
 
 const pluginConfig = {
-    name: "antispam",
-    alias: ["antispamgc"],
-    category: "group",
-    description: "Mengatur fitur perlindungan grup dari pesan spam secara brutal",
-    usage: ".antispam <on/off/action/delay>",
-    example: ".antispam on\n.antispam warning\n.antispam 2",
-    isOwner: false,
-    isPremium: false,
-    isGroup: true,
-    isAdmin: true,
-    cooldown: 5,
-    energi: 0,
-    isEnabled: true
+  name: 'antispam',
+  alias: ['spam'],
+  category: 'group',
+  description: 'Anti spam pesan berulang/cepat di grup (dengan pengaturan)',
+  usage: '.antispam <on/off/status/set/reset>',
+  example: '.antispam on',
+  isGroup: true,
+  isAdmin: true,
+  isBotAdmin: false,
+  isOwner: false,
+  cooldown: 3,
+  energi: 0,
+  isEnabled: true
 }
 
-const spamTracker = new Map()
-
-async function handler(m, { sock, db }) {
-    const args = m.args
-    const action = _optionalChain([args, 'access', _ => _[0], 'optionalAccess', _2 => _2.toLowerCase, 'call', _3 => _3()])
-    const delayMatch = _optionalChain([action, 'optionalAccess', _4 => _4.match, 'call', _5 => _5(/^(\d+)(s|ms)?$/)])
-    
-    if (!action || (!["on", "off", "warning", "kick", "delete"].includes(action) && !delayMatch)) {
-        return m.reply(
-            `🛡️ *ANTI SPAM GROUP*\n\n` +
-            `Fitur ini melindungi grup dari member yang mengirim pesan berulang-ulang dengan sangat cepat dan brutal sehingga mengganggu kenyamanan member lain\n\n` +
-            `*Cara pakai:*\n` +
-            `> \`${m.prefix}antispam on\` (Aktifkan fitur antispam)\n` +
-            `> \`${m.prefix}antispam off\` (Matikan fitur antispam)\n\n` +
-            `*Pilih Metode Hukuman:*\n` +
-            `> \`${m.prefix}antispam warning\` (Beri teguran keras hingga 3 kali peringatan)\n` +
-            `> \`${m.prefix}antispam kick\` (Otomatis tendang spammer langsung tanpa ampun)\n` +
-            `> \`${m.prefix}antispam delete\` (Hapus seluruh pesan spam yang dikirimkan)\n\n` +
-            `*Atur Sensitivitas Jeda (Delay):*\n` +
-            `> \`${m.prefix}antispam 2\` (Set jarak antar pesan maksimal 2 detik)\n` +
-            `> \`${m.prefix}antispam 1500\` (Set jarak ke 1500 milidetik)`
-        )
-    }
-
-    const groupData = db.getGroup(m.chat) || {}
-    
-    if (delayMatch) {
-        let delayMs = parseInt(delayMatch[1])
-        if (delayMatch[2] === "s" || (delayMs >= 1 && delayMs <= 10)) {
-            delayMs = delayMs * 1000
-        }
-        
-        if (delayMs < 500) delayMs = 500
-        if (delayMs > 10000) delayMs = 10000
-        
-        groupData.antispamDelay = delayMs
-        db.setGroup(m.chat, groupData)
-        
-        return m.reply(
-            `🛡️ *SENSITIVITAS ANTI SPAM DIPERBARUI*\n\n` +
-            `> Jeda Maksimal: *${delayMs} ms* (${(delayMs/1000).toFixed(1)} detik)\n\n` +
-            `Sistem kini akan menganggap pesan sebagai spam jika anggota mengirim beberapa pesan dengan jeda di bawah *${(delayMs/1000).toFixed(1)} detik* antar pesannya`
-        )
-    }
-
-    if (action === "on" || action === "off") {
-        const isEnable = action === "on"
-        if (groupData.antispam === isEnable) {
-            return m.reply(`✅ Fitur antispam sudah ${isEnable ? "aktif" : "nonaktif"} di grup ini, tidak ada perubahan yang dibuat`)
-        }
-        
-        groupData.antispam = isEnable
-        db.setGroup(m.chat, groupData)
-        
-        await m.reply(
-            `🛡️ *ANTI SPAM DIPERBARUI*\n\n` +
-            `> Status: *${isEnable ? "AKTIF ✅" : "NONAKTIF ❌"}*\n\n` +
-            `Sistem bot kini akan ${isEnable ? "mengawasi secara ketat" : "berhenti mengawasi"} setiap aktivitas spam atau flood pesan yang dilakukan oleh member di dalam grup ini`
-        )
-    } else {
-        groupData.antispamAction = action
-        db.setGroup(m.chat, groupData)
-        
-        let textAction = ""
-        if (action === "warning") textAction = "Memberikan peringatan keras secara bertahap"
-        if (action === "kick") textAction = "Menendang member yang membandel secara otomatis"
-        if (action === "delete") textAction = "Menghapus pesan spam yang mengganggu"
-        
-        await m.reply(
-            `🛡️ *AKSI ANTI SPAM DIPERBARUI*\n\n` +
-            `> Metode Hukuman: *${action.toUpperCase()}*\n\n` +
-            `Sistem bot akan langsung mengambil tindakan berupa *${textAction}* apabila ada member yang terdeteksi melakukan pelanggaran berupa tindakan spam brutal`
-        )
-    }
+const DEFAULTS = {
+  windowMs: 7000,
+  maxHits: 5,
+  warnCooldownMs: 10000,
+  kickAfter: 3,
+  action: 'warn' // warn | delete | kick
 }
 
-async function checkSpam(m, sock, db) {
-    if (!m.isGroup || m.isAdmin || m.isOwner || m.fromMe) return false
-    
-    const groupData = db.getGroup(m.chat)
-    if (!groupData || !groupData.antispam) return false
+// memory state: chatId -> senderJid -> state
+const spamState = new Map()
 
-    const senderId = m.sender
-    const chatKey = `${m.chat}_${senderId}`
-    const now = Date.now()
-    const delayThreshold = groupData.antispamDelay || 2000
+function now() { return Date.now() }
 
-    const userData = spamTracker.get(chatKey) || { count: 0, lastMessage: 0, warnings: 0 }
-    
-    if (now - userData.lastMessage < delayThreshold) {
-        userData.count += 1
-    } else {
-        if (now - userData.lastMessage > delayThreshold + 1000) {
-            userData.count = 1
-        } else {
-            userData.count = Math.max(1, userData.count - 1)
-        }
+function getChatState(chatId, sender) {
+  if (!spamState.has(chatId)) spamState.set(chatId, new Map())
+  const chatMap = spamState.get(chatId)
+  if (!chatMap.has(sender)) {
+    chatMap.set(sender, { hits: [], lastWarnAt: 0, warns: 0, lastText: '', lastSeen: 0 })
+  }
+  return chatMap.get(sender)
+}
+
+function getGroupSettings(db, chatId) {
+  const g = db.getGroup(chatId) || {}
+  const s = g.antispamSettings || {}
+  return {
+    enabled: g.antispam === true,
+    windowMs: clampInt(s.windowMs, 3000, 30000, DEFAULTS.windowMs),
+    maxHits: clampInt(s.maxHits, 3, 20, DEFAULTS.maxHits),
+    warnCooldownMs: clampInt(s.warnCooldownMs, 3000, 60000, DEFAULTS.warnCooldownMs),
+    kickAfter: clampInt(s.kickAfter, 2, 10, DEFAULTS.kickAfter),
+    action: ['warn', 'delete', 'kick'].includes(s.action) ? s.action : DEFAULTS.action
+  }
+}
+
+function clampInt(v, min, max, def) {
+  const n = Number(v)
+  if (!Number.isFinite(n)) return def
+  return Math.max(min, Math.min(max, Math.floor(n)))
+}
+
+function normalizeText(m) {
+  const raw =
+    m?.body ||
+    m?.text ||
+    m?.message?.conversation ||
+    m?.message?.extendedTextMessage?.text ||
+    m?.message?.imageMessage?.caption ||
+    m?.message?.videoMessage?.caption ||
+    ''
+  return String(raw).trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 500)
+}
+
+async function checkSpam(m, _sock, db) {
+  try {
+    if (!m?.isGroup || !m?.sender || !m?.chat) return false
+    if (m.fromMe || m.isOwner || m.isAdmin) return false
+    if (m.isCommand) return false
+
+    const cfg = getGroupSettings(db, m.chat)
+    if (!cfg.enabled) return false
+
+    const text = normalizeText(m)
+    // abaikan pesan kosong/sangat pendek (stiker/media tanpa caption sering kosong)
+    if (!text || text.length < 2) return false
+
+    const st = getChatState(m.chat, m.sender)
+    const t = now()
+
+    // simpan hit dalam window
+    st.hits = st.hits.filter(ts => (t - ts) <= cfg.windowMs)
+    st.hits.push(t)
+
+    // burst teks sama juga dianggap spam
+    const sameTextBurst = st.lastText === text && st.hits.length >= Math.max(3, Math.floor(cfg.maxHits / 2))
+    st.lastText = text
+    st.lastSeen = t
+
+    const isSpam = st.hits.length >= cfg.maxHits || sameTextBurst
+    if (isSpam) {
+      m.__spamDetected = {
+        hits: st.hits.length,
+        windowMs: cfg.windowMs,
+        sameTextBurst,
+        textSample: text.slice(0, 60)
+      }
     }
-    
-    userData.lastMessage = now
-    spamTracker.set(chatKey, userData)
-
-    if (userData.count >= 5) {
-        return true
-    }
-    
+    return isSpam
+  } catch {
     return false
+  }
 }
 
 async function handleSpamAction(m, sock, db) {
-    const groupData = db.getGroup(m.chat)
-    const action = groupData.antispamAction || "warning"
-    const senderId = m.sender
-    const chatKey = `${m.chat}_${senderId}`
-    const userData = spamTracker.get(chatKey)
+  try {
+    if (!m?.isGroup || !m?.sender || !m?.chat) return
+    const cfg = getGroupSettings(db, m.chat)
+    if (!cfg.enabled) return
 
-    if (action === "warning") {
-        userData.warnings += 1
-        spamTracker.set(chatKey, userData)
-        
-        if (userData.warnings >= 3) {
-            await m.reply(
-                `⚠️ *PERINGATAN SPAM MAKSIMAL*\n\n` +
-                `> Teruntuk: @${senderId.split("@")[0]}\n\n` +
-                `Kamu telah mendapatkan 3 kali teguran peringatan karena mengirim pesan spam secara berkelanjutan. Harap segera berhenti melakukan spam atau jajaran admin grup dapat mengambil tindakan tegas terhadap pelanggaran ini!`,
-                { mentions: [senderId] }
-            )
-            userData.warnings = 0 
-            userData.count = 0
-            spamTracker.set(chatKey, userData)
-        } else {
-            await m.reply(
-                `⚠️ *TEGURAN SPAM TERDETEKSI*\n\n` +
-                `> Peringatan ke-${userData.warnings} dari maksimal 3 peringatan\n\n` +
-                `Halo @${senderId.split("@")[0]}, tolong jangan melakukan pengiriman pesan berulang-ulang di grup ini secara cepat! Sistem kami mendeteksi aktivitasmu sebagai spam. Mohon hargai kenyamanan member lainnya`,
-                { mentions: [senderId] }
-            )
-            userData.count = 0 
-            spamTracker.set(chatKey, userData)
+    const st = getChatState(m.chat, m.sender)
+    const t = now()
+    if ((t - st.lastWarnAt) < cfg.warnCooldownMs) return
+    st.lastWarnAt = t
+    st.warns += 1
+
+    // hapus pesan spam bila memungkinkan
+    try { await sock.sendMessage(m.chat, { delete: m.key }) } catch {}
+
+    const senderTag = m.sender.split('@')[0]
+    const template = config.groupProtection?.antispamWarn
+      || '⚠️ @%user% terdeteksi spam (%count% pesan/%window%s). Mohon pelan-pelan ya.'
+    const warnText = template
+      .replace(/%user%/g, senderTag)
+      .replace(/%count%/g, String(m.__spamDetected?.hits || st.hits.length || 0))
+      .replace(/%window%/g, String(Math.round(cfg.windowMs / 1000)))
+
+    const detail =
+      `\n> Peringatan: *${st.warns}/${cfg.kickAfter}*` +
+      `\n> Aksi: *${cfg.action.toUpperCase()}*` +
+      (m.__spamDetected?.sameTextBurst ? '\n> Terdeteksi: pesan sama berulang' : '')
+
+    await sock.sendMessage(m.chat, {
+      text: warnText + detail,
+      mentions: [m.sender]
+    }).catch(() => {})
+
+    // action escalation
+    const shouldKick = (cfg.action === 'kick') && st.warns >= cfg.kickAfter
+    if (shouldKick) {
+      if (m.isBotAdmin) {
+        try {
+          await sock.groupParticipantsUpdate(m.chat, [m.sender], 'remove')
+          await sock.sendMessage(m.chat, {
+            text: `🚫 @${senderTag} dikeluarkan karena spam berulang.`,
+            mentions: [m.sender]
+          }).catch(() => {})
+          st.warns = 0
+          st.hits = []
+          st.lastText = ''
+        } catch (e) {
+          await sock.sendMessage(m.chat, {
+            text: `⚠️ Gagal kick @${senderTag}: ${e.message || 'bot bukan admin / error'}`,
+            mentions: [m.sender]
+          }).catch(() => {})
         }
-    } else if (action === "kick") {
-        if (m.isBotAdmin) {
-            await m.reply(
-                `🛑 *SPAMMER DIKELUARKAN*\n\n` +
-                `Maaf sekali @${senderId.split("@")[0]}, kamu akan dikeluarkan secara paksa oleh sistem karena kamu terdeteksi melakukan aksi spam brutal di grup ini!`, 
-                { mentions: [senderId] }
-            )
-            await sock.groupParticipantsUpdate(m.chat, [senderId], "remove")
-            spamTracker.delete(chatKey)
-        } else {
-            await m.reply(
-                `⚠️ *SPAM TERDETEKSI*\n\n` +
-                `Telah terdeteksi aktivitas spam brutal dari @${senderId.split("@")[0]}, namun sistem bot sayangnya tidak dapat menendang member tersebut karena bot saat ini tidak memiliki akses sebagai admin grup. Tolong jadikan bot admin agar fitur ini bekerja maksimal`, 
-                { mentions: [senderId] }
-            )
-            userData.count = 0
-            spamTracker.set(chatKey, userData)
-        }
-    } else if (action === "delete") {
-        if (m.isBotAdmin) {
-            await sock.sendMessage(m.chat, { delete: m.key })
-        } else {
-            userData.count = 0
-            spamTracker.set(chatKey, userData)
-        }
+      } else {
+        await sock.sendMessage(m.chat, {
+          text: `⚠️ Mode aksi KICK aktif, tapi bot bukan admin. Jadikan bot admin agar bisa menindak spammer.`
+        }).catch(() => {})
+      }
     }
+  } catch {}
 }
 
-exports.config = pluginConfig; exports.handler = handler; exports.checkSpam = checkSpam; exports.handleSpamAction = handleSpamAction;
+function formatCfg(cfg) {
+  return (
+    `> Status: *${cfg.enabled ? '✅ ON' : '❌ OFF'}*\n` +
+    `> Window: *${Math.round(cfg.windowMs / 1000)}s*\n` +
+    `> Batas pesan: *${cfg.maxHits}*\n` +
+    `> Cooldown warn: *${Math.round(cfg.warnCooldownMs / 1000)}s*\n` +
+    `> Kick setelah: *${cfg.kickAfter} peringatan*\n` +
+    `> Mode aksi: *${cfg.action.toUpperCase()}*`
+  )
+}
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+async function handler(m, { sock }) {
+  const { getDatabase } = require('../../src/lib/database')
+  const db = getDatabase()
+  const args = m.args || []
+  const sub = (args[0] || 'status').toLowerCase()
+  const group = db.getGroup(m.chat) || {}
+  if (!group.antispamSettings || typeof group.antispamSettings !== 'object') group.antispamSettings = {}
+  const cfg = getGroupSettings(db, m.chat)
+
+  if (sub === 'status' || sub === 'info') {
+    return m.reply(
+      `🛡️ *ᴀɴᴛɪsᴘᴀᴍ ɢʀᴏᴜᴘ*\n\n` +
+      formatCfg(cfg) + `\n\n` +
+      `*Command:*\n` +
+      `> \`${m.prefix}antispam on\` - aktifkan\n` +
+      `> \`${m.prefix}antispam off\` - nonaktifkan\n` +
+      `> \`${m.prefix}antispam set limit <3-20>\`\n` +
+      `> \`${m.prefix}antispam set window <3-30>\` (detik)\n` +
+      `> \`${m.prefix}antispam set kickafter <2-10>\`\n` +
+      `> \`${m.prefix}antispam set action <warn|delete|kick>\`\n` +
+      `> \`${m.prefix}antispam reset\` - reset pengaturan grup ini\n\n` +
+      `*Catatan:*\n` +
+      `> Owner/admin grup dibebaskan dari deteksi.\n` +
+      `> Aksi KICK butuh bot admin.`
+    )
+  }
+
+  if (sub === 'on') {
+    group.antispam = true
+    db.setGroup(m.chat, group)
+    m.react?.('✅')
+    return m.reply('✅ Antispam diaktifkan untuk grup ini.\n\n' + formatCfg(getGroupSettings(db, m.chat)))
+  }
+
+  if (sub === 'off') {
+    group.antispam = false
+    db.setGroup(m.chat, group)
+    m.react?.('❌')
+    return m.reply('❌ Antispam dinonaktifkan untuk grup ini.')
+  }
+
+  if (sub === 'reset') {
+    group.antispamSettings = {}
+    group.antispam = false
+    db.setGroup(m.chat, group)
+    // clear memory state for this chat
+    spamState.delete(m.chat)
+    m.react?.('✅')
+    return m.reply('✅ Pengaturan antispam grup ini direset ke default (OFF).')
+  }
+
+  if (sub === 'set') {
+    const key = (args[1] || '').toLowerCase()
+    const val = (args[2] || '').toLowerCase()
+    if (!key) {
+      return m.reply(`Gunakan:\n> ${m.prefix}antispam set limit <3-20>\n> ${m.prefix}antispam set window <3-30>\n> ${m.prefix}antispam set kickafter <2-10>\n> ${m.prefix}antispam set action <warn|delete|kick>`)
+    }
+
+    if (key === 'limit' || key === 'max' || key === 'maxhits') {
+      const n = Number(val)
+      if (!Number.isFinite(n) || n < 3 || n > 20) return m.reply('❌ Nilai limit harus angka 3-20.')
+      group.antispamSettings.maxHits = Math.floor(n)
+    } else if (key === 'window' || key === 'durasi') {
+      const n = Number(val)
+      if (!Number.isFinite(n) || n < 3 || n > 30) return m.reply('❌ Nilai window harus 3-30 detik.')
+      group.antispamSettings.windowMs = Math.floor(n) * 1000
+    } else if (key === 'kickafter' || key === 'warnlimit') {
+      const n = Number(val)
+      if (!Number.isFinite(n) || n < 2 || n > 10) return m.reply('❌ Nilai kickafter harus 2-10.')
+      group.antispamSettings.kickAfter = Math.floor(n)
+    } else if (key === 'action' || key === 'aksi' || key === 'mode') {
+      if (!['warn', 'delete', 'kick'].includes(val)) return m.reply('❌ Aksi harus: warn, delete, atau kick.')
+      group.antispamSettings.action = val
+    } else if (key === 'cooldown') {
+      const n = Number(val)
+      if (!Number.isFinite(n) || n < 3 || n > 60) return m.reply('❌ Cooldown warn harus 3-60 detik.')
+      group.antispamSettings.warnCooldownMs = Math.floor(n) * 1000
+    } else {
+      return m.reply(`❌ Key tidak dikenal: *${key}*\nGunakan: limit/window/kickafter/action/cooldown`)
+    }
+
+    db.setGroup(m.chat, group)
+    m.react?.('✅')
+    return m.reply('✅ Pengaturan antispam diperbarui.\n\n' + formatCfg(getGroupSettings(db, m.chat)))
+  }
+
+  return m.reply(`❌ Subcommand tidak dikenal.\nGunakan: \`${m.prefix}antispam status\``)
+}
+
+module.exports = {
+  config: pluginConfig,
+  handler,
+  checkSpam,
+  handleSpamAction
 }

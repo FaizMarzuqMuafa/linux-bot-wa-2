@@ -1,43 +1,121 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj; } else { var newObj = {}; if (obj != null) { for (var key in obj) { if (Object.prototype.hasOwnProperty.call(obj, key)) { newObj[key] = obj[key]; } } } newObj.default = obj; return newObj; } } function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _cheerio = require('cheerio'); var cheerio = _interopRequireWildcard(_cheerio);
-var _cryptojs = require('crypto-js'); var _cryptojs2 = _interopRequireDefault(_cryptojs);
-var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-const HEADERS = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-    'Accept': '*/*',
-    'hx-request': 'true',
-    'hx-current-url': 'https://reelsvideo.io/',
-    'hx-target': 'target',
-    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-    'Origin': 'https://reelsvideo.io',
-    'Referer': 'https://reelsvideo.io/'
+const cheerio = require('cheerio')
+const axios = require('axios')
+
+const BASE_URL = 'https://reelsvideo.io'
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
+
+function delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms))
 }
 
-function generateTS() {
-    return Math.floor(Date.now() / 1000)
+class ReelsSession {
+    constructor() {
+        this.cookies = {}
+        this.tt = null
+        this.ts = null
+    }
+
+    cookieHeader() {
+        return Object.entries(this.cookies)
+            .filter(([, v]) => v !== undefined && v !== null && String(v).length)
+            .map(([k, v]) => `${k}=${v}`)
+            .join('; ')
+    }
+
+    saveCookies(setCookieHeader) {
+        if (!setCookieHeader) return
+        const items = Array.isArray(setCookieHeader) ? setCookieHeader : [setCookieHeader]
+        for (const item of items) {
+            const part = item.split(';')[0]
+            const i = part.indexOf('=')
+            if (i > -1) this.cookies[part.slice(0, i).trim()] = part.slice(i + 1).trim()
+        }
+    }
+
+    // GET halaman utama dulu buat dapetin cookie session sebelum POST.
+    // Tanpa ini, server sering nolak POST dan balikin pesan rate-limit generik.
+    async warmup() {
+        const res = await axios.get(`${BASE_URL}/`, {
+            timeout: 30000,
+            headers: {
+                'User-Agent': UA,
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+            },
+            validateStatus: () => true
+        })
+
+        this.saveCookies(res.headers['set-cookie'])
+
+        // tt/ts sekarang di-generate server-side dan ditanam di hidden input,
+        // bukan dihitung dari formula MD5 statis lagi (secret lama udah invalid)
+        const $ = cheerio.load(res.data)
+        this.ts = $('#ts').attr('value') || null
+        this.tt = $('#tt').attr('value') || null
+
+        if (!this.ts || !this.tt) {
+            const err = new Error('reelsvideo: gagal ambil tt/ts dari halaman warmup')
+            err.isMissingToken = true
+            throw err
+        }
+
+        return res.data
+    }
+
+    async submit(url) {
+        if (!this.tt || !this.ts) {
+            throw new Error('reelsvideo: submit() dipanggil sebelum warmup() berhasil')
+        }
+
+        const body = new URLSearchParams()
+        body.append('id', url)
+        body.append('locale', 'en')
+        body.append('cf-turnstile-response', '')
+        body.append('tt', this.tt)
+        body.append('ts', this.ts)
+
+        const res = await axios.post(`${BASE_URL}/`, body, {
+            timeout: 30000,
+            headers: {
+                'User-Agent': UA,
+                'Accept': '*/*',
+                'hx-request': 'true',
+                'hx-current-url': `${BASE_URL}/`,
+                'hx-target': 'target',
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                'Origin': BASE_URL,
+                'Referer': `${BASE_URL}/`,
+                'Cookie': this.cookieHeader()
+            },
+            validateStatus: () => true
+        })
+
+        this.saveCookies(res.headers['set-cookie'])
+        return res
+    }
 }
 
-function generateTT(ts) {
-    return _cryptojs2.default.MD5(ts + 'X-Fc-Pp-Ty-eZ').toString()
-}
+async function fetchReels(url) {
+    const session = new ReelsSession()
 
-async function reelsvideo(url) {
-    const ts = generateTS()
-    const tt = generateTT(ts)
+    // 1. Warmup: ambil cookie session dari halaman utama
+    await session.warmup()
 
-    const body = new URLSearchParams()
-    body.append('id', url)
-    body.append('locale', 'en')
-    body.append('cf-turnstile-response', '')
-    body.append('tt', tt)
-    body.append('ts', ts)
+    // 2. Submit form dengan cookie yang udah didapat
+    const res = await session.submit(url)
 
-    const res = await _axios2.default.post(
-        'https://reelsvideo.io/reel/DUU67gXiTwU/?igsh=MTZxdm1yd3pnN3Rvdg==/',
-        body,
-        { headers: HEADERS, timeout: 30000 }
-    )
+    const rawHtml = typeof res.data === 'string' ? res.data : ''
 
-    const $ = cheerio.load(res.data)
+    if (/making requests too fast/i.test(rawHtml)) {
+        const err = new Error('reelsvideo: rate limited oleh server')
+        err.isRateLimit = true
+        throw err
+    }
+
+    if (res.status !== 200) {
+        throw new Error(`reelsvideo: server merespons status ${res.status}`)
+    }
+
+    const $ = cheerio.load(rawHtml)
 
     const username = $('.bg-white span.text-400-16-18').first().text().trim() || null
     const thumb = $('div[data-bg]').first().attr('data-bg') || null
@@ -69,12 +147,25 @@ async function reelsvideo(url) {
     return { type, username, thumb, videos, images, mp3 }
 }
 
-exports.reelsvideo = reelsvideo;
-if (exports.default !== undefined) {
-  if (typeof exports.default === 'object' && exports.default !== null) {
-    module.exports = Object.assign(exports.default, exports);
-  } else {
-    module.exports = exports.default;
-  }
-  module.exports.default = exports.default;
+async function reelsvideo(url, maxRetry = 3, retryDelay = 11000) {
+    let lastError
+    for (let attempt = 1; attempt <= maxRetry; attempt++) {
+        try {
+            const result = await fetchReels(url)
+            if (result.type === 'unknown' && attempt < maxRetry) {
+                await delay(retryDelay)
+                continue
+            }
+            return result
+        } catch (err) {
+            lastError = err
+            if (attempt < maxRetry) {
+                const waitTime = err.isRateLimit ? retryDelay * 1.5 : retryDelay
+                await delay(waitTime)
+            }
+        }
+    }
+    throw lastError
 }
+
+module.exports = { reelsvideo }

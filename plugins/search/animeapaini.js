@@ -1,97 +1,150 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _formdata = require('form-data'); var _formdata2 = _interopRequireDefault(_formdata);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const axios = require('axios')
+const config = require('../../config')
+const { downloadContentFromMessage } = require('nakano')
+const FormData = require('form-data') 
+const NEOXR_APIKEY = config.APIkey?.neoxr || 'Milik-Bot-OurinMD'
 
 const pluginConfig = {
-    name: "animeapaini",
-    alias: ["whatanime", "animesearch", "sauceanime", "searchanime", "anime-checker", "animechecker"],
-    category: "search",
-    description: "Identifikasi judul anime dari gambar/screenshot",
-    usage: ".animeapaini (reply gambar)",
-    example: ".animeapaini",
+    name: 'animeapaini',
+    alias: ['whatanime', 'animesearch', 'sauceanime', 'searchanime'],
+    category: 'search',
+    description: 'Identifikasi anime dari gambar/screenshot',
+    usage: '.animeapaini (reply gambar)',
+    example: '.animeapaini',
     isOwner: false,
     isPremium: false,
     isGroup: false,
     isPrivate: false,
     cooldown: 15,
     energi: 1,
-    isEnabled: true,
-};
+    isEnabled: true
+}
+
+
+async function uploadToTempfiles(buffer) {
+    const form = new FormData()
+    form.append('file', buffer, { filename: 'image.jpg', contentType: 'image/jpeg' })
+    
+    const response = await axios.post('https://tmpfiles.org/api/v1/upload', form, {
+        headers: form.getHeaders(),
+        timeout: 30000
+    })
+    
+    if (response.data?.data?.url) {
+        return response.data.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/')
+    }
+    throw new Error('Upload gagal')
+}
+
 
 async function handler(m, { sock }) {
-    const isImage = m.isImage || (m.quoted && m.quoted.type === "imageMessage");
-
-    if (!isImage) {
-        let help = `🔍 *ANIME APA INI?*\n\n`
-        help += `Fitur cerdas untuk mengetahui judul anime hanya dari sebuah screenshot atau potongan gambar!\n\n`
-        help += `*Cara Penggunaan:*\n`
-        help += `- Kirim gambar adegan anime dengan caption *${m.prefix}animeapaini*\n`
-        help += `- Atau balas (reply) gambar adegan anime dengan perintah *${m.prefix}animeapaini*\n\n`
-        help += `⚠️ *Catatan:* Video tidak didukung, hanya gambar/screenshot saja ya!`
-        return m.reply(help);
+    let imageBuffer = null
+    let imageMsg = null
+    
+    if (m.isImage && m.message?.imageMessage) {
+        imageMsg = m.message.imageMessage
+    } else if (m.quoted?.isImage && m.quoted?.message?.imageMessage) {
+        imageMsg = m.quoted.message.imageMessage
+    } else if (m.quoted?.isImage) {
+        try {
+            imageBuffer = await m.quoted.download()
+        } catch (e) {}
     }
-
-    await m.react("🕕");
-
+    
+    if (m.isVideo || m.quoted?.isVideo) {
+        return m.reply(`❌ *ᴛɪᴅᴀᴋ ᴅɪᴅᴜᴋᴜɴɢ*\n\n> Hanya gambar/screenshot yang didukung\n> Video tidak bisa diproses\n\n\`Reply atau kirim gambar dengan caption ${m.prefix}animeapaini\``)
+    }
+    
+    if (!imageMsg && !imageBuffer) {
+        return m.reply(
+            `🔍 *ᴀɴɪᴍᴇ ᴀᴘᴀ ɪɴɪ?*\n\n` +
+            `> Kirim gambar dengan caption:\n` +
+            `> \`${m.prefix}animeapaini\`\n\n` +
+            `> Atau reply gambar dengan:\n` +
+            `> \`${m.prefix}animeapaini\`\n\n` +
+            `⚠️ *Catatan:* Video tidak didukung, hanya gambar/screenshot`
+        )
+    }
+    
+    m.react('🔍')
+    
     try {
-        let buffer;
-        if (m.quoted && m.quoted.isMedia) {
-            buffer = await m.quoted.download();
-        } else if (m.isMedia) {
-            buffer = await m.download();
+        if (!imageBuffer && imageMsg) {
+            const stream = await downloadContentFromMessage(imageMsg, 'image')
+            let chunks = []
+            for await (const chunk of stream) {
+                chunks.push(chunk)
+            }
+            imageBuffer = Buffer.concat(chunks)
         }
-
-        if (!buffer) {
-            await m.react("❌");
-            return m.reply(`Maaf, sistem gagal mengunduh gambar yang kamu berikan. Silakan coba kirim ulang gambarnya!`);
+        
+        if (!imageBuffer || imageBuffer.length < 100) {
+            m.react('❌')
+            return m.reply(`❌ Gagal mengambil gambar. Coba kirim ulang.`)
         }
-
-        const form = new (0, _formdata2.default)();
-        form.append("image", buffer, { filename: "image.jpg", contentType: "image/jpeg" });
-
-        const response = await _axios2.default.post("https://my.izuka-api.xyz/api/anime/anime-checker", form, {
-            headers: form.getHeaders(),
+        
+        await m.reply(`🕕 *ᴍᴇɴᴄᴀʀɪ ᴀɴɪᴍᴇ...*\n\n> _Mengupload dan menganalisis gambar..._`)
+        
+        const imageUrl = await uploadToTempfiles(imageBuffer)
+        
+        const res = await axios.get(`https://api.neoxr.eu/api/whatanime?url=${encodeURIComponent(imageUrl)}&apikey=${NEOXR_APIKEY}`, {
             timeout: 60000
-        });
-
-        const data = response.data;
-        if (!data || !data.status || !data.result || !data.result.full_matches) {
-            await m.react("❌");
-            return m.reply(`Maaf, judul anime tidak ditemukan. Coba dengan screenshot adegan yang lebih jelas atau karakter yang lebih spesifik.`);
+        })
+        
+        if (!res.data?.status || !res.data?.data) {
+            m.react('❌')
+            return m.reply(`❌ Anime tidak ditemukan. Coba dengan screenshot yang lebih jelas.`)
         }
-
-        await m.react("✅");
-
-        const resObj = data.result;
-        const match = resObj.full_matches[0];
-
-        const similarityRaw = resObj.similarity ? parseFloat(resObj.similarity) : (match.similarity * 100);
-        const similarity = isNaN(similarityRaw) ? resObj.similarity : similarityRaw.toFixed(2);
-
-        let txt = `🔍 *ANIME DITEMUKAN!*\n\n`;
-        txt += `🎬 *Judul Romaji:* ${resObj.title_romaji || match.anilist.title.romaji}\n`;
-        txt += `🇯🇵 *Judul Asli:* ${resObj.title_native || match.anilist.title.native}\n`;
-        txt += `📺 *Episode:* ${resObj.episode || match.episode}\n`;
-        txt += `📊 *Kemiripan:* ${similarity}%\n`;
-        txt += `🔞 *Dewasa (18+):* ${resObj.is_adult ? 'Ya' : 'Tidak'}\n\n`;
-        txt += `🔗 *Detail Anilist:*\n${match.anilist.siteUrl || `https://anilist.co/anime/${match.anilist.id}`}`;
-
-        if (resObj.image_preview || match.image) {
-            await sock.sendMessage(m.chat, { image: { url: resObj.image_preview || match.image }, caption: txt }, { quoted: m });
+        
+        const d = res.data.data
+        
+        const similarity = ((d.similarity || 0) * 100).toFixed(2)
+        
+        const formatTime = (seconds) => {
+            if (!seconds) return '00:00'
+            const mins = Math.floor(seconds / 60)
+            const secs = Math.floor(seconds % 60)
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+        }
+        
+        const filename = d.filename || 'Unknown'
+        const animeName = filename.replace(/\[.*?\]/g, '').replace(/\(.*?\)/g, '').replace(/\.mp4|\.mkv|\.avi/gi, '').trim() || 'Unknown Anime'
+        
+        const caption = `🔍 *ᴀɴɪᴍᴇ ᴀᴘᴀ ɪɴɪ?*\n\n` +
+            `🎬 *Anime:* ${animeName}\n` +
+            `📺 *Episode:* ${d.episode || 'Movie/OVA'}\n` +
+            `🆔 *AniList ID:* ${d.anilist || '-'}\n\n` +
+            `⏱️ *Timestamp:*\n` +
+            `  ◦ From: \`${formatTime(d.from)}\`\n` +
+            `  ◦ To: \`${formatTime(d.to)}\`\n\n` +
+            `📊 *Similarity:* ${similarity}%\n\n` +
+            `🔗 https://anilist.co/anime/${d.anilist || ''}`
+        
+        m.react('✅')
+        
+        if (d.image) {
+            await sock.sendMessage(m.chat, {
+                image: { url: d.image },
+                caption
+            }, { quoted: m })
         } else {
-            await m.reply(txt);
+            await m.reply(caption)
         }
-
+        
+        if (d.video) {
+            await sock.sendMessage(m.chat, {
+                video: { url: d.video },
+                caption: `🎬 *Preview Scene*\n\n> ${animeName}\n> Episode ${d.episode || 'Movie'} @ ${formatTime(d.at)}`,
+            }, { quoted: m })
+        }
+        
     } catch (error) {
-        console.error("[ANIMECHECKER Plugin Error]", error);
-        await m.react("☢");
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
+        m.react('❌')
+        m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

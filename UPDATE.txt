@@ -1,0 +1,120 @@
+*ITSUKI MD V5.0.0*
+
+🌸 Apa aja yang di update dari v4.0.0?
+
+━━━━━━━━━━━━━━━━━━━━━━
+🍀 *[NEW / FEAT]*
+Plugin baru yang ditambahkan:
+
+*Canvas & Maker*
+- `.fakebca` (alias: `.bca`, `.faketransferbca`, `.bukabca`) → Buat gambar fake bukti transfer BCA
+- `.fakediscord` (alias: `.fdc`, `.fakedc`) → Buat gambar chat Discord palsu dari teks
+- `.fakegc` (alias: `.fakegrup`, `.fgc`) → Buat gambar fake grup WhatsApp gaya iOS dari teks & foto profil
+- `.faketiktok` (alias: `.fakett`, `.fakedmtt`) → Buat gambar fake DM TikTok
+- `.codesnap` (alias: `.snapcode`, `.codescreenshot`) → Screenshot kode program jadi gambar cantik
+- `.quotevid3` (alias: `.quotevideo3`, `.vquote3`) → Video quote gaya Impact dengan emoji Apple, teks rata tengah, animasi kata muncul satu-satu
+
+*Download*
+- `.tiktokdl3` (alias: `.tt3`, `.tiktok3`, `.ttdown3`) → Download video TikTok tanpa watermark dengan tampilan kartu HTML, support upload ke Catbox & Litterbox
+- `.ttstiker` (alias: `.ttsticker`, `.tiktoksticker`) → Ambil stiker/foto dari komentar video TikTok
+
+*Fun*
+- `.nasa` (alias: `.namaspace`, `.landsat`) → Ubah nama jadi tile foto satelit Landsat NASA
+
+*Game*
+- `.memorycard` (alias: `.memory`, `.kartumemori`, `.hsmemory`) → Game memory card interaktif bertema Itsuki: mode Solo, Duet, dan Time Attack
+- `.quoridor` (alias: `.mazerace`) → Game strategi maze race 10x10 untuk 2 pemain dalam 1 perangkat
+
+*Group Management*
+- `.antikudeta` (alias: `.ak`) → Proteksi anti kudeta — cegah demote admin massal di grup
+- `.closetime` (alias: `.tutuptime`, `.closegrouptime`) → Tutup grup otomatis setelah waktu tertentu
+- `.opentime` (alias: `.bukatime`, `.opengrouptime`) → Buka grup otomatis setelah waktu tertentu
+- `.idr` (alias: `.copyidr`, `.idroom`) → Kartu ID Room Mobile Legends + tombol copy dan HideTag semua member secara otomatis
+- `.resettopchat` (alias: `.resetchatstats`, `.resetchat`) → Reset statistik Top Chat grup
+- `.stikerreact` (alias: `.reactstiker`, `.sreact`) → Atur react stiker otomatis di pesan command
+- `.tema` (alias: `.temagrup`, `.settema`, `.gctheme`) → Ganti tema, bubble, atau wallpaper chat grup
+
+*Store System*
+- `.addlist` (alias: `.tambahlist`, `.newlist`) → Tambah list/command store baru, support gambar
+- `.dellist` (alias: `.hapuslist`, `.removelist`) → Hapus list/command store
+- `.list` (alias: `.storelist`, `.daftarlist`, `.pricelist`) → Tampilkan semua daftar list store
+> ⚠️ Ketiga command ini dipindah dari kategori `group` ke kategori `store`
+
+*Stiker*
+- `.audiosticker` (alias: `.stikeraudio`, `.saudio`) → Buat stiker foto/GIF yang bersuara (maks 25 detik)
+- `.bratanime2` (alias: `.animebrat2`) → Stiker brat style anime versi 2
+- `.bratspongebob` (alias: `.bratsbb`, `.sbrat`) → Stiker SpongeBob Brat meme dari teks
+- `.bratvid3` (alias: `.bratgif3`, `.bratimpact`) → Video stiker brat gaya Impact dengan emoji Apple, animasi kata muncul satu-satu
+
+*Owner*
+- `.crm` (alias: `.rawmsg`) → Tampilkan raw object pesan dari pesan yang di-reply atau dari link saluran; bisa relay ulang pesannya langsung
+- `.crm2` → Buat file relay dari pesan yang di-reply
+- `.crm3` → Ekstrak dan manipulasi struktur pesan WhatsApp secara mendalam (relay, clone, dump JSON, dll)
+- `.dmsg2` → Direct message ke grup dengan status + delayed delete
+- `.relaymsg` (alias: `.rlm`) → Relay ulang raw message JSON (hasil `.crm`/`.cat`) atau snippet kode relay ke chat saat ini, auto-detect format
+- `.runcrm2` → Jalankan file relay hasil `.crm2`
+- `.spr` (alias: `.sbpr`) → Send Per Recipient — kirim pesan ke tiap member dengan tag, PP, kontak, nama, pesan khusus, filter admin, limit target, delay, dan random teks
+- `.upch2` → Upload audio sticker ke WhatsApp Channel
+
+*RPG*
+- `.petbattle` (alias: `.pbattle`, `.petduel`, `.adupet`, `.petvs`) → Duel pet lawan pet milik player lain, support taruhan koin opsional
+- `.petjual` (alias: `.jualpet`, `.sellpet`) → Jual pet dari storage ke toko, bisa satuan atau massal per rarity
+
+*Tools*
+- `.ambulk` (alias: `.alightbulk`) → Buat akun Alight Motion premium secara bulk
+- `.amrender` (alias: `.amvideo`, `.renderam`) → Render video dari link preset Alight Motion, sesi interaktif per-slot untuk ganti media & audio via URL atau reply
+- `.beat` (alias: `.beatfinder`, `.detectbeat`) → Deteksi BPM dan beat marker dari audio yang di-reply
+- `.cropbox` (alias: `.cbox`) → Crop area dalam kotak hijau yang digambar di foto/video/gif/stiker
+- `.imagetoascii` (alias: `.imgascii`, `.ascii`) → Ubah gambar jadi seni ASCII
+
+*Utility*
+- `.base64` (alias: `.b64`, `.encodeb64`, `.decodeb64`) → Encode teks ke base64 atau decode base64 ke teks, dilengkapi tombol copy
+- `.cekid` (alias: `.jid`, `.myid`, `.getid`) → Tampilkan JID chat dan pengirim saat ini (berguna untuk debug, whitelist, atau config bot)
+- `.ceklink` (alias: `.resolvelink`, `.unshort`, `.cekurl`) → Resolve shortlink / lacak redirect chain URL sampai tujuan akhir
+- `.count` (alias: `.wordcount`, `.charcount`, `.hitungteks`) → Hitung jumlah karakter, kata, kalimat, dan baris dari teks
+- `.epoch` (alias: `.timestamp`, `.unixtime`) → Konversi timestamp Unix (epoch) ↔ tanggal lokal, atau tampilkan epoch sekarang
+- `.imginfo` (alias: `.imageinfo`, `.cekgambar`, `.imgmeta`) → Tampilkan info gambar: resolusi, ukuran file, format, aspect ratio, orientasi
+- `.jsonfmt` (alias: `.json`, `.prettyjson`, `.prettify`) → Pretty-print dan validasi JSON dari teks mentah
+- `.kalender` (alias: `.calendar`, `.cal`) → Tampilkan kalender bulan berjalan atau bulan tertentu dalam bentuk tabel
+- `.kurs` (alias: `.currency`, `.cekkurs`, `.exchange`) → Konversi mata uang pakai kurs terkini (open.er-api.com)
+- `.satuan` (alias: `.unit`, `.convertunit`) → Konversi satuan: panjang, berat, suhu, volume, kecepatan, data, luas
+- `.zona` (alias: `.timezone`, `.waktukota`, `.cekwaktu`) → Tampilkan waktu saat ini di kota / zona waktu tertentu
+
+*Asupan / Feed*
+- `.bocil` (alias: `.bocilvid`) → Video feed bocil
+
+━━━━━━━━━━━━━━━━━━━━━━
+🗑️ *[REMOVED]*
+Plugin yang dihapus:
+
+- `.fakedev3` / `.fakedev4` → dihapus
+- `.fakeimgios` → dihapus
+- `.jail` → dihapus
+- `.meme1` / `.meme2` / `.meme3` → dihapus
+- `.oh-no` / `.wasted` / `.wanted` → dihapus
+- `.pacarsertifikat` / `.tobrooklyn` / `.ttprofile` / `.ustadz` → dihapus
+- `.battleshipmp` → diganti `.quoridor`
+- `.addlist` / `.dellist` / `.list` (versi group) → dipindah ke store
+- `.listwar` → dihapus
+- `.playcall` / `.ytplay` → dihapus
+- `.animebrat2` → diganti `.bratanime2`
+- `.facedetector` → dihapus
+
+━━━━━━━━━━━━━━━━━━━━━━
+🛠️ *[FIXED]*
+
+- `.rvo` (alias: `.vv`, `.vo`, `.readviewonce`) → Sudah berfungsi normal lagi setelah sempat terblokir akibat update WhatsApp, bisa buka kembali foto, video, dan audio sekali-lihat.
+- Dll.... (lupa)
+
+━━━━━━━━━━━━━━━━━━━━━━
+🔧 *[INTERNAL / CORE]*
+Perubahan di balik layar:
+
+- *Sistem Pet RPG* — Data pet terpusat di `src/lib/petData.js` (satu baris per pet baru), logika helper di `src/lib/petHelper.js`
+- *Group Timer* — Scheduler berbasis JSON untuk opentime/closetime grup (`src/lib/groupTimer.js`, tick tiap 5 detik)
+- *Stiker React Handler* — Library khusus untuk auto-react stiker menggunakan `nakano` + `sharp` (`src/lib/cmdReactSticker.js`)
+- *SPR Library* — Library spread pesan per-recipient ke grup (`src/lib/sPR.js`) menggunakan Baileys + hapi/boom + crypto
+- *Store JSON Database* — `store.json` di root sebagai database store Baileys
+
+━━━━━━━━━━━━━━━━━━━━━━
+*— Itsuki Nakano MD by 𝘈𝘭𝘸𝘢𝘺𝘴𝘓𝘦𝘯𝘯𝘻*

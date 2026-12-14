@@ -1,7 +1,7 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-const NEOXR_APIKEY = _optionalChain([_configjs2.default, 'access', _ => _.APIkey, 'optionalAccess', _2 => _2.neoxr]) || 'Milik-Bot-OurinMD'
+const axios = require('axios')
+const config = require('../../config')
+
+const NEOXR_APIKEY = config.APIkey?.neoxr || 'Milik-Bot-OurinMD'
 
 const pluginConfig = {
     name: 'robloxplayer',
@@ -20,7 +20,7 @@ const pluginConfig = {
 }
 
 async function handler(m, { sock }) {
-    const query = _optionalChain([m, 'access', _3 => _3.text, 'optionalAccess', _4 => _4.trim, 'call', _5 => _5()])
+    const query = m.text?.trim()
     
     if (!query) {
         return m.reply(
@@ -33,11 +33,11 @@ async function handler(m, { sock }) {
     m.react('🔍')
     
     try {
-        const res = await _axios2.default.get(`https://api.neoxr.eu/api/roblox-search?q=${encodeURIComponent(query)}&apikey=${NEOXR_APIKEY}`, {
+        const res = await axios.get(`https://api.neoxr.eu/api/roblox-search?q=${encodeURIComponent(query)}&apikey=${NEOXR_APIKEY}`, {
             timeout: 30000
         })
         
-        if (!_optionalChain([res, 'access', _6 => _6.data, 'optionalAccess', _7 => _7.status]) || !_optionalChain([res, 'access', _8 => _8.data, 'optionalAccess', _9 => _9.data, 'optionalAccess', _10 => _10.length])) {
+        if (!res.data?.status || !res.data?.data?.length) {
             m.react('❌')
             return m.reply(`❌ Tidak ditemukan player dengan username: ${query}`)
         }
@@ -54,7 +54,7 @@ async function handler(m, { sock }) {
             text += `┃ 👤 Username: \`${player.name}\`\n`
             text += `┃ 📛 Display: *${player.displayName}*\n`
             text += `┃ ✅ Verified: ${player.hasVerifiedBadge ? 'Ya' : 'Tidak'}\n`
-            if (_optionalChain([player, 'access', _11 => _11.previousUsernames, 'optionalAccess', _12 => _12.length]) > 0) {
+            if (player.previousUsernames?.length > 0) {
                 text += `┃ 📜 Previous: ${player.previousUsernames.join(', ')}\n`
             }
             text += `╰┈┈⬡\n\n`
@@ -67,13 +67,12 @@ async function handler(m, { sock }) {
         
     } catch (err) {
         console.error('[RobloxPlayer] Error:', err.message)
-        m.react('☢')
-        return m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> ${err.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

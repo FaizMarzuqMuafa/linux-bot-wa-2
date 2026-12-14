@@ -1,7 +1,7 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
+const config = require('../../config')
+const { getDatabase } = require('../../src/lib/database')
+const { generateWAMessageFromContent, proto } = require('nakano')
+
 const pluginConfig = {
     name: 'setownertype',
     alias: ['ownertype', 'ownervariant', 'ownerstyle'],
@@ -19,54 +19,112 @@ const pluginConfig = {
 }
 
 const VARIANTS = {
-    1: { name: 'Current Design', desc: 'Tampilan default saat ini' },
-    2: { name: 'Multiple Contact', desc: 'Kirim contact card semua owner' }
+    1: { name: 'Current Design',    desc: 'Tampilan default saat ini',              emoji: '🌟' },
+    2: { name: 'Carousel Cards',    desc: 'Kartu carousel dengan foto owner',        emoji: '🎠' },
+    3: { name: 'Multiple Contact',  desc: 'Kirim contact card semua owner',          emoji: '📇' },
+    4: { name: 'AIRich Post Card',  desc: 'Card bergaya post dengan foto profil',    emoji: '🖼️' }, 
+    5: { name: 'AIRich Id Card',   desc: 'Card bergaya id dengan foto profil',    emoji: '🗿' }
 }
 
 async function handler(m, { sock, db }) {
     const args = m.args || []
-    const variant = _optionalChain([args, 'access', _ => _[0], 'optionalAccess', _2 => _2.toLowerCase, 'call', _3 => _3()])
+    const variant = args[0]?.toLowerCase()
     const current = db.setting('ownerType') || 1
 
-    if (variant && /^v?[1-3]$/.test(variant)) {
+    if (variant && /^v?[1-5]$/.test(variant)) {
         const id = parseInt(variant.replace('v', ''))
         db.setting('ownerType', id)
         await db.save()
 
         await m.reply(
-            `✅ Owner type diubah ke *V${id}*\n\n` +
-            `> *${VARIANTS[id].name}*\n` +
-            `> _${VARIANTS[id].desc}_`
+            `✦ *ᴏᴡɴᴇʀ ᴛʏᴘᴇ ᴅɪᴘᴇʀʙᴀʀᴜɪ~* ✦\n\n` +
+            `Yay~ いつき～なかの✨ sudah ganti tampilan owner-nya! ⭐\n\n` +
+            `> ${VARIANTS[id].emoji} *V${id} — ${VARIANTS[id].name}*\n` +
+            `> _${VARIANTS[id].desc}_\n\n` +
+            `_Semoga tampilannya makin memukau ya Kak~ 💕_`
         )
         return
     }
 
-    const buttons = []
-    for (const [id, val] of Object.entries(VARIANTS)) {
-        const mark = parseInt(id) === current ? ' ✓' : ''
-        buttons.push({
-            name: 'quick_reply',
-            buttonParamsJson: JSON.stringify({
-                display_text: `V${id}${mark} - ${val.name}`,
-                id: `${m.prefix}setownertype v${id}`
-            })
-        })
-    }
+    const rows = Object.entries(VARIANTS).map(([id, val]) => ({
+        title: `${val.emoji} V${id}${parseInt(id) === current ? ' ✓' : ''} — ${val.name}`,
+        description: val.desc,
+        id: `${m.prefix}setownertype v${id}`
+    }))
 
-    await sock.sendMessage(m.chat, {
-        text: `🎨 *sᴇᴛ ᴏᴡɴᴇʀ ᴛʏᴘᴇ*\n\n> Type saat ini: *V${current}*\n> _${VARIANTS[current].name}_\n\n> Pilih variant owner:`,
-        footer: _optionalChain([_configjs2.default, 'access', _4 => _4.bot, 'optionalAccess', _5 => _5.name]) || 'Ourin-AI',
-        contextInfo: {
-            mentionedJid: [m.sender],
-            isForwarded: true,
-            forwardingScore: 999
-        },
-        interactiveButtons: buttons
-    }, { quoted: m })
+    const bodyText =
+        `✦ *sᴇᴛ ᴏᴡɴᴇʀ ᴛʏᴘᴇ* ✦\n\n` +
+        `Kon-いつき～なかの✨~ Kak *${m.pushName}*! 🌟\n` +
+        `Di sini いつき～なかの✨ bisa atur tampilan info owner bot-nya~\n\n` +
+        `> Type aktif: *V${current}*\n` +
+        `> ${VARIANTS[current]?.emoji || '🌟'} _${VARIANTS[current]?.name || 'Unknown'}_\n\n` +
+        `> Pilih variant dari daftar di bawah ya~ 💕`
+
+    try {
+        const interactiveButtons = [
+            {
+                name: 'single_select',
+                buttonParamsJson: JSON.stringify({
+                    title: '👑 ᴘɪʟɪʜ ᴛʏᴘᴇ',
+                    sections: [{
+                        title: 'ᴅᴀꜰᴛᴀʀ ᴏᴡɴᴇʀ ᴛʏᴘᴇ',
+                        rows
+                    }]
+                })
+            }
+        ]
+
+        const msg = generateWAMessageFromContent(m.chat, {
+            viewOnceMessage: {
+                message: {
+                    messageContextInfo: {
+                        deviceListMetadata: {},
+                        deviceListMetadataVersion: 2
+                    },
+                    interactiveMessage: proto.Message.InteractiveMessage.fromObject({
+                        body: proto.Message.InteractiveMessage.Body.fromObject({
+                            text: bodyText
+                        }),
+                        footer: proto.Message.InteractiveMessage.Footer.fromObject({
+                            text: config.bot?.name || 'Itsuki'
+                        }),
+                        header: proto.Message.InteractiveMessage.Header.fromObject({
+                            title: '👑 Owner Type',
+                            subtitle: `${Object.keys(VARIANTS).length} variant tersedia`,
+                            hasMediaAttachment: false
+                        }),
+                        nativeFlowMessage: proto.Message.InteractiveMessage.NativeFlowMessage.fromObject({
+                            buttons: interactiveButtons
+                        }),
+                        contextInfo: {
+                            mentionedJid: [m.sender],
+                            forwardingScore: 9999,
+                            isForwarded: true,
+                            forwardedNewsletterMessageInfo: {
+                                newsletterJid: config.saluran?.id || 'https://whatsapp.com/channel/0029VbDytkmBqbrF0rFKr12w',
+                                newsletterName: config.saluran?.name || config.bot?.name || 'Itsuki',
+                                serverMessageId: 127
+                            }
+                        }
+                    })
+                }
+            }
+        }, { userJid: m.sender, quoted: m })
+
+        await sock.relayMessage(m.chat, msg.message, { messageId: msg.key.id })
+    } catch {
+        let txt = `✦ *sᴇᴛ ᴏᴡɴᴇʀ ᴛʏᴘᴇ* ✦\n\n`
+        txt += `Kon-いつき～なかの✨~! 🌟 Type aktif: *V${current}*\n\n`
+        for (const [id, val] of Object.entries(VARIANTS)) {
+            const mark = parseInt(id) === current ? ' ✓' : ''
+            txt += `> ${val.emoji} *V${id}*${mark} — _${val.desc}_\n`
+        }
+        txt += `\n_Gunakan: \`.setownertype v1\` s/d \`.setownertype v5\`_`
+        await m.reply(txt)
+    }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

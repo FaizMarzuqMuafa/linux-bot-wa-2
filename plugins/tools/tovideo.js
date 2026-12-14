@@ -1,16 +1,14 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _sharp = require('sharp'); var _sharp2 = _interopRequireDefault(_sharp);
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _ffmpeg = require('@ffmpeg-installer/ffmpeg'); var _ffmpeg2 = _interopRequireDefault(_ffmpeg);
-var _fluentffmpeg = require('fluent-ffmpeg'); var _fluentffmpeg2 = _interopRequireDefault(_fluentffmpeg);
-_fluentffmpeg2.default.setFfmpegPath(_ffmpeg2.default.path)
+const fs = require('fs')
+const path = require('path')
+const { execSync } = require('child_process')
+const os = require('os')
+const { queueFFmpeg } = require('../../src/lib/ffmpegQueue')
 
 const pluginConfig = {
     name: 'tovideo',
     alias: ['tovid', 'stickertovideo', 'giftomp4', 'webmtomp4'],
     category: 'tools',
-    description: 'Mengubah sticker animasi menjadi video MP4',
+    description: 'Mengubah sticker animasi/GIF menjadi video',
     usage: '.tovideo (reply/caption sticker animasi)',
     example: '.tovideo',
     isOwner: false,
@@ -24,85 +22,76 @@ const pluginConfig = {
 
 function isAnimatedWebp(buffer) {
     if (!buffer || buffer.length < 50) return false
-    return buffer.includes(Buffer.from('ANIM')) || buffer.includes(Buffer.from('ANMF'))
+    const header = buffer.toString('hex', 0, 200)
+    return header.includes('414e494d') || header.includes('616e696d')
 }
 
-function getTempDir() {
-    const tmpDir = _path2.default.join(process.cwd(), 'tmp')
-    if (!_fs2.default.existsSync(tmpDir)) _fs2.default.mkdirSync(tmpDir, { recursive: true })
-    return tmpDir
+function checkFfmpeg() {
+    try {
+        execSync('ffmpeg -version', { stdio: 'pipe', timeout: 5000 })
+        return true
+    } catch (e) {
+        return false
+    }
 }
 
-async function webpToGif(buffer) {
+async function webpToGifSharp(buffer) {
+    const sharp = require('sharp')
+    const metadata = await sharp(buffer).metadata()
+    
+    if (!metadata.pages || metadata.pages <= 1) {
+        return null
+    }
 
-    const meta = await _sharp2.default.call(void 0, buffer).metadata()
-    if (!meta.pages || meta.pages <= 1) return null
-    return _sharp2.default.call(void 0, buffer, { animated: true, pages: -1 }).gif({ loop: 0 }).toBuffer()
+    return await sharp(buffer, { animated: true, pages: -1 })
+        .gif({ loop: 0 })
+        .toBuffer()
 }
 
-function gifToMp4(gifBuffer) {
-    return new Promise((resolve, reject) => {
-        const tmpDir = getTempDir()
-        const ts = Date.now()
-        const inputPath = _path2.default.join(tmpDir, `gif_${ts}.gif`)
-        const outputPath = _path2.default.join(tmpDir, `vid_${ts}.mp4`)
-
-        _fs2.default.writeFileSync(inputPath, gifBuffer)
-
-        const cleanup = () => {
-            try { if (_fs2.default.existsSync(inputPath)) _fs2.default.unlinkSync(inputPath) } catch (e) {}
-            try { if (_fs2.default.existsSync(outputPath)) _fs2.default.unlinkSync(outputPath) } catch (e2) {}
+async function gifToMp4Ffmpeg(gifBuffer) {
+    const tmpDir = os.tmpdir()
+    const timestamp = Date.now()
+    const gifPath = path.join(tmpDir, `gif_${timestamp}.gif`)
+    const mp4Path = path.join(tmpDir, `video_${timestamp}.mp4`)
+    
+    fs.writeFileSync(gifPath, gifBuffer)
+    console.log('[ToVideo] GIF size:', gifBuffer.length)
+    
+    try {
+        const cmd = `ffmpeg -y -i "${gifPath}" -movflags faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset ultrafast -crf 23 "${mp4Path}"`
+        console.log('[ToVideo] Running:', cmd)
+        
+        await queueFFmpeg(cmd)
+        
+        if (fs.existsSync(mp4Path)) {
+            const mp4Buffer = fs.readFileSync(mp4Path)
+            console.log('[ToVideo] MP4 size:', mp4Buffer.length)
+            fs.unlinkSync(mp4Path)
+            fs.unlinkSync(gifPath)
+            return mp4Buffer
         }
+        
+        throw new Error('Output file not created')
+    } catch (e) {
+        try { fs.unlinkSync(gifPath) } catch (x) {}
+        try { fs.unlinkSync(mp4Path) } catch (x) {}
+        throw e
+    }
+}
 
-        const timeout = setTimeout(() => {
-            cleanup()
-            reject(new Error('Conversion timeout'))
-        }, 60000)
-
-        _fluentffmpeg2.default.call(void 0, inputPath)
-            .inputOptions(['-y'])
-            .outputOptions([
-                '-movflags', 'faststart',
-                '-pix_fmt', 'yuv420p',
-                '-vf', "scale=trunc(iw/2)*2:trunc(ih/2)*2",
-                '-c:v', 'libx264',
-                '-preset', 'ultrafast',
-                '-crf', '23',
-                '-an'
-            ])
-            .toFormat('mp4')
-            .on('end', () => {
-                clearTimeout(timeout)
-                try {
-                    if (!_fs2.default.existsSync(outputPath) || _fs2.default.statSync(outputPath).size < 100) {
-                        cleanup()
-                        return reject(new Error('Output file empty'))
-                    }
-                    const mp4Buffer = _fs2.default.readFileSync(outputPath)
-                    cleanup()
-                    resolve(mp4Buffer)
-                } catch (err) {
-                    cleanup()
-                    reject(err)
-                }
-            })
-            .on('error', (err) => {
-                clearTimeout(timeout)
-                cleanup()
-                reject(new Error('FFmpeg: ' + err.message))
-            })
-            .save(outputPath)
-    })
+async function webpToPngSharp(buffer) {
+    const sharp = require('sharp')
+    return await sharp(buffer).png().toBuffer()
 }
 
 async function handler(m, { sock }) {
     let downloadFn = null
-    const selfIsSticker = m.isSticker || m.type === 'stickerMessage' || _optionalChain([m, 'access', _ => _.message, 'optionalAccess', _2 => _2.stickerMessage])
+    const selfIsSticker = m.isSticker || m.type === 'stickerMessage' || m.message?.stickerMessage
     const quotedIsSticker = m.quoted && (
-        m.quoted.isSticker ||
-        m.quoted.type === 'stickerMessage' ||
+        m.quoted.isSticker || 
+        m.quoted.type === 'stickerMessage' || 
         m.quoted.mtype === 'stickerMessage' ||
-        _optionalChain([m, 'access', _3 => _3.quoted, 'access', _4 => _4.message, 'optionalAccess', _5 => _5.stickerMessage])
+        m.quoted.message?.stickerMessage
     )
 
     if (selfIsSticker) {
@@ -112,13 +101,14 @@ async function handler(m, { sock }) {
     }
 
     if (!downloadFn) {
-        return m.reply(
+        await m.reply(
             `❌ *ɢᴀɢᴀʟ*\n\n` +
             `> Tidak ada sticker yang terdeteksi!\n\n` +
             `*Cara penggunaan:*\n` +
             `> 1. Kirim sticker + caption \`${m.prefix}tovideo\`\n` +
             `> 2. Reply sticker dengan \`${m.prefix}tovideo\``
         )
+        return
     }
 
     await m.react('🕕')
@@ -128,48 +118,69 @@ async function handler(m, { sock }) {
 
         if (!buffer || buffer.length === 0) {
             await m.react('❌')
-            return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Tidak dapat mengunduh sticker.`)
+            await m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Tidak dapat mengunduh sticker.`)
+            return
         }
 
-        const animated = isAnimatedWebp(buffer)
-
-        if (!animated) {
-
-            const pngBuffer = await _sharp2.default.call(void 0, buffer).png().toBuffer()
+        const isAnimated = isAnimatedWebp(buffer)
+        if (!isAnimated) {
+            const pngBuffer = await webpToPngSharp(buffer)
             await sock.sendMessage(m.chat, {
                 image: pngBuffer,
-                caption: `✅ *ʙᴇʀʜᴀsɪʟ*\n\n> Sticker statis → gambar`
+                caption: `✅ *ʙᴇʀʜᴀsɪʟ*\n\n> Sticker statis → gambar!`
             }, { quoted: m })
             await m.react('✅')
             return
         }
-        const gifBuffer = await webpToGif(buffer)
+        await m.reply(`🕕 *ᴍᴇᴍᴘʀᴏsᴇs...*\n\n> WebP → GIF → MP4...`)
+        const gifBuffer = await webpToGifSharp(buffer)
         if (!gifBuffer) {
-            await m.react('❌')
-            return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Sticker tidak bisa dikonversi (tidak animated)`)
+            await sock.sendMessage(m.chat, {
+                document: buffer,
+                fileName: 'sticker.webp',
+                mimetype: 'image/webp',
+                caption: `⚠️ Sticker tidak bisa dikonversi.`
+            }, { quoted: m })
+            await m.react('⚠️')
+            return
         }
 
-        const mp4Buffer = await gifToMp4(gifBuffer)
-
-        if (!mp4Buffer || mp4Buffer.length < 100) {
-            await m.react('❌')
-            return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Video output kosong`)
+        const hasFfmpeg = checkFfmpeg()
+        
+        if (hasFfmpeg) {
+            try {
+                const mp4Buffer = await gifToMp4Ffmpeg(gifBuffer)
+                
+                if (mp4Buffer && mp4Buffer.length > 100) {
+                    await sock.sendMessage(m.chat, {
+                        video: mp4Buffer,
+                        mimetype: 'video/mp4',
+                        // gifPlayback: true,
+                        caption: `✅ *ʙᴇʀʜᴀsɪʟ*\n\n> Sticker animasi → video!`
+                    }, { quoted: m })
+                    await m.react('✅')
+                    return
+                }
+            } catch (ffmpegError) {
+                console.error('[ToVideo] FFmpeg error:', ffmpegError.message)
+            }
         }
 
-        await sock.sendMedia(m.chat, mp4Buffer, null, m, {
-            type: 'video'
-        })
+        await sock.sendMessage(m.chat, {
+            video: gifBuffer,
+            gifPlayback: true,
+            caption: `✅ *ʙᴇʀʜᴀsɪʟ*\n\n> Sticker animasi → GIF!\n> _FFmpeg tidak tersedia untuk convert ke MP4._`
+        }, { quoted: m })
         await m.react('✅')
 
     } catch (error) {
-        console.error('[ToVideo] Error:', error.message)
-        await m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        console.error('[ToVideo] Error:', error)
+        await m.react('❌')
+        await m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

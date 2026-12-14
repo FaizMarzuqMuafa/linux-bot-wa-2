@@ -1,5 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _momenttimezone = require('moment-timezone'); var _momenttimezone2 = _interopRequireDefault(_momenttimezone);
-var _ourindatabasejs = require('../../src/lib/ourin-database.js');
+const { getDatabase } = require('../../src/lib/database')
+
 const pluginConfig = {
     name: 'botafk',
     alias: ['afkbot', 'afkmode'],
@@ -17,12 +17,12 @@ const pluginConfig = {
 }
 
 async function handler(m, { sock }) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     const currentAfk = db.setting('botAfk')
     
     if (currentAfk && currentAfk.active) {
         db.setting('botAfk', { active: false })
-        await m.react('✅')
+        m.react('✅')
         
         const afkDuration = Date.now() - currentAfk.since
         const duration = formatDuration(afkDuration)
@@ -44,12 +44,12 @@ async function handler(m, { sock }) {
             since: Date.now()
         })
         
-        await m.react('💤')
+        m.react('💤')
         return m.reply(
             `💤 *ʙᴏᴛ ᴀꜰᴋ ᴀᴋᴛɪꜰ*\n\n` +
             `╭┈┈⬡「 📋 *ɪɴꜰᴏ* 」\n` +
             `┃ 📝 ᴀʟᴀsᴀɴ: \`${reason}\`\n` +
-            `┃ ⏰ sᴇᴊᴀᴋ: \`${_momenttimezone2.default.call(void 0, ).tz('Asia/Jakarta').format('HH:mm:ss')}\`\n` +
+            `┃ ⏰ sᴇᴊᴀᴋ: \`${require('moment-timezone')().tz('Asia/Jakarta').format('HH:mm:ss')}\`\n` +
             `╰┈┈⬡\n\n` +
             `╭┈┈⬡「 🔒 *ᴀᴋsᴇs* 」\n` +
             `┃ ✅ Owner bot\n` +
@@ -74,8 +74,7 @@ function formatDuration(ms) {
     return `${seconds} detik`
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

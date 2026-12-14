@@ -1,5 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _ourinjadibotmanagerjs = require('../../src/lib/ourin-jadibot-manager.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { stopAllJadibots, getActiveJadibots } = require('../../src/lib/jadibotManager')
+
 const pluginConfig = {
     name: 'stopalljadibot',
     alias: ['stopsemuajadibot', 'killalljadibots'],
@@ -17,18 +17,18 @@ const pluginConfig = {
 }
 
 async function handler(m, { sock }) {
-    const active = _ourinjadibotmanagerjs.getActiveJadibots.call(void 0, )
+    const active = getActiveJadibots()
 
     if (active.length === 0) {
         return m.reply(`❌ Tidak ada jadibot yang aktif`)
     }
 
-    await m.react('🕕')
+    m.react('🕕')
 
     try {
-        const stopped = await _ourinjadibotmanagerjs.stopAllJadibots.call(void 0, )
+        const stopped = await stopAllJadibots()
 
-        await m.react('✅')
+        m.react('✅')
 
         const names = stopped.map(id => `@${id}`).join(', ')
 
@@ -41,13 +41,12 @@ async function handler(m, { sock }) {
             mentions: stopped.map(id => id + '@s.whatsapp.net')
         }, { quoted: m })
     } catch (error) {
-        await m.react('☢')
-        await m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        await m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

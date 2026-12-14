@@ -1,5 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ssh2 = require('ssh2');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { Client } = require('ssh2')
+
 const pluginConfig = {
     name: ['uinstalltema', 'uninstalltema', 'removetema', 'hapustema'],
     alias: [],
@@ -17,7 +17,7 @@ const pluginConfig = {
 }
 
 async function handler(m) {
-    const text = _optionalChain([m, 'access', _ => _.text, 'optionalAccess', _2 => _2.trim, 'call', _3 => _3()])
+    const text = m.text?.trim()
     
     if (!text) {
         return m.reply(
@@ -47,7 +47,7 @@ async function handler(m) {
     }
     
     const command = `bash <(curl -s https://raw.githubusercontent.com/veryLinh/Theme-Autoinstaller/main/install.sh)`
-    const ress = new (0, _ssh2.Client)()
+    const ress = new Client()
     
     m.react('🕕')
     await m.reply(`🕕 *ᴍᴇᴍᴘʀᴏsᴇs ᴜɴɪɴsᴛᴀʟʟ ᴛᴇᴍᴀ...*\n\n> Tunggu 1-10 menit hingga proses selesai`)
@@ -55,8 +55,8 @@ async function handler(m) {
     ress.on('ready', () => {
         ress.exec(command, (err, stream) => {
             if (err) {
-                m.react('☢')
-                return m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+                m.react('❌')
+                return m.reply(`❌ Error: ${err.message}`)
             }
             
             stream.on('close', async () => {
@@ -87,8 +87,7 @@ async function handler(m) {
     }).connect(connSettings)
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

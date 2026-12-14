@@ -1,14 +1,18 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _ourinexifjs = require('../../src/lib/ourin-exif.js');
+/**
+ * @file plugins/sticker/swm.js
+ * @description Plugin untuk mengganti packname dan author pada sticker
+ */
+
+const config = require('../../config')
+const { addExifToWebp, isAnimatedWebp } = require('../../src/lib/exif')
 
 const pluginConfig = {
     name: 'swm',
     alias: ['wm', 'stickerwm', 'stickermark', 'colong'],
     category: 'sticker',
     description: 'Mengganti packname dan author pada sticker',
-    usage: '.swm <packname> atau .swm <packname>|<author>',
-    example: '.swm BotName',
+    usage: '.swm <packname>|<author>',
+    example: '.swm BotName|Author',
     isOwner: false,
     isPremium: false,
     isGroup: false,
@@ -23,85 +27,143 @@ async function handler(m, { sock, config: botConfig }) {
     
     if (!quoted) {
         return m.reply(
-            `🖼️ *sᴛɪᴄᴋᴇʀ ᴡᴀᴛᴇʀᴍᴀʀᴋ*\n\n` +
-            `> Reply sticker dengan caption:\n` +
-            `> \`${m.prefix}swm packname\`\n\n` +
-            `*ᴄᴏɴᴛᴏʜ:*\n` +
-            `> \`${m.prefix}swm Ourin-AI\`\n` +
-            `> \`${m.prefix}swm Ourin-AI|LuckyArchz\` _(packname + author)_`
+`⭐ *Itsuki Sticker WM~!*
+
+Eeeh, stickernya mana?! いつき～なかの✨-chan nggak bisa kerja kalau nggak ada yang di-reply lho! 😤💕
+
+📌 *Cara pakainya gini ya~*
+Reply sticker dengan perintah:
+> \`${m.prefix}swm Packname|Author\`
+
+💡 *Contohnya~*
+> \`${m.prefix}swm Itsuki|Idol\`
+> \`${m.prefix}swm BotKu\` *(Hanya Packname)*
+> \`${m.prefix}swm |Author\` *(Hanya Author)*
+
+> *"いつき～なかの✨ loves you~!"* 🌸`
         )
     }
     
     const isSticker = quoted.type === 'stickerMessage' || quoted.isSticker
     if (!isSticker) {
-        return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Reply pesan sticker, bukan ${_optionalChain([quoted, 'access', _ => _.type, 'optionalAccess', _2 => _2.replace, 'call', _3 => _3('Message', '')]) || 'media lain'}`)
+        return m.reply(
+`💔 *いつき～なかの✨-chan Bingung...*
+
+Itu bukan sticker, tau! いつき～なかの✨-chan mintanya sticker, bukan *${quoted.type?.replace('Message', '') || 'media lain'}* 😢
+
+Coba reply sticker yang beneran ya~ いつき～なかの✨-chan tunggu! 🌸`
+        )
     }
     
-    const input = _optionalChain([m, 'access', _4 => _4.text, 'optionalAccess', _5 => _5.trim, 'call', _6 => _6()])
+    const input = m.text?.trim()
     if (!input) {
         return m.reply(
-            `❌ *ɢᴀɢᴀʟ*\n\n` +
-            `> Masukkan packname\n\n` +
-            `*ᴄᴏɴᴛᴏʜ:*\n` +
-            `> \`${m.prefix}swm Ourin-AI\`\n` +
-            `> \`${m.prefix}swm Ourin-AI|LuckyArchz\` _(+ author)_`
+`💔 *Eh, ketinggalan sesuatu~!*
+
+Kamu lupa nulis Packname atau Author-nya lho! いつき～なかの✨-chan nggak bisa nebak sendiri, meskipun いつき～なかの✨-chan pinter~ 😤💕
+
+💡 *Contohnya gini ya~*
+> \`${m.prefix}swm Itsuki|Idol\`
+
+> *"いつき～なかの✨ loves you~!"* 🌸`
         )
     }
     
     let packname, author
-    
+    let userProvidedAuthor = false
+
     if (input.includes('|')) {
         const parts = input.split('|')
-        packname = _optionalChain([parts, 'access', _7 => _7[0], 'optionalAccess', _8 => _8.trim, 'call', _9 => _9()]) || ''
-        author = _optionalChain([parts, 'access', _10 => _10[1], 'optionalAccess', _11 => _11.trim, 'call', _12 => _12()]) || ''
+        packname = parts[0]?.trim() || botConfig.sticker?.packname || botConfig.bot?.name || 'Itsuki'
+        const authorInput = parts[1]?.trim()
+        if (authorInput) {
+            author = authorInput
+            userProvidedAuthor = true
+        } else {
+            author = botConfig.sticker?.author || botConfig.owner?.name || 'Idol'
+        }
     } else {
         packname = input
-        author = ''
+        author = botConfig.sticker?.author || botConfig.owner?.name || 'Idol'
     }
     
-    m.react('🕕')
+    if (packname.length > 50) {
+        return m.reply(
+`😤 *Kepanjangan tau, Packname-nya!*
+
+Masa Packname-nya sepanjang itu sih~? いつき～なかの✨-chan aja namanya cuma "いつき～なかの✨" lho! 💕
+Maksimal 50 karakter aja ya, oke~? 🌸`
+        )
+    }
+    
+    if (userProvidedAuthor && author?.length > 50) {
+        return m.reply(
+`😤 *Author-nya kepanjangan juga~!*
+
+Itu Author apa novel sih, panjang banget~! 😂💕
+Maksimal 50 karakter aja ya, untuk いつき～なかの✨-chan~ 🌸`
+        )
+    }
+    
+    m.react('⭐')
     
     try {
         const buffer = await quoted.download()
         
         if (!buffer || buffer.length === 0) {
-            m.react('❌')
-            return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Gagal mendownload sticker`)
+            m.react('💔')
+            return m.reply(
+`😢 *Aduh, いつき～なかの✨-chan Gagal...*
+
+Stickernya nggak bisa ke-download~ いつき～なかの✨-chan udah berusaha keras lho! 💔
+Coba lagi nanti ya, いつき～なかの✨-chan janji bakal coba lagi! 🌸`
+            )
         }
-        
-        const exifOpts = { packname, author, emojis: ['🤖'] }
-        const riff = buffer.slice(0, 4).toString('ascii')
-        const webpSig = buffer.length >= 12 ? buffer.slice(8, 12).toString('ascii') : ''
-        const isWebp = riff === 'RIFF' && webpSig === 'WEBP'
-        
-        if (isWebp) {
-            const stickerBuffer = await _ourinexifjs.addExifToWebp.call(void 0, buffer, exifOpts)
+
+        const meta = { packname, ...(author ? { author } : {}) }
+
+        // Cek apakah stiker ini animated WebP (GIF stiker)
+        const animated = quoted.msg?.isAnimated || isAnimatedWebp(buffer)
+
+        if (animated) {
+            // ── Stiker GIF / animated: langsung inject EXIF ke buffer WebP ──
+            // Tidak di-re-encode, animasinya tetap utuh
+            const stickerBuffer = await addExifToWebp(buffer, meta)
+
             await sock.sendMessage(m.chat, {
                 sticker: stickerBuffer,
-                contextInfo: { isForwarded: true, forwardingScore: 1 }
+                isAnimated: true
             }, { quoted: m })
         } else {
-            const isVideo = buffer.slice(0, 3).toString('hex') === '000000' ||
-                            buffer.slice(4, 8).toString('ascii') === 'ftyp'
-            
-            if (isVideo) {
-                await sock.sendVideoAsSticker(m.chat, buffer, m, exifOpts)
-            } else {
-                await sock.sendImageAsSticker(m.chat, buffer, m, exifOpts)
-            }
+            // ── Stiker gambar biasa ──
+            await sock.sendImageAsSticker(m.chat, buffer, m, meta)
         }
         
-        m.react('✅')
+        m.react('⭐')
+        m.reply(
+`⭐ *Selesai~!*
+
+Ja~n! いつき～なかの✨-chan berhasil ganti Packname & Author-nya! ✨
+Keren kan? Ini semua berkat kerja kerasnya いつき～なかの✨-chan lho~ 💕
+
+> *"いつき～なかの✨ loves you~!"* 🌸`
+        )
         
     } catch (error) {
         console.error('[SWM] Error:', error.message)
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('💔')
+        m.reply(
+`💔 *いつき～なかの✨-chan Sedih Banget...*
+
+Maaf ya, いつき～なかの✨-chan nggak sengaja~ 😢
+> ${error.message}
+
+Jangan marah sama いつき～なかの✨-chan... nanti いつき～なかの✨-chan nangis lho! 🌸`
+        )
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

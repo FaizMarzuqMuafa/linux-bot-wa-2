@@ -1,12 +1,13 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { vamxNgl } = require('../../src/lib/vamx')
+const axios = require('axios')
+
 const pluginConfig = {
-    name: 'spamngl',
+    name: 'sendngl',
     alias: [],
     category: 'tools',
-    description: 'Send NGL Spam',
-    usage: '.spamngl <url> | <text> | <jumlah>',
-    example: '.spamngl https://ngl.link/xxxx | hai | 10',
+    description: 'Send NGL',
+    usage: '.sendngl <url> | <text>',
+    example: '.sendngl https://ngl.link/xxxx | hai',
     isOwner: false,
     isPremium: false,
     isGroup: false,
@@ -17,34 +18,52 @@ const pluginConfig = {
 }
 
 async function handler(m, { sock }) {
-    const text = _optionalChain([m, 'access', _ => _.text, 'optionalAccess', _2 => _2.split, 'call', _3 => _3('|')])
+    const text = m.text?.split('|')
     const [ link, kata, jumlah ] = text
-    if(!link) return m.reply(`*LINK NGL NYA MANA ??*\nContoh: \`${_optionalChain([m, 'optionalAccess', _4 => _4.prefix])}spamngl https://ngl.link/xxxx | hai | 10`)
-    if(!kata) return m.reply(`*KATA KATA NYA MANA ??*\n\nContoh: \`${_optionalChain([m, 'optionalAccess', _5 => _5.prefix])}spamngl https://ngl.link/xxxx | hai | 10`)
-    if(!jumlah) return m.reply(`*JUMLAH NYA MANA ??*\n\nContoh: \`${_optionalChain([m, 'optionalAccess', _6 => _6.prefix])}spamngl https://ngl.link/xxxx | hai | 10`)
-    if(isNaN(jumlah)) return m.reply(`*JUMLAH NYA HARUS ANGKA*\n\nContoh: \`${_optionalChain([m, 'optionalAccess', _7 => _7.prefix])}spamngl https://ngl.link/xxxx | hai | 10`)
+    if(!link) return m.reply(`*LINK NGL NYA MANA ??*\nContoh: \`${m?.prefix}sendngl https://ngl.link/xxxx | hai`)
+    if(!kata) return m.reply(`*KATA KATA NYA MANA ??*\n\nContoh: \`${m?.prefix}sendngl https://ngl.link/xxxx | hai`)
+    if(!jumlah) return m.reply(`*JUMLAH NYA MANA ??*\n\nContoh: \`${m?.prefix}sendngl https://ngl.link/xxxx | hai | 10`)
+    if(isNaN(jumlah)) return m.reply(`*JUMLAH NYA HARUS ANGKA*\n\nContoh: \`${m?.prefix}sendngl https://ngl.link/xxxx | hai | 10`)
     m.react('🎴')
     
     try {
         for(let i = 0; i < jumlah; i++) {
-            _axios2.default.get(`https://api.cuki.biz.id/api/tools/sendngl?apikey=cuki-x&link=${encodeURIComponent(link)}&text=${encodeURIComponent(kata)}`, {
-                timeout: 30000
-            })
+            vamxNgl(link, kata).catch(() => {})
+
             await new Promise(resolve => setTimeout(resolve, 4000))
         }
         await m.react('✅')
         await sock.sendMessage(m.chat, {
-            text: `✅ *DONE*\n\nBerhasil mengirim spam NGL Message!\nTarget: ${link}\nPesan: ${kata} (${jumlah}x)`
+            text: `✅ *DONE*`,
+            contextInfo: {
+            }
         }, { quoted: m })
         
+        await sock.sendMessage(m.chat, {
+            text: shortUrl,
+            interactiveMessage: {
+                body: { text: `🔗 *ʙɪᴛʟʏ sʜᴏʀᴛʟɪɴᴋ*\n\n${shortUrl}` },
+                nativeFlowMessage: {
+                    buttons: [
+                        {
+                            name: 'cta_copy',
+                            buttonParamsJson: JSON.stringify({
+                                display_text: '📋 Copy Link',
+                                copy_code: shortUrl
+                            })
+                        }
+                    ]
+                }
+            }
+        })
+        
     } catch (error) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

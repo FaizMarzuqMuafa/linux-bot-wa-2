@@ -1,140 +1,154 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _tiktokjs = require('../../src/scraper/tiktok.js'); var _tiktokjs2 = _interopRequireDefault(_tiktokjs);
-var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _fluentffmpeg = require('fluent-ffmpeg'); var _fluentffmpeg2 = _interopRequireDefault(_fluentffmpeg);
-var _ffmpeg = require('@ffmpeg-installer/ffmpeg'); var _ffmpeg2 = _interopRequireDefault(_ffmpeg);
-var _ourincontextjs = require('../../src/lib/ourin-context.js');
-_fluentffmpeg2.default.setFfmpegPath(_ffmpeg2.default.path);
+const { vamxTiktok } = require('../../src/lib/vamx')
+const axios = require('axios')
+const { queueFFmpeg } = require('../../src/lib/ffmpegQueue')
+const fs = require('fs')
+const path = require('path')
 
 const pluginConfig = {
-  name: ["ttmp3"],
-  alias: ["ttmusic", "tiktokmusic"],
-  category: "download",
-  description: "Download audio TikTok",
-  usage: ".ttmp3 <url>",
-  example: ".ttmp3 https://vt.tiktok.com/xxx",
-  isOwner: false,
-  isPremium: false,
-  isGroup: false,
-  isPrivate: false,
-  cooldown: 10,
-  energi: 1,
-  isEnabled: true,
-};
-
-function getTempDir() {
-  const tmpDir = path.join(process.cwd(), "tmp");
-  if (!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir, { recursive: true });
-  return tmpDir;
+    name: ['ttmp3'],
+    alias: ['ttmusic', 'tiktokmusic'],
+    category: 'download',
+    description: 'Download video TikTok lalu konversi ke audio MP3',
+    usage: '.ttmp3 <url>',
+    example: '.ttmp3 https://vt.tiktok.com/xxx',
+    isOwner: false,
+    isPremium: false,
+    isGroup: false,
+    isPrivate: false,
+    cooldown: 10,
+    energi: 1,
+    isEnabled: true
 }
 
-async function extractAudioFromVideo(videoUrl) {
-  const tmpDir = getTempDir();
-  const stamp = `${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-  const inputFile = path.join(tmpDir, `ttmp3_${stamp}.mp4`);
-  const outputFile = path.join(tmpDir, `ttmp3_${stamp}.mp3`);
+async function fetchTikTok(url) {
+    const data = await vamxTiktok(url)
+    if (!data?.status) throw new Error('API tidak mengembalikan data yang valid.')
+    return data.result
+}
 
-  const res = await _axios2.default.get(videoUrl, {
-    responseType: "arraybuffer",
-    timeout: 60000,
-    headers: {
-      "User-Agent":
-        "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
-      Referer: "https://www.tiktok.com/",
-    },
-  });
+async function downloadBuffer(url) {
+    const res = await axios.get(url, {
+        responseType: 'arraybuffer',
+        timeout: 60000,
+        headers: {
+            'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36',
+            Referer: 'https://www.tiktok.com/'
+        }
+    })
+    return Buffer.from(res.data)
+}
 
-  fs.writeFileSync(inputFile, Buffer.from(res.data));
+function isValidMp4Buffer(buf) {
+    if (!buf || buf.length < 10000) return false
+    return buf.slice(4, 8).toString('ascii') === 'ftyp'
+}
 
-  await new Promise((resolve, reject) => {
-    _fluentffmpeg2.default.call(void 0, inputFile)
-      .noVideo()
-      .audioCodec("libmp3lame")
-      .format("mp3")
-      .on("end", resolve)
-      .on("error", reject)
-      .save(outputFile);
-  });
+// Coba tiap kandidat video, ambil yang pertama valid (cek magic bytes ftyp)
+async function downloadValidVideoBuffer(result) {
+    const alt = result?.alternatives
+    const candidates = [
+        typeof result?.data === 'string' ? result.data : null,
+        Array.isArray(result?.data) ? result.data[0] : null,
+        typeof alt === 'string' ? alt : null,
+        alt?.hd,
+        alt?.selected,
+        alt?.sd,
+        Array.isArray(alt) ? alt[0] : null,
+        alt?.wm
+    ].filter(u => typeof u === 'string' && u.startsWith('http'))
 
-  if (!fs.existsSync(outputFile) || fs.statSync(outputFile).size <= 0) {
-    throw new Error("Gagal mengekstrak audio TikTok");
-  }
+    if (!candidates.length) throw new Error('URL video tidak ditemukan di response API.')
 
-  return {
-    buffer: fs.readFileSync(outputFile),
-    files: [inputFile, outputFile],
-  };
+    let lastErr = null
+    for (const url of candidates) {
+        try {
+            const buf = await downloadBuffer(url)
+            if (isValidMp4Buffer(buf)) return buf
+            console.log(`[TTMP3] kandidat video corrupt, coba berikutnya...`)
+        } catch (e) {
+            lastErr = e
+            console.log(`[TTMP3] kandidat gagal didownload: ${e.message}`)
+        }
+    }
+    throw new Error(lastErr?.message || 'Semua kandidat video corrupt/gagal didownload.')
+}
+
+// Extract audio dari buffer video — pola sama persis kayak toaudio.js
+async function extractAudioFromVideo(videoBuffer) {
+    const tempDir = path.join(process.cwd(), 'temp')
+    if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true })
+
+    const inputPath = path.join(tempDir, `ttmp3_in_${Date.now()}.mp4`)
+    const outputPath = path.join(tempDir, `ttmp3_out_${Date.now()}.mp3`)
+
+    try {
+        fs.writeFileSync(inputPath, videoBuffer)
+
+        await queueFFmpeg(`ffmpeg -y -i "${inputPath}" -vn -ar 44100 -ac 2 -b:a 192k "${outputPath}"`)
+
+        if (!fs.existsSync(outputPath)) {
+            throw new Error('Gagal mengekstrak audio dari video.')
+        }
+
+        return fs.readFileSync(outputPath)
+    } finally {
+        if (fs.existsSync(inputPath)) fs.unlinkSync(inputPath)
+        if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath)
+    }
 }
 
 async function handler(m, { sock }) {
-  const url = _optionalChain([m, 'access', _ => _.text, 'optionalAccess', _2 => _2.trim, 'call', _3 => _3()]);
-  let cleanupFiles = [];
-
-  const cleanupTempFiles = () => {
-    for (const file of cleanupFiles) {
-      if (!file) continue;
-      try {
-        if (fs.existsSync(file)) fs.unlinkSync(file);
-      } catch (e) {}
-    }
-    cleanupFiles = [];
-  };
+  const url = m.text?.trim()
 
   if (!url) {
     return m.reply(
-      `╭┈┈⬡「 🎵 *ᴛɪᴋᴛᴏᴋ ᴅᴏᴡɴʟᴏᴀᴅ* 」
+`╭┈┈⬡「 🎵 *ᴛɪᴋᴛᴏᴋ ᴅᴏᴡɴʟᴏᴀᴅ* 」
 ┃ ㊗ ᴜsᴀɢᴇ: \`${m.prefix}ttmp3 <url>\`
 ╰┈┈⬡
 
-> Contoh: ${m.prefix}ttmp3 https://vt.tiktok.com/xxx`,
-    );
+> Contoh: ${m.prefix}ttmp3 https://vt.tiktok.com/xxx`
+    )
   }
 
   if (!url.match(/tiktok\.com|vt\.tiktok/i)) {
-    return m.reply("❌ URL tidak valid. Gunakan link TikTok.");
+    return m.reply('❌ URL tidak valid. Gunakan link TikTok.')
   }
 
-  m.react("🕕");
+  m.react('🕕')
 
   try {
-    const result = await _tiktokjs2.default.call(void 0, url);
-    const audioDownload = result.downloads.find((d) => d.type === "mp3");
-    let audioSource = _optionalChain([audioDownload, 'optionalAccess', _4 => _4.url]) || null;
+    const result = await fetchTikTok(url)
 
-    if (!audioSource) {
-      const videoDownload =
-        result.downloads.find((d) => d.type === "nowatermark_hd") ||
-        result.downloads.find((d) => d.type === "nowatermark");
-
-      if (!_optionalChain([videoDownload, 'optionalAccess', _5 => _5.url])) {
-        throw new Error("Audio TikTok tidak ditemukan.");
-      }
-
-      const extractedAudio = await extractAudioFromVideo(videoDownload.url);
-      cleanupFiles = extractedAudio.files;
-      audioSource = extractedAudio.buffer;
+    if (result.type === 'image') {
+        m.react('❌')
+        return m.reply('❌ TikTok ini berupa slide gambar, tidak ada video untuk dikonversi.')
     }
 
-    await sock.sendMedia(m.chat, audioSource, null, m, {
-      type: "audio",
-      mimetype: "audio/mpeg",
-      fileName: `TikTok_Audio_${Date.now()}.mp3`,
-    });
+    // 1. Download video (tervalidasi ftyp box, coba beberapa kandidat)
+    const videoBuffer = await downloadValidVideoBuffer(result)
 
-    m.react("✅");
+    // 2. Convert video -> audio (sama persis pola toaudio.js)
+    const audioBuffer = await extractAudioFromVideo(videoBuffer)
 
-    // cleanup
-    cleanupTempFiles();
+    // 3. Kirim sebagai audio
+    const title = result.music_info?.title || result.title || 'TikTok Audio'
+
+    await sock.sendMessage(m.chat, {
+        audio: audioBuffer,
+        mimetype: 'audio/mpeg',
+        fileName: `${title}.mp3`
+    }, { quoted: m })
+
+    m.react('✅')
+
   } catch (err) {
-    cleanupTempFiles();
-    console.error("[TikTokDL] Error:", err);
-    m.react("❌");
-    m.reply(`❌ *ɢᴀɢᴀʟ ᴍᴇɴɢᴜɴᴅᴜʜ*\n\n> ${err.message}`);
+    console.error('[TTMP3] Error:', err)
+    m.react('❌')
+    m.reply(`❌ *ɢᴀɢᴀʟ ᴍᴇɴɢᴜɴᴅᴜʜ*\n\n> ${err.message}`)
   }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

@@ -1,6 +1,7 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _momenttimezone = require('moment-timezone'); var _momenttimezone2 = _interopRequireDefault(_momenttimezone);
-var _awesomephonenumber = require('awesome-phonenumber'); var _awesomephonenumber2 = _interopRequireDefault(_awesomephonenumber);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
+const moment = require('moment-timezone');
+const PhoneNum = require('awesome-phonenumber');
+const config = require('../../config');
+
 const pluginConfig = {
     name: 'wastalk',
     alias: ['whatsappstalk', 'stalkwa'],
@@ -22,7 +23,7 @@ let regionNames = new Intl.DisplayNames(['en'], {
 
 async function handler(m, { sock }) {
     const text = m.text;
-    let num = _optionalChain([m, 'access', _ => _.quoted, 'optionalAccess', _2 => _2.sender]) || _optionalChain([m, 'access', _3 => _3.mentionedJid, 'optionalAccess', _4 => _4[0]]) || text;
+    let num = m.quoted?.sender || m.mentionedJid?.[0] || text;
     console.log(num)
     if (!num) {
         return m.reply(`Example: ${m.prefix}${m.command} @tag / 628xxx`);
@@ -32,7 +33,7 @@ async function handler(m, { sock }) {
 
     try {
         const onWa = await sock.onWhatsApp(num);
-        if (!onWa || !_optionalChain([onWa, 'access', _5 => _5[0], 'optionalAccess', _6 => _6.exists])) {
+        if (!onWa || !onWa[0]?.exists) {
             return m.reply('❌ User not exists on WhatsApp');
         }
 
@@ -58,7 +59,7 @@ async function handler(m, { sock }) {
 
         let format, country;
         try {
-            format = _awesomephonenumber2.default.call(void 0, `+${num.split('@')[0]}`);
+            format = PhoneNum(`+${num.split('@')[0]}`);
             if (!format.isValid()) {
                 console.log('PhoneNum invalid for:', num);
             }
@@ -76,8 +77,8 @@ async function handler(m, { sock }) {
                   `*° Format Number :* ${formattedNumber}\n` +
                   `*° Url Api :* wa.me/${num.split('@')[0]}\n` +
                   `*° Mentions :* @${num.split('@')[0]}\n` +
-                  `*° Status :* ${_optionalChain([bio, 'optionalAccess', _7 => _7.status]) || '-'}\n` +
-                  `*° Date Status :* ${_optionalChain([bio, 'optionalAccess', _8 => _8.setAt]) ? _momenttimezone2.default.call(void 0, bio.setAt).tz('Asia/Jakarta').format('LLLL') : '-'}\n\n`;
+                  `*° Status :* ${bio?.status || '-'}\n` +
+                  `*° Date Status :* ${bio?.setAt ? moment(bio.setAt).tz('Asia/Jakarta').format('LLLL') : '-'}\n\n`;
 
         if (business) {
             res += `\t\t\t\t*▾ INFO BUSINESS ▾*\n\n` +
@@ -86,7 +87,7 @@ async function handler(m, { sock }) {
                    `*° Email :* ${business.email ? business.email : '-'}\n` +
                    `*° Category :* ${business.category}\n` +
                    `*° Address :* ${business.address ? business.address : '-'}\n` +
-                   `*° Timezone :* ${_optionalChain([business, 'access', _9 => _9.business_hours, 'optionalAccess', _10 => _10.timezone]) ? business.business_hours.timezone : '-'}\n` +
+                   `*° Timezone :* ${business.business_hours?.timezone ? business.business_hours.timezone : '-'}\n` +
                    `*° Description :* ${business.description ? business.description : '-'}`;
         } else {
             res += '*Standard WhatsApp Account*';
@@ -104,8 +105,7 @@ async function handler(m, { sock }) {
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = {
+    config: pluginConfig,
+    handler
+};

@@ -1,133 +1,135 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _ourinleveljs = require('../../src/lib/ourin-level.js');
+const { getDatabase } = require('../../src/lib/database')
+const getLv = u => Math.max((u && u.rpg && u.rpg.level) || 0, (u && u.level) || 0, 1)
+const { applyBonus, battleBonus, petLine } = require('../../src/lib/petHelper')
+const { addExpWithLevelCheck } = require('../../src/lib/levelHelper')
 
 const pluginConfig = {
-  name: "arena",
-  alias: ["pvp", "battle", "fight"],
-  category: "rpg",
-  description: "Bertarung di arena PvP",
-  usage: ".arena <@user>",
-  example: ".arena @user",
-  isOwner: false,
-  isPremium: false,
-  isGroup: true,
-  isPrivate: false,
-  cooldown: 180,
-  energi: 1,
-  isEnabled: true,
-};
-
-async function handler(m, { sock }) {
-  const db = _ourindatabasejs.getDatabase.call(void 0, );
-  const user = db.getUser(m.sender);
-
-  if (!user.rpg) user.rpg = {};
-  if (!user.inventory) user.inventory = {};
-
-  const mentioned = _optionalChain([m, 'access', _ => _.mentionedJid, 'optionalAccess', _2 => _2[0]]) || _optionalChain([m, 'access', _3 => _3.quoted, 'optionalAccess', _4 => _4.sender]);
-  if (!mentioned) {
-    let txt = `⚔️ *ARENA GLADIATOR* ⚔️\n\n`;
-    txt += `Ayo tantang teman kamu untuk duel di arena kak!\n\n`;
-    txt += `*Cara Menantang:*\n`;
-    txt += `🗡️ \`${m.prefix}arena @user\`\n`;
-    txt += `🗡️ Atau reply pesan dia dengan \`${m.prefix}arena\`\n\n`;
-    txt += `> _⚠️ Hati-hati kak, kalau kalah koin kamu bakal berkurang 20%!_`;
-    return m.reply(txt);
-  }
-
-  if (mentioned === m.sender) {
-    return m.reply(`Aduh kak, masa kamu mau mukulin diri sendiri? Cari lawan yang lain yuk! 😂`);
-  }
-
-  const opponent = db.getUser(mentioned);
-  if (!opponent) {
-    return m.reply(`Lawan yang kamu tag belum terdaftar di database kita nih kak!`);
-  }
-
-  if (!opponent.rpg) opponent.rpg = {};
-
-  const myHealth = user.rpg.health || 100;
-  const myAttack = (user.rpg.attack || 10) + (user.level || 1) * 2;
-  const myDefense = (user.rpg.defense || 5) + (user.level || 1);
-
-  const oppHealth = opponent.rpg.health || 100;
-  const oppAttack = (opponent.rpg.attack || 10) + (opponent.level || 1) * 2;
-  const oppDefense = (opponent.rpg.defense || 5) + (opponent.level || 1);
-
-  await m.react("⚔️");
-  await m.reply(`⚔️ *PERTARUNGAN DIMULAI!* ⚔️\n\n@${m.sender.split("@")[0]} menerjang ke arah @${mentioned.split("@")[0]}!\nSemoga berhasil ya kak! 🔥`, { mentions: [m.sender, mentioned] });
-  await new Promise((r) => setTimeout(r, 2000));
-
-  let myHp = myHealth;
-  let oppHp = oppHealth;
-  let round = 0;
-  let battleLog = [];
-
-  while (myHp > 0 && oppHp > 0 && round < 10) {
-    round++;
-
-    const myDmg = Math.max(5, myAttack - oppDefense + Math.floor(Math.random() * 10));
-    oppHp -= myDmg;
-    battleLog.push(`🔥 Kamu melancarkan serangan kuat: *-${myDmg} HP*`);
-
-    if (oppHp <= 0) break;
-
-    const oppDmg = Math.max(5, oppAttack - myDefense + Math.floor(Math.random() * 10));
-    myHp -= oppDmg;
-    battleLog.push(`💢 Lawan membalas dengan keras: *-${oppDmg} HP*`);
-  }
-
-  const isWin = myHp > oppHp;
-
-  let txt = `⚔️ *HASIL PERTARUNGAN* ⚔️\n\n`;
-  txt += `*📊 Kondisi Akhir:*\n`;
-  txt += `🧑 Kamu: *${Math.max(0, myHp)}/${myHealth} HP*\n`;
-  txt += `👤 Lawan: *${Math.max(0, oppHp)}/${oppHealth} HP*\n`;
-  txt += `🔄 Durasi: *${round} Ronde*\n\n`;
-
-  txt += `📜 *Cuplikan Pertarungan:*\n`;
-  txt += battleLog
-    .slice(-6)
-    .map((l) => `> ${l}`)
-    .join("\n");
-  txt += `\n\n`;
-
-  if (isWin) {
-    const expReward = 300 + (opponent.level || 1) * 50;
-    const goldReward = Math.floor((opponent.koin || 0) * 0.1);
-
-    user.koin = (user.koin || 0) + goldReward;
-    opponent.koin = Math.max(0, (opponent.koin || 0) - goldReward);
-
-    await _ourinleveljs.addExpWithLevelCheck.call(void 0, sock, m, db, user, expReward);
-
-    txt += `🏆 *KEMENANGAN TELAH DIRAIH!* 🎉\n`;
-    txt += `Wah hebat banget kak! Ini hadiah dari arena:\n`;
-    txt += `✨ EXP: *+${expReward}*\n`;
-    txt += `💰 Koin Jarahan: *+Rp ${goldReward.toLocaleString()}*`;
-
-    await m.react("🏆");
-  } else {
-    const goldLoss = Math.floor((user.koin || 0) * 0.2);
-    user.koin = Math.max(0, (user.koin || 0) - goldLoss);
-
-    txt += `💀 *SAYANG SEKALI, KAMU KALAH...* 💔\n`;
-    txt += `Jangan sedih kak, nanti coba lagi ya!\n`;
-    txt += `💸 Koin Terjatuh: *-Rp ${goldLoss.toLocaleString()}*`;
-
-    await m.react("💀");
-  }
-
-  db.setUser(m.sender, user);
-  db.setUser(mentioned, opponent);
-  db.save();
-
-  return m.reply(txt, { mentions: [m.sender, mentioned] });
+    name: 'arena',
+    alias: ['pvp', 'battle', 'fight'],
+    category: 'rpg',
+    description: 'Bertarung di arena PvP',
+    usage: '.arena <@user>',
+    example: '.arena @user',
+    isOwner: false,
+    isPremium: false,
+    isGroup: true,
+    isPrivate: false,
+    cooldown: 180,
+    energi: 1,
+    isEnabled: true
 }
 
-exports.config = pluginConfig; exports.handler = handler;
+async function handler(m, { sock }) {
+    const db = getDatabase()
+    const user = db.getUser(m.sender)
+    
+    if (!user.rpg) user.rpg = {}
+    if (!user.inventory) user.inventory = {}
+    
+    const mentioned = m.mentionedJid?.[0] || m.quoted?.sender
+    if (!mentioned) {
+        return m.reply(
+            `⚔️ *ᴀʀᴇɴᴀ ᴘᴠᴘ*\n\n` +
+            `> Tantang player lain untuk duel!\n\n` +
+            `╭┈┈⬡「 📋 *ᴄᴀʀᴀ ᴘᴀᴋᴀɪ* 」\n` +
+            `┃ ${m.prefix}arena @user\n` +
+            `┃ Reply pesan user + ${m.prefix}arena\n` +
+            `╰┈┈┈┈┈┈┈┈⬡\n\n` +
+            `⚠️ *Risiko:* Kalah = -20% balance`
+        )
+    }
+    
+    if (mentioned === m.sender) {
+        return m.reply(`❌ Tidak bisa bertarung dengan diri sendiri!`)
+    }
+    
+    const opponent = db.getUser(mentioned)
+    if (!opponent) {
+        return m.reply(`❌ Lawan belum terdaftar di database!`)
+    }
+    
+    if (!opponent.rpg) opponent.rpg = {}
+    
+    const myPb = battleBonus(user)
+    const oppPb = battleBonus(opponent)
+    const myHealth = (user.rpg.health || 100) + myPb.hp
+    const myAttack = (user.rpg.attack || 10) + (getLv(user)) * 2 + myPb.attack
+    const myDefense = (user.rpg.defense || 5) + (getLv(user)) + myPb.defense
+    
+    const oppHealth = (opponent.rpg.health || 100) + oppPb.hp
+    const oppAttack = (opponent.rpg.attack || 10) + (getLv(opponent)) * 2 + oppPb.attack
+    const oppDefense = (opponent.rpg.defense || 5) + (getLv(opponent)) + oppPb.defense
+    
+    await m.react('⚔️')
+    await m.reply(`⚔️ *ᴘᴇʀᴛᴀʀᴜɴɢᴀɴ ᴅɪᴍᴜʟᴀɪ...*\n\n> @${m.sender.split('@')[0]} vs @${mentioned.split('@')[0]}`, { mentions: [m.sender, mentioned] })
+    await new Promise(r => setTimeout(r, 2000))
+    
+    let myHp = myHealth
+    let oppHp = oppHealth
+    let round = 0
+    let battleLog = []
+    
+    while (myHp > 0 && oppHp > 0 && round < 10) {
+        round++
+        
+        const myDmg = Math.max(5, myAttack - oppDefense + Math.floor(Math.random() * 10))
+        oppHp -= myDmg
+        battleLog.push(`🔥 Kamu menyerang: *-${myDmg} HP*`)
+        
+        if (oppHp <= 0) break
+        
+        const oppDmg = Math.max(5, oppAttack - myDefense + Math.floor(Math.random() * 10))
+        myHp -= oppDmg
+        battleLog.push(`💢 Lawan menyerang: *-${oppDmg} HP*`)
+    }
+    
+    const isWin = myHp > oppHp
+    
+    let txt = `⚔️ *ʜᴀsɪʟ ᴘᴇʀᴛᴀʀᴜɴɢᴀɴ*\n\n`
+    txt += `╭┈┈⬡「 📊 *sᴛᴀᴛs* 」\n`
+    txt += `┃ 🧑 Kamu: ${Math.max(0, myHp)}/${myHealth} HP\n`
+    txt += `┃ 👤 Lawan: ${Math.max(0, oppHp)}/${oppHealth} HP\n`
+    txt += `┃ 🔄 Round: ${round}\n`
+    txt += `╰┈┈┈┈┈┈┈┈⬡\n\n`
+    
+    txt += `📜 *Battle Log:*\n`
+    txt += battleLog.slice(-6).map(l => `> ${l}`).join('\n')
+    txt += `\n\n`
+    
+    if (isWin) {
+        const expReward = applyBonus(user, 'battle', 'exp', 300 + (getLv(opponent)) * 50)
+        const goldReward = Math.floor((opponent.koin || 0) * 0.1)
+        
+        user.koin = (user.koin || 0) + goldReward
+        opponent.koin = Math.max(0, (opponent.koin || 0) - goldReward)
+        
+        await addExpWithLevelCheck(sock, m, db, user, expReward)
+        
+        txt += `🎉 *ᴋᴇᴍᴇɴᴀɴɢᴀɴ!*\n`
+        txt += `> ✨ EXP: +${expReward}\n`
+        txt += `> 💰 Gold: +${goldReward.toLocaleString()}`
+        
+        await m.react('🏆')
+    } else {
+        const goldLoss = Math.floor((user.koin || 0) * 0.2)
+        user.koin = Math.max(0, (user.koin || 0) - goldLoss)
+        
+        txt += `💀 *ᴋᴇᴋᴀʟᴀʜᴀɴ!*\n`
+        txt += `> 💸 Gold: -${goldLoss.toLocaleString()}`
+        
+        await m.react('💀')
+    }
+    
+    const _pl = petLine(user)
+    if (_pl) txt += `\n\n> ${_pl}`
+    db.setUser(m.sender, user)
+    db.setUser(mentioned, opponent)
+    db.save()
+    
+    return m.reply(txt, { mentions: [m.sender, mentioned] })
+}
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

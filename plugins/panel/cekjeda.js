@@ -1,6 +1,10 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj; } else { var newObj = {}; if (obj != null) { for (var key in obj) { if (Object.prototype.hasOwnProperty.call(obj, key)) { newObj[key] = obj[key]; } } } newObj.default = obj; return newObj; } } function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _ourinrolescpaneljs = require('../../src/lib/ourin-roles-cpanel.js');
-var _ourintimejs = require('../../src/lib/ourin-time.js'); var timeHelper = _interopRequireWildcard(_ourintimejs);
+const { getDatabase } = require("../../src/lib/database");
+const {
+  hasAccessToServer,
+  VALID_SERVERS,
+} = require("../../src/lib/cpanelRoles");
+const timeHelper = require("../../src/lib/timeHelper");
+
 const DEFAULT_JEDA = 5 * 60 * 1000;
 
 const pluginConfig = {
@@ -32,17 +36,17 @@ function formatTime(ms) {
   return `${seconds} detik`;
 }
 
-function handler(m, { sock }) {
-  const hasAccess = _ourinrolescpaneljs.VALID_SERVERS.some((server) =>
-    _ourinrolescpaneljs.hasAccessToServer.call(void 0, m.sender, server, m.isOwner),
+async function handler(m, { sock }) {
+  const hasAccess = VALID_SERVERS.some((server) =>
+    hasAccessToServer(m.sender, server, m.isOwner),
   );
 
   if (!hasAccess && !m.isOwner) {
     return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Kamu tidak memiliki akses ke CPanel!`);
   }
 
-  const db = _ourindatabasejs.getDatabase.call(void 0, );
-  const jedaMs = _nullishCoalesce(db.setting("panelCreateJeda"), () => ( DEFAULT_JEDA));
+  const db = getDatabase();
+  const jedaMs = db.setting("panelCreateJeda") ?? DEFAULT_JEDA;
   const lastUsed = db.setting("panelCreateLastUsed") || 0;
   const now = Date.now();
   const elapsed = now - lastUsed;
@@ -87,8 +91,7 @@ function handler(m, { sock }) {
   return m.reply(text);
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = {
+  config: pluginConfig,
+  handler,
+};

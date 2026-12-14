@@ -1,6 +1,10 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj; } else { var newObj = {}; if (obj != null) { for (var key in obj) { if (Object.prototype.hasOwnProperty.call(obj, key)) { newObj[key] = obj[key]; } } } newObj.default = obj; return newObj; } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _ourintimejs = require('../../src/lib/ourin-time.js'); var timeHelper = _interopRequireWildcard(_ourintimejs);
-var _ourincontextjs = require('../../src/lib/ourin-context.js');
+const hsAsset = require('../../src/lib/assets')
+const { getDatabase } = require("../../src/lib/database");
+const timeHelper = require("../../src/lib/timeHelper");
+const config = require("../../config");
+const path = require("path");
+const fs = require("fs");
+
 const pluginConfig = {
   name: "terima",
   alias: ["accept", "yes"],
@@ -17,6 +21,9 @@ const pluginConfig = {
   isEnabled: true,
 };
 
+let thumbFun = null;
+hsAsset.tryBuffer('images/nakano-games').then(b => { if (b) thumbFun = b }).catch(() => {});
+
 const celebrationQuotes = [
   "Semoga langgeng sampai ke pelaminan! 💍",
   "Dari teman jadi cinta, indahnya! 💕",
@@ -28,14 +35,32 @@ const celebrationQuotes = [
   "Match made in heaven! ✨",
 ];
 
+function getContextInfo(title = "💕 *ᴛᴇʀɪᴍᴀ*", body = "Love accepted!") {
+  const saluranId = config.saluran?.id || "https://whatsapp.com/channel/0029VbDytkmBqbrF0rFKr12w";
+  const saluranName = config.saluran?.name || config.bot?.name || "Ourin-AI";
+
+  const contextInfo = {
+    forwardingScore: 9999,
+    isForwarded: true,
+    forwardedNewsletterMessageInfo: {
+      newsletterJid: saluranId,
+      newsletterName: saluranName,
+      serverMessageId: 127,
+    },
+  };
+
+
+  return contextInfo;
+}
+
 async function handler(m, { sock }) {
-  const db = _ourindatabasejs.getDatabase.call(void 0, );
+  const db = getDatabase();
 
   let shooterJid = null;
 
   if (m.quoted) {
     shooterJid = m.quoted.sender;
-  } else if (_optionalChain([m, 'access', _ => _.mentionedJid, 'optionalAccess', _2 => _2[0]])) {
+  } else if (m.mentionedJid?.[0]) {
     shooterJid = m.mentionedJid[0];
   }
 
@@ -72,10 +97,7 @@ async function handler(m, { sock }) {
   if (!shooterData.fun) shooterData.fun = {};
   if (!myData.fun) myData.fun = {};
 
-  if (
-    shooterData.fun.pasangan !== m.sender &&
-    shooterData.fun.tembakTarget !== m.sender
-  ) {
+  if (shooterData.fun.pasangan !== m.sender && shooterData.fun.tembakTarget !== m.sender) {
     return m.reply(
       `❌ *ᴛɪᴅᴀᴋ ᴍᴇɴᴇᴍʙᴀᴋ*\n\n` +
         `> @${shooterJid.split("@")[0]} tidak sedang menembakmu`,
@@ -96,7 +118,7 @@ async function handler(m, { sock }) {
   db.setUser(m.sender, myData);
 
   const sessionKey = `${m.chat}_${m.sender}`;
-  if (_optionalChain([global, 'access', _3 => _3.tembakSessions, 'optionalAccess', _4 => _4[sessionKey]])) {
+  if (global.tembakSessions?.[sessionKey]) {
     delete global.tembakSessions[sessionKey];
   }
 
@@ -105,20 +127,15 @@ async function handler(m, { sock }) {
   const dateStr = timeHelper.formatFull("dddd, DD MMMM YYYY");
 
   await m.react("💕");
-  const ctx = _ourincontextjs.saluranCtx.call(void 0, );
+  const ctx = getContextInfo("💕 *ᴊᴀᴅɪᴀɴ*", "Selamat!");
   ctx.mentionedJid = [m.sender, shooterJid];
 
-  await m.reply(
-    `💕 *WIDIHHHH, CIE CIE DITERIMA* @${shooterJid.split("@")[0]}\n\n` +
-      `@${m.sender.split("@")[0]} dan @${shooterJid.split("@")[0]} resmi pacaran\n\n` +
-      `Semoga langgeng dan bahagia 💍`,
-    { contextInfo: ctx },
-  );
+  await m.reply(`💕 *WIDIHHHH, CIE CIE DITERIMA* @${shooterJid.split('@')[0]}\n\n` +
+                `@${m.sender.split('@')[0]} dan @${shooterJid.split('@')[0]} resmi pacaran\n\n` +
+                `Semoga langgeng dan bahagia 💍`, { mentions: [m.sender, shooterJid] })
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = {
+  config: pluginConfig,
+  handler,
+};

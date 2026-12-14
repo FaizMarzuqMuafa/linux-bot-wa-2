@@ -1,4 +1,4 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});const pluginConfig = {
+const pluginConfig = {
     name: 'stop',
     alias: ['shutdown', 'kill'],
     category: 'owner',
@@ -24,8 +24,7 @@ async function handler(m, { sock }) {
     }, 1000)
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

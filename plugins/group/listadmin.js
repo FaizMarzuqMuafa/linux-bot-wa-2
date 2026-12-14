@@ -1,5 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _ourinlidjs = require('../../src/lib/ourin-lid.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { getParticipantJid } = require('../../src/lib/lidHelper')
+
 const pluginConfig = {
     name: 'listadmin',
     alias: ['admins', 'adminlist'],
@@ -36,28 +36,27 @@ async function handler(m, { sock }) {
 
         if (owner) {
             adminList += `\`\`\`━━━ ᴏᴡɴᴇʀ ━━━\`\`\`\n`
-            adminList += `\`\`\`👑 @${_ourinlidjs.getParticipantJid.call(void 0, owner).split('@')[0]}\`\`\`\n\n`
+            adminList += `\`\`\`👑 @${getParticipantJid(owner).split('@')[0]}\`\`\`\n\n`
         }
 
         if (regularAdmins.length > 0) {
             adminList += `\`\`\`━━━ ᴀᴅᴍɪɴ ━━━\`\`\`\n`
             regularAdmins.forEach((admin, i) => {
-                adminList += `\`\`\`${i + 1}. @${_ourinlidjs.getParticipantJid.call(void 0, admin).split('@')[0]}\`\`\`\n`
+                adminList += `\`\`\`${i + 1}. @${getParticipantJid(admin).split('@')[0]}\`\`\`\n`
             })
         }
         adminList += `\n\`Total Admin: ${admins.length}\``
 
-        const mentions = admins.map(a => _ourinlidjs.getParticipantJid.call(void 0, a))
+        const mentions = admins.map(a => getParticipantJid(a))
 
         await m.reply(adminList, { mentions })
 
     } catch (error) {
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        await m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

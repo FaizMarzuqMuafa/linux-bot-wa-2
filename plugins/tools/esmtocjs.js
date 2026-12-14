@@ -1,5 +1,4 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
+const config = require('../../config')
 
 const pluginConfig = {
     name: 'esmtocjs',
@@ -19,43 +18,60 @@ const pluginConfig = {
 
 function convertEsmToCjs(code) {
     let result = code
+    const importMap = new Map()
     const exportedItems = []
     let hasDefaultExport = false
     let defaultExportValue = null
 
-    result = result.replace(/import\s+(\w+)\s*,\s*\{\s*([^}]+)\s*\}\s*from\s+['"]([^'"]+)['"]\s*;?/g, (m, def, named, path) => {
-        const items = named.split(',').map(i => i.trim()).join(', ')
-        return `const ${def} = require('${path}')\nconst { ${items} } = require('${path}')`
+    result = result.replace(/import\s+(\w+)\s+from\s+['"]([^'"]+)['"]\s*;?/g, (match, name, path) => {
+        importMap.set(name, path)
+        return `const ${name} = require('${path}');`
     })
 
-    result = result.replace(/import\s+(\w+)\s+from\s+['"]([^'"]+)['"]\s*;?/g, (m, name, path) => {
-        return `const ${name} = require('${path}')`
-    })
-
-    result = result.replace(/import\s*\{\s*([^}]+)\s*\}\s*from\s+['"]([^'"]+)['"]\s*;?/g, (m, imports, path) => {
+    result = result.replace(/import\s*\{\s*([^}]+)\s*\}\s*from\s+['"]([^'"]+)['"]\s*;?/g, (match, imports, path) => {
         const items = imports.split(',').map(i => {
             const parts = i.trim().split(/\s+as\s+/)
-            if (parts.length === 2) return `${parts[0]}: ${parts[1]}`
-            return parts[0]
+            if (parts.length === 2) {
+                return `${parts[0].trim()}: ${parts[1].trim()}`
+            }
+            return parts[0].trim()
         })
-        return `const { ${items.join(', ')} } = require('${path}')`
+        const hasAlias = imports.includes(' as ')
+        if (hasAlias) {
+            const destructure = items.join(', ')
+            return `const { ${destructure} } = require('${path}');`
+        }
+        return `const { ${items.join(', ')} } = require('${path}');`
     })
 
-    result = result.replace(/import\s*\*\s*as\s+(\w+)\s+from\s+['"]([^'"]+)['"]\s*;?/g, (m, name, path) => {
-        return `const ${name} = require('${path}')`
+    result = result.replace(/import\s*\*\s*as\s+(\w+)\s+from\s+['"]([^'"]+)['"]\s*;?/g, (match, name, path) => {
+        return `const ${name} = require('${path}');`
     })
 
-    result = result.replace(/import\s+['"]([^'"]+)['"]\s*;?/g, (m, path) => {
-        return `require('${path}')`
+    result = result.replace(/import\s+['"]([^'"]+)['"]\s*;?/g, (match, path) => {
+        return `require('${path}');`
+    })
+    result = result.replace(/import\s+['"]([^'"]+)['"]\s*;?/g, (match, path) => {
+        return `require('${path}');`
     })
 
-    result = result.replace(/export\s+default\s+(\w+)\s*;?/g, (m, name) => {
+    result = result.replace(/import\s+(\w+)\s*,\s*\{\s*([^}]+)\s*\}\s*from\s+['"]([^'"]+)['"]\s*;?/g, (match, defaultName, named, path) => {
+        const items = named.split(',').map(i => i.trim())
+        return `const ${defaultName} = require('${path}');\nconst { ${items.join(', ')} } = require('${path}');`
+    })
+
+    result = result.replace(/export\s+default\s+(\w+)\s*;?/g, (match, name) => {
+        hasDefaultExport = true
+        defaultExportValue = name
+        return ''
+    })
+    result = result.replace(/export\s+default\s+(\w+)\s*;?/g, (match, name) => {
         hasDefaultExport = true
         defaultExportValue = name
         return ''
     })
 
-    result = result.replace(/export\s+default\s+(function|class|async\s+function)\s*(\w*)\s*(\([^)]*\))?\s*\{/g, (m, type, name, params) => {
+    result = result.replace(/export\s+default\s+(function|class|async\s+function)\s*(\w*)\s*(\([^)]*\))?\s*\{/g, (match, type, name, params) => {
         hasDefaultExport = true
         if (name) {
             defaultExportValue = name
@@ -65,65 +81,63 @@ function convertEsmToCjs(code) {
         return `const __default__ = ${type}${params || ''} {`
     })
 
-    result = result.replace(/export\s+default\s+(\{[\s\S]*?\})\s*;?/g, (m, obj) => {
+    result = result.replace(/export\s+default\s+(\{[\s\S]*?\})\s*;?/g, (match, obj) => {
         hasDefaultExport = true
         defaultExportValue = obj
         return ''
     })
 
-    result = result.replace(/export\s*\{\s*([^}]+)\s*\}\s*;?/g, (m, exports) => {
-        exports.split(',').forEach(i => {
+    result = result.replace(/export\s*\{\s*([^}]+)\s*\}\s*;?/g, (match, exports) => {
+        const items = exports.split(',').map(i => {
             const parts = i.trim().split(/\s+as\s+/)
             if (parts.length === 2) {
-                exportedItems.push({ name: parts[0], alias: parts[1] })
+                exportedItems.push({ name: parts[0].trim(), alias: parts[1].trim() })
             } else {
-                exportedItems.push({ name: parts[0], alias: null })
+                exportedItems.push({ name: parts[0].trim(), alias: null })
             }
+            return null
         })
         return ''
     })
 
-    result = result.replace(/export\s+(const|let|var)\s+(\w+)\s*=/g, (m, type, name) => {
+    result = result.replace(/export\s+(const|let|var)\s+(\w+)\s*=/g, (match, type, name) => {
         exportedItems.push({ name, alias: null })
         return `${type} ${name} =`
     })
-
-    result = result.replace(/export\s+(async\s+)?function\s+(\w+)/g, (m, async, name) => {
+    result = result.replace(/export\s+(async\s+)?function\s+(\w+)/g, (match, async, name) => {
         exportedItems.push({ name, alias: null })
         return `${async || ''}function ${name}`
     })
-
-    result = result.replace(/export\s+class\s+(\w+)/g, (m, name) => {
+    result = result.replace(/export\s+class\s+(\w+)/g, (match, name) => {
         exportedItems.push({ name, alias: null })
         return `class ${name}`
     })
-
-    result = result.replace(/export\s*\*\s*from\s+['"]([^'"]+)['"]\s*;?/g, (m, path) => {
-        return `Object.assign(module.exports, require('${path}'))`
+    result = result.replace(/export\s*\*\s*from\s+['"]([^'"]+)['"]\s*;?/g, (match, path) => {
+        return `Object.assign(module.exports, require('${path}'));`
     })
-
-    let exportCode = ''
-
-    if (hasDefaultExport) {
-        exportCode += `\nmodule.exports = ${defaultExportValue}`
+    result = result.replace(/export\s*\{\s*([^}]+)\s*\}\s*from\s+['"]([^'"]+)['"]\s*;?/g, (match, exports, path) => {
+        const items = exports.split(',').map(i => i.trim())
+        return `const { ${items.join(', ')} } = require('${path}');\nmodule.exports = { ...module.exports, ${items.join(', ')} };`
+    })
+    let exportsCode = ''
+    if (hasDefaultExport && exportedItems.length === 0) {
+        exportsCode = `\nmodule.exports = ${defaultExportValue};`
+    } else if (exportedItems.length > 0) {
+        const exportObj = exportedItems.map(e => e.alias ? `${e.alias}: ${e.name}` : e.name).join(', ')
+        if (hasDefaultExport) {
+            exportsCode = `\nmodule.exports = ${defaultExportValue};\nmodule.exports = { ...module.exports, ${exportObj} };`
+        } else {
+            exportsCode = `\nmodule.exports = { ${exportObj} };`
+        }
     }
-
-    if (exportedItems.length > 0) {
-        const items = exportedItems.map(e => e.alias ? `${e.alias}: ${e.name}` : e.name).join(', ')
-        exportCode += hasDefaultExport
-            ? `\nmodule.exports = { ...module.exports, ${items} }`
-            : `\nmodule.exports = { ${items} }`
-    }
-
-    result = result.trim() + exportCode
+    result = result.trim() + exportsCode
     result = result.replace(/\n{3,}/g, '\n\n')
-
     return result
 }
 
 async function handler(m, { sock }) {
-    let code = m.quotedBody || _optionalChain([m, 'access', _ => _.text, 'optionalAccess', _2 => _2.trim, 'call', _3 => _3()])
-
+    let code = m.quotedBody || m.text?.trim()
+    
     if (!code) {
         return m.reply(
             `🔄 *ᴇsᴍ ᴛᴏ ᴄᴊs ᴄᴏɴᴠᴇʀᴛᴇʀ*\n\n` +
@@ -137,14 +151,30 @@ async function handler(m, { sock }) {
     }
 
     try {
-        await sock.sendCodeBlock(m.chat, convertEsmToCjs(code), m)
+        const converted = convertEsmToCjs(code)
+        
+        const saluranId = config.saluran?.id || 'https://whatsapp.com/channel/0029VbDytkmBqbrF0rFKr12w'
+        const saluranName = config.saluran?.name || config.bot?.name || 'Ourin-AI'
+        
+        await sock.sendMessage(m.chat, {
+            text: `✅ *ᴄᴏɴᴠᴇʀᴛᴇᴅ ᴛᴏ ᴄᴏᴍᴍᴏɴᴊs*\n\n\`\`\`${converted}\n\`\`\``,
+            contextInfo: {
+                forwardingScore: 9999,
+                isForwarded: true,
+                forwardedNewsletterMessageInfo: {
+                    newsletterJid: saluranId,
+                    newsletterName: saluranName,
+                    serverMessageId: 127
+                }
+            }
+        }, { quoted: m })
+        
     } catch (error) {
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        await m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

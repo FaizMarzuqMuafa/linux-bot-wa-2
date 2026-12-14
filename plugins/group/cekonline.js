@@ -1,4 +1,3 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
 const pluginConfig = {
     name: 'cekonline',
     alias: ['checkonline', 'online', 'siapayangonline', 'whosonline'],
@@ -82,7 +81,7 @@ async function handler(m, { sock }) {
                 }
                 const number = jid.split('@')[0]
                 const participant = participants.find(p => p.id === jid)
-                const isAdmin = _optionalChain([participant, 'optionalAccess', _ => _.admin]) === 'admin' || _optionalChain([participant, 'optionalAccess', _2 => _2.admin]) === 'superadmin'
+                const isAdmin = participant?.admin === 'admin' || participant?.admin === 'superadmin'
                 const adminBadge = isAdmin ? ' 👑' : ''
                 
                 let statusIcon = '🟢'
@@ -101,13 +100,12 @@ async function handler(m, { sock }) {
         await m.reply(text, { mentions: mentions })
         
     } catch (error) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

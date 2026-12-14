@@ -1,184 +1,202 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _formdata = require('form-data'); var _formdata2 = _interopRequireDefault(_formdata);
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _os = require('os'); var _os2 = _interopRequireDefault(_os);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _crypto = require('crypto'); var _crypto2 = _interopRequireDefault(_crypto);
+const axios    = require('axios')
+const FormData = require('form-data')
+const fs       = require('fs')
+const path     = require('path')
+const crypto   = require('crypto')
 
-const API_URL = "https://fgsi.dpdns.org/api/tools/enchantVideo";
-const DEFAULT_API_KEY = "fgsiapi-20c1605c-6d";
-const PENDING_STATUSES = new Set([
-  "pending",
-  "processing",
-  "queued",
-  "running",
-]);
+const UA  = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36'
+const API = 'https://api.unblurimage.ai/api/upscaler'
 
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function createEnhanceTask(filePath, apiKey = DEFAULT_API_KEY) {
-  if (!_fs2.default.existsSync(filePath)) throw new Error("file not found");
-
-  const form = new (0, _formdata2.default)();
-  form.append("file", _fs2.default.createReadStream(filePath), _path2.default.basename(filePath));
-
-  const response = await _axios2.default.post(API_URL, form, {
-    headers: {
-      ...form.getHeaders(),
-      "Content-Type": "multipart/form-data",
-      apikey: apiKey,
-    },
-    maxBodyLength: Infinity,
-    maxContentLength: Infinity,
-    timeout: 120000,
-  });
-
-  const payload = response.data;
-
-  if (!_optionalChain([payload, 'optionalAccess', _ => _.status]) || !_optionalChain([payload, 'optionalAccess', _2 => _2.data, 'optionalAccess', _3 => _3.pollUrl])) {
-    throw new Error(_optionalChain([payload, 'optionalAccess', _4 => _4.message]) || "Gagal membuat task HD video");
-  }
-
-  return {
-    taskId: payload.data.taskId,
-    createdAt: payload.data.createdAt,
-    pollUrl: payload.data.pollUrl,
-  };
+function productserial() {
+    const raw = [UA, process.platform, process.arch, Date.now(), Math.random()].join('|')
+    return crypto.createHash('md5').update(raw).digest('hex')
 }
 
-async function pollEnhanceTask(
-  pollUrl,
-  {
-    apiKey = DEFAULT_API_KEY,
-    pollIntervalMs = 3000,
-    timeoutMs = 10 * 60 * 1000,
-    maxTransientErrors = 5,
-  } = {},
-) {
-  const startedAt = Date.now();
-  let transientErrors = 0;
-  let lastPayload = null;
+// ── Unblurimage upload ────────────────────────────────────────────────────────
+async function uploadvid(filePath) {
+    if (!fs.existsSync(filePath)) throw new Error('file not found')
+    const form = new FormData()
+    form.append('video_file_name', path.basename(filePath))
+    const res = await axios.post(`${API}/v1/ai-video-enhancer/upload-video`, form, {
+        headers: { ...form.getHeaders(), 'user-agent': UA, origin: 'https://unblurimage.ai', referer: 'https://unblurimage.ai/' }
+    })
+    return res.data.result
+}
 
-  while (Date.now() - startedAt < timeoutMs) {
-    try {
-      const response = await _axios2.default.get(pollUrl, {
-        headers: { apikey: apiKey },
-        timeout: 30000,
-      });
+async function putOss(uploadUrl, filePath) {
+    const stream = fs.createReadStream(filePath)
+    await axios.put(uploadUrl, stream, {
+        headers: { 'content-type': 'video/mp4' },
+        maxBodyLength: Infinity,
+        maxContentLength: Infinity
+    })
+}
 
-      const payload = response.data;
-      const status = String(_optionalChain([payload, 'optionalAccess', _5 => _5.data, 'optionalAccess', _6 => _6.status]) || "").trim();
-      const normalizedStatus = status.toLowerCase();
-      lastPayload = payload;
-      transientErrors = 0;
+async function createJob(originalVideoUrl, resolution = '4k', product) {
+    const form = new FormData()
+    form.append('original_video_file', originalVideoUrl)
+    form.append('resolution', resolution)
+    form.append('is_preview', 'false')
+    const res = await axios.post(`${API}/v2/ai-video-enhancer/create-job`, form, {
+        headers: { ...form.getHeaders(), 'user-agent': UA, origin: 'https://unblurimage.ai', referer: 'https://unblurimage.ai/', 'product-serial': product }
+    })
+    if (res.data?.code !== 100000) throw new Error(JSON.stringify(res.data))
+    return res.data.result.job_id
+}
 
-      if (normalizedStatus === "success") {
-        const result = _optionalChain([payload, 'optionalAccess', _7 => _7.data, 'optionalAccess', _8 => _8.result]);
-        if (!_optionalChain([result, 'optionalAccess', _9 => _9.res_url])) {
-          throw new Error("HD video selesai tetapi url hasil tidak ditemukan");
+async function getJob(jobId, product) {
+    const res = await axios.get(`${API}/v2/ai-video-enhancer/get-job/${jobId}`, {
+        headers: { 'user-agent': UA, origin: 'https://unblurimage.ai', referer: 'https://unblurimage.ai/', 'product-serial': product }
+    })
+    return res.data
+}
+
+async function pollJob(jobId, product, interval = 5000, timeout = 120000) {
+    const start = Date.now()
+    while (true) {
+        if (Date.now() - start > timeout) throw new Error('Timeout menunggu hasil video')
+        const res = await getJob(jobId, product)
+        if (res.code === 100000 && res.result?.output_url) return res.result
+        if (res.code === 300011) throw new Error('VIDEO_GENERATED_FAILED')
+        if (res.code !== 300010) throw new Error(JSON.stringify(res))
+        await new Promise(r => setTimeout(r, interval))
+    }
+}
+
+// ── Primary: unblurimage ──────────────────────────────────────────────────────
+async function enhanceUnblur(video, resolution = '4k') {
+    const product = productserial()
+    const upload  = await uploadvid(video)
+    await putOss(upload.url, video)
+    const cdnUrl  = 'https://cdn.unblurimage.ai/' + upload.object_name
+    const jobId   = await createJob(cdnUrl, resolution, product)
+    const result  = await pollJob(jobId, product)
+    return { output_url: result.output_url }
+}
+
+// ── Upload ke Catbox ──────────────────────────────────────────────────────────
+async function uploadToCatbox(filePath) {
+    const buffer   = fs.readFileSync(filePath)
+    const filename = path.basename(filePath)
+    const form     = new FormData()
+    form.append('reqtype', 'fileupload')
+    form.append('fileToUpload', buffer, { filename })
+    const res = await axios.post('https://catbox.moe/user/api.php', form, {
+        headers: { ...form.getHeaders(), 'User-Agent': 'Mozilla/5.0' },
+        timeout: 60000,
+        maxBodyLength: Infinity
+    })
+    if (res.data && typeof res.data === 'string' && res.data.startsWith('http')) {
+        return res.data.trim()
+    }
+    throw new Error('Catbox upload failed')
+}
+
+// ── Upload ke Litterbox (fallback Catbox) ─────────────────────────────────────
+async function uploadToLitterbox(filePath) {
+    const buffer   = fs.readFileSync(filePath)
+    const filename = path.basename(filePath)
+    const form     = new FormData()
+    form.append('reqtype', 'fileupload')
+    form.append('time', '24h')
+    form.append('fileToUpload', buffer, { filename })
+    const res = await axios.post('https://litterbox.catbox.moe/resources/internals/api.php', form, {
+        headers: { ...form.getHeaders(), 'User-Agent': 'Mozilla/5.0' },
+        timeout: 60000,
+        maxBodyLength: Infinity
+    })
+    if (res.data && typeof res.data === 'string' && res.data.startsWith('http')) {
+        return res.data.trim()
+    }
+    throw new Error('Litterbox upload failed')
+}
+
+// ── Fallback: api-faa.my.id ───────────────────────────────────────────────────
+async function pollFaaJob(resultUrl, interval = 5000, timeout = 120000) {
+    const start = Date.now()
+    while (true) {
+        if (Date.now() - start > timeout) throw new Error('Timeout menunggu hasil faa')
+        try {
+            const { data } = await axios.get(resultUrl, { timeout: 30000 })
+            // Kalau sudah selesai, ada output URL
+            const outUrl = data?.result?.output_url || data?.result?.url
+                || data?.output_url || data?.url || null
+            if (outUrl && outUrl.startsWith('http') && !outUrl.includes('/faa/result')) {
+                return outUrl
+            }
+            // Masih processing
+            console.log('[hdvid] faa masih processing...')
+        } catch (e) {
+            console.log('[hdvid] faa poll error:', e.message)
         }
+        await new Promise(r => setTimeout(r, interval))
+    }
+}
 
-        return {
-          taskId: _optionalChain([payload, 'optionalAccess', _10 => _10.data, 'optionalAccess', _11 => _11.taskId]),
-          createdAt: _optionalChain([payload, 'optionalAccess', _12 => _12.data, 'optionalAccess', _13 => _13.createdAt]),
-          ...result,
-        };
-      }
+async function enhanceFaa(videoUrl) {
+    const { data } = await axios.get(
+        `https://api-faa.my.id/faa/hdvid?url=${encodeURIComponent(videoUrl)}`,
+        { timeout: 30000 }
+    )
 
-      if (
-        ["failed", "error", "cancelled", "canceled"].includes(normalizedStatus)
-      ) {
-        const terminalError = new Error(
-          _optionalChain([payload, 'optionalAccess', _14 => _14.message]) ||
-            _optionalChain([payload, 'optionalAccess', _15 => _15.data, 'optionalAccess', _16 => _16.message]) ||
-            `HD video gagal dengan status ${status}`,
-        );
-        terminalError.isTerminal = true;
-        throw terminalError;
-      }
+    if (!data?.status) throw new Error(data?.message || 'Faa hdvid gagal')
 
-      if (!_optionalChain([payload, 'optionalAccess', _17 => _17.status]) && !PENDING_STATUSES.has(normalizedStatus)) {
-        const terminalError = new Error(
-          _optionalChain([payload, 'optionalAccess', _18 => _18.message]) || "Polling HD video gagal",
-        );
-        terminalError.isTerminal = true;
-        throw terminalError;
-      }
-    } catch (error) {
-      if (_optionalChain([error, 'optionalAccess', _19 => _19.isTerminal])) {
-        throw error;
-      }
-      transientErrors += 1;
-      if (transientErrors >= maxTransientErrors) {
-        throw new Error(
-          _optionalChain([error, 'optionalAccess', _20 => _20.response, 'optionalAccess', _21 => _21.data, 'optionalAccess', _22 => _22.message]) ||
-            _optionalChain([error, 'optionalAccess', _23 => _23.message]) ||
-            "Polling HD video gagal",
-        );
-      }
+    // Faa return job ID — perlu polling result URL
+    const resultUrl = data?.result
+    if (resultUrl && typeof resultUrl === 'string' && resultUrl.includes('/faa/result')) {
+        console.log('[hdvid] faa polling job:', resultUrl)
+        const outUrl = await pollFaaJob(resultUrl)
+        return { output_url: outUrl }
     }
 
-    await delay(pollIntervalMs);
-  }
-
-  throw new Error(_optionalChain([lastPayload, 'optionalAccess', _24 => _24.message]) || "Timeout menunggu hasil HD video");
+    // Kalau langsung return URL
+    const outUrl = data?.result?.output_url || data?.result?.url
+        || data?.output_url || data?.url || null
+    if (!outUrl) throw new Error('Faa tidak return output URL')
+    return { output_url: outUrl }
 }
 
-async function videoenhancer(
-  video,
-  {
-    filename,
-    apiKey = DEFAULT_API_KEY,
-    pollIntervalMs = 3000,
-    timeoutMs = 10 * 60 * 1000,
-  } = {},
-) {
-  if (!video) throw new Error("video is required");
+// ── Main export ───────────────────────────────────────────────────────────────
+async function videoenhancer(video, resolution = '4k') {
+    if (!video) throw new Error('video is required')
 
-  const safeName =
-    filename ||
-    `hdvid-${_optionalChain([_crypto2.default, 'access', _25 => _25.randomUUID, 'optionalCall', _26 => _26()]) || _crypto2.default.randomBytes(16).toString("hex")}.mp4`;
-  const filePath = Buffer.isBuffer(video)
-    ? _path2.default.join(_os2.default.tmpdir(), safeName)
-    : video;
-  const shouldCleanup = Buffer.isBuffer(video);
-
-  if (shouldCleanup) {
-    await _fs2.default.promises.writeFile(filePath, video);
-  }
-
-  try {
-    const task = await createEnhanceTask(filePath, apiKey);
-    const result = await pollEnhanceTask(task.pollUrl, {
-      apiKey,
-      pollIntervalMs,
-      timeoutMs,
-    });
-
-    return {
-      taskId: task.taskId,
-      pollUrl: task.pollUrl,
-      createdAt: task.createdAt,
-      ...result,
-      resultUrl: result.res_url,
-    };
-  } finally {
-    if (shouldCleanup) {
-      try {
-        await _fs2.default.promises.unlink(filePath);
-      } catch (e) {}
+    // 1. Coba unblurimage (2x attempt)
+    for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+            return await enhanceUnblur(video, resolution)
+        } catch (e) {
+            if (e.message === 'VIDEO_GENERATED_FAILED' && attempt < 2) {
+                await new Promise(r => setTimeout(r, 3000))
+                continue
+            }
+            console.log(`[hdvid] unblur attempt ${attempt} gagal:`, e.message)
+            break
+        }
     }
-  }
+
+    // 2. Upload ke Catbox → kirim URL ke faa
+    console.log('[hdvid] fallback ke faa...')
+    let publicUrl = null
+
+    // Coba Catbox dulu, fallback Litterbox
+    for (const uploader of [uploadToCatbox, uploadToLitterbox]) {
+        try {
+            publicUrl = await uploader(video)
+            console.log('[hdvid] upload sukses:', publicUrl)
+            break
+        } catch (e) {
+            console.log('[hdvid] upload gagal:', e.message)
+        }
+    }
+
+    if (!publicUrl) throw new Error('Gagal upload video ke hosting sementara')
+
+    try {
+        return await enhanceFaa(publicUrl)
+    } catch (e) {
+        console.log('[hdvid] faa gagal:', e.message)
+        throw new Error('Semua API video enhancer sedang bermasalah, coba lagi nanti~')
+    }
 }
 
-exports. default = videoenhancer;
-exports.createEnhanceTask = createEnhanceTask; exports.pollEnhanceTask = pollEnhanceTask;
-
-if (exports.default !== undefined) {
-  if (typeof exports.default === 'object' && exports.default !== null) {
-    module.exports = Object.assign(exports.default, exports);
-  } else {
-    module.exports = exports.default;
-  }
-  module.exports.default = exports.default;
-}
+module.exports = videoenhancer

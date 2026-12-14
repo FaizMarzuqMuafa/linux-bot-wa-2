@@ -1,155 +1,160 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _crypto = require('crypto'); var _crypto2 = _interopRequireDefault(_crypto);
-var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _ytsearch = require('yt-search'); var _ytsearch2 = _interopRequireDefault(_ytsearch);
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _child_process = require('child_process');
-var _util = require('util');
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { vamxYtPlay } = require('../../src/lib/vamx')
+const axios = require('axios')
+const fs = require('fs')
+const path = require('path')
+const { execFile } = require('child_process')
+const { promisify } = require('util')
+const config = require('../../config')
 
-const run = _util.promisify.call(void 0, _child_process.exec);
+const execFileAsync = promisify(execFile)
+
 const pluginConfig = {
-  name: "playch",
-  alias: ["pch", "playsaluran"],
-  category: "search",
-  description: "Putar musik ke saluran (convert opus)",
-  usage: ".playch <query> atau .playch --idch <id> <query>",
-  example: ".playch komang",
-  cooldown: 15,
-  energi: 1,
-  isEnabled: true,
-};
-
-function pickVideo(search) {
-  const v = _optionalChain([search, 'optionalAccess', _ => _.videos]) || [];
-  return v.find((x) => x.seconds && x.seconds < 900) || v[0] || null;
+    name: 'playch',
+    alias: ['pch'],
+    category: 'search',
+    description: 'Putar musik dari YouTube ke saluran (channel)',
+    usage: '.playch <query>',
+    example: '.playch sekuat hatimu lastchild',
+    cooldown: 20,
+    energi: 1,
+    isEnabled: true
 }
 
-function formatViews(n) {
-  if (!n) return "0";
-  if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
-  if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
-  return n.toString();
-}
-
-async function toOggOpus(mp3Buf) {
-  const tmp = _path2.default.join(process.cwd(), "temp");
-  if (!_fs2.default.existsSync(tmp)) _fs2.default.mkdirSync(tmp, { recursive: true });
-  const id = _crypto2.default.randomBytes(6).toString("hex");
-  const inp = _path2.default.join(tmp, `in_${id}.mp3`);
-  const out = _path2.default.join(tmp, `out_${id}.ogg`);
-  _fs2.default.writeFileSync(inp, mp3Buf);
-  await run(
-    `ffmpeg -y -i "${inp}" -vn -map_metadata -1 -ac 1 -ar 48000 -c:a libopus -b:a 96k -vbr on -application audio -f ogg "${out}"`,
-  );
-  const buf = _fs2.default.readFileSync(out);
-  try {
-    _fs2.default.unlinkSync(inp);
-  } catch (e2) { }
-  try {
-    _fs2.default.unlinkSync(out);
-  } catch (e3) { }
-  return buf;
-}
-
-function generateWaveform(audioBuf, samples = 64) {
-  const waveform = new Uint8Array(samples);
-  const chunkSize = Math.floor(audioBuf.length / samples);
-  for (let i = 0; i < samples; i++) {
-    const offset = i * chunkSize;
-    let sum = 0;
-    const len = Math.min(chunkSize, audioBuf.length - offset);
-    for (let j = 0; j < len; j++) {
-      sum += Math.abs(audioBuf[offset + j] - 128);
-    }
-    waveform[i] = Math.min(255, Math.floor((sum / len) * 2.5));
-  }
-  return waveform;
+function getChannelJid() {
+    const id = config?.saluran?.id
+    if (!id) return ''
+    if (typeof id === 'string' && id.includes('@')) return id
+    // jika config hanya link, tidak bisa dipakai sebagai JID
+    return ''
 }
 
 async function handler(m, { sock }) {
-  const raw = _optionalChain([m, 'access', _2 => _2.text, 'optionalAccess', _3 => _3.trim, 'call', _4 => _4()]) || "";
-  let chId = _optionalChain([_configjs2.default, 'optionalAccess', _5 => _5.saluran, 'optionalAccess', _6 => _6.id]);
-  let chName = _optionalChain([_configjs2.default, 'optionalAccess', _7 => _7.saluran, 'optionalAccess', _8 => _8.name]) || _optionalChain([_configjs2.default, 'optionalAccess', _9 => _9.bot, 'optionalAccess', _10 => _10.name]) || "Ourin-AI";
-  let q = raw;
+    const query = m.text?.trim()
 
-  const idchMatch = raw.match(/--idch\s+(\S+)/);
-  if (idchMatch) {
-    chId = idchMatch[1];
-    chName = chId;
-    q = raw.replace(/--idch\s+\S+/, "").trim();
-  }
-
-  if (!q)
-    return m.reply(
-      `🎵 *PLAY SALURAN*\n\n\`${m.prefix}playch <judul lagu>\`\n\`${m.prefix}playch --idch <id_saluran> <judul lagu>\``,
-    );
-  if (!chId)
-    return m.reply(
-      `❌ Saluran belum diatur. Gunakan \`--idch <id>\` atau atur di config.js`,
-    );
-
-  m.react("🔎");
-  try {
-    const { videos } = await _ytsearch2.default.call(void 0, q);
-    const video = pickVideo({ videos });
-    if (!video) return m.reply(`❌ Video tidak ditemukan`);
-
-    const ytChannel = _optionalChain([video, 'access', _11 => _11.author, 'optionalAccess', _12 => _12.name]) || _optionalChain([video, 'access', _13 => _13.author, 'optionalAccess', _14 => _14.username]) || "Unknown";
-    
-    const res = await _axios2.default.get(`https://api.azbry.com/api/download/ytmp3?url=${encodeURIComponent(video.url)}`, { timeout: 60000 });
-    const data = res.data;
-    if (!data.status || !data.result || !data.result.download) {
-       throw new Error("Gagal mengambil audio dari API");
+    if (!query) {
+        return m.reply(`
+╭━━━〔 🌸 ＩＴＳＵＫＩ ＭＤ 🌸 〕━━━⬣
+┃ 🎤 Masukkan judul lagu ya~
+┃
+┃ ✨ Contoh:
+┃ \`${m.prefix}playch sekuat hatimu lastchild\`
+╰━━━━━━━━━━━━━━━━━━⬣
+        `.trim())
     }
 
-    let info = `🎵 *NOW PLAYING (SALURAN)*\n\n`;
-    info += `📌 *Judul:* ${video.title}\n\n`;
-    info += `*DETAIL*\n`;
-    info += `👤 Channel: *${ytChannel}*\n`;
-    info += `⏱️ Durasi: *${video.duration.timestamp}*\n`;
-    info += `👀 Views: *${formatViews(video.views)}*\n`;
-    info += `📅 Upload: *${video.ago}*\n`;
-    info += `🆔 ID: \`${video.videoId}\`\n\n`;
-    if (video.description) {
-      const desc = video.description.substring(0, 150).replace(/\n/g, " ");
-      info += `*Deskripsi:*\n_${desc}${video.description.length > 150 ? "..." : ""}_\n\n`;
+    const channelJid = getChannelJid()
+    if (!channelJid) {
+        return m.reply('❌ ID saluran belum valid di config (config.saluran.id harus JID newsletter, contoh: 1203xxxx@newsletter).')
     }
-    info += `📡 Saluran: \`${chId}\`\n`;
-    info += `🔗 ${video.url}\n\n`;
-    info += `_⏳ mengirim audio ke saluran, harap tunggu..._`;
 
-    await sock.sendMedia(m.chat, video.thumbnail, info, m, { type: "image" });
+    m.react('🎧')
 
-    m.react("🎵");
+    let tempMp3, output
 
-    const audioRes = await _axios2.default.get(data.result.download, { responseType: "arraybuffer", timeout: 60000 });
-    const mp3Buf = Buffer.from(audioRes.data);
+    try {
+        const data = await vamxYtPlay(query)
+        const res = data?.result
+        if (!res) throw new Error('Lagu tidak ditemukan')
 
-    if (mp3Buf.length < 50000) throw new Error("Audio terlalu kecil");
-    const opusBuf = await toOggOpus(mp3Buf);
-    if (opusBuf.length < 10000) throw new Error("Konversi opus gagal");
-    const title = video.title;
+        const audioUrl = res.mp3 || res.download_url || res.url_audio
+        if (!audioUrl) throw new Error('URL audio tidak ditemukan dari hasil pencarian')
 
-    const waveform = generateWaveform(opusBuf);
-    await sock.sendMessage(chId, {
-      audio: opusBuf,
-      mimetype: "audio/ogg; codecs=opus",
-      ptt: true,
-      waveform: Array.from(waveform),
-    });
-    m.react("✅");
-    m.reply(`✅ *${title}* berhasil dikirim ke saluran`);
-  } catch (e) {
-    console.error("[PlayCh]", e);
-    m.react("☢");
-    m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
-  }
+        const dl = await axios.get(audioUrl, {
+            responseType: 'arraybuffer',
+            timeout: 120000,
+            maxContentLength: 50 * 1024 * 1024,
+            maxBodyLength: 50 * 1024 * 1024
+        })
+
+        const tempDir = path.join(process.cwd(), 'temp')
+        if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true })
+
+        tempMp3 = path.join(tempDir, `play_${Date.now()}.mp3`)
+        output = path.join(tempDir, `out_${Date.now()}.ogg`)
+
+        fs.writeFileSync(tempMp3, Buffer.from(dl.data))
+
+        let audioPayload
+        let mimetype
+        let asPtt = true
+
+        // Prefer OGG/Opus untuk PTT channel; fallback ke MP3 kalau ffmpeg tidak ada.
+        try {
+            await execFileAsync('ffmpeg', ['-y', '-i', tempMp3, '-c:a', 'libopus', '-b:a', '64k', output], { timeout: 120000 })
+            audioPayload = fs.readFileSync(output)
+            mimetype = 'audio/ogg; codecs=opus'
+            asPtt = true
+        } catch (ffErr) {
+            console.warn('[PlayCH] ffmpeg tidak tersedia/gagal, fallback kirim MP3:', ffErr.message)
+            audioPayload = fs.readFileSync(tempMp3)
+            mimetype = 'audio/mpeg'
+            asPtt = false
+        }
+
+        const title = res.title || query
+        const channel = res.author || res.channel || 'Unknown'
+        const views = Number(res.views || 0).toLocaleString()
+        const duration = res.duration_timestamp || res.duration || '-'
+
+        const caption = `
+╭━━━〔 🌟 ＩＴＳＵＫＩ ＭＤ 🌟 〕━━━⬣
+┃ 🎤 𝑵𝒐𝒘 𝑷𝒆𝒓𝒇𝒐𝒓𝒎𝒊𝒏𝒈…
+┃
+┃ 🎶 𝑻𝒊𝒕𝒍𝒆 : ${title}
+┃ 📺 𝑪𝒉𝒂𝒏𝒏𝒆𝒍 : ${channel}
+┃ 👁 𝑽𝒊𝒆𝒘𝒔 : ${views}
+┃ ⏱ 𝑫𝒖𝒓𝒂𝒕𝒊𝒐𝒏 : ${duration}
+┃
+┃ 💫 「最高のアイドルステージへ！」
+┃ 🌸 Feel the music energy ~
+╰━━━〔 💖 P L A Y A U D I O💖 〕━━━⬣
+        `.trim()
+
+        const sent = await sock.sendMessage(channelJid, {
+            audio: audioPayload,
+            mimetype,
+            ptt: asPtt
+        })
+
+        const sentId = sent?.key?.id || sent?.message?.key?.id || '-'
+        console.log('[PlayCH] sent result:', JSON.stringify({ to: channelJid, id: sentId, mimetype, ptt: asPtt }))
+
+        await m.reply(`
+╭━━━〔 ✨ 𝑺𝑻𝑨𝑮𝑬 𝑺𝑼𝑪𝑪𝑬𝑺𝑺 ✨ 〕━━━⬣
+┃ 🎶 Lagu berhasil dikirim!
+┃
+┃ 💿 ${title}
+┃ 📡 Ke saluran: ${channelJid}
+┃ 🆔 Msg ID: ${sentId}
+┃ ${asPtt ? '🎙️ Mode: PTT (OGG/Opus)' : '🎵 Mode: MP3 (fallback, ffmpeg tidak tersedia)'}
+╰━━━━━━━━━━━━━━━━━━⬣
+        `.trim())
+
+        m.react('✨')
+
+        // cleanup
+        setTimeout(() => {
+            try { if (tempMp3) fs.unlinkSync(tempMp3) } catch {}
+            try { if (output) fs.unlinkSync(output) } catch {}
+        }, 30000)
+
+    } catch (e) {
+        console.error('[PlayCH Itsuki Nakano]', e)
+        m.react('❌')
+        const msg = e?.response?.status ? `HTTP ${e.response.status} saat ambil audio` : (e.message || String(e))
+        m.reply(`
+╭━━━〔 ❌ 𝑬𝑹𝑹𝑶𝑹 𝑺𝑻𝑨𝑮𝑬 〕━━━⬣
+┃ 💔 Gagal memproses lagu.
+┃
+┃ 🧾 ${msg.slice(0, 200)}
+┃
+┃ 🔍 Coba judul lain / cek config.saluran.id
+╰━━━━━━━━━━━━━━━━━━⬣
+        `.trim())
+    }
 }
-exports.config = pluginConfig; exports.handler = handler;
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

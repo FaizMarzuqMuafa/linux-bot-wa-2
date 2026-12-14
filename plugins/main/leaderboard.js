@@ -1,11 +1,13 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
+const hsAsset = require('../../src/lib/assets')
+const { getDatabase } = require('../../src/lib/database')
+const config = require('../../config')
+const fs = require('fs')
+const path = require('path')
+
 const pluginConfig = {
     name: 'leaderboard',
     alias: [
-        'lb', 'top', 'leaderboard', 'ranking', 'rank', 'topglobal',
+        'lb', 'topl', 'leaderboard', 'ranking', 'rank', 'topglobal',
         'topbalance', 'topbal', 'topkoin', 'topcoin', 'topmoney',
         'toplimit', 'topexp', 'topxp', 'toplevel',
         'topenergi', 'topenergy'
@@ -34,7 +36,7 @@ function formatNumber(num) {
 const MEDALS = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟']
 
 async function handler(m, { sock }) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     const cmd = m.command.toLowerCase()
     const args = m.args || []
     
@@ -53,7 +55,7 @@ async function handler(m, { sock }) {
         else if (['energi', 'energy'].includes(argType)) type = 'energi'
     }
     
-    const dbData = _optionalChain([db, 'access', _ => _.data, 'optionalAccess', _2 => _2.users]) || _optionalChain([db, 'access', _3 => _3.getAllUsers, 'optionalCall', _4 => _4()]) || {}
+    const dbData = db.data?.users || db.getAllUsers?.() || {}
     const users = []
     
     for (const [jid, userData] of Object.entries(dbData)) {
@@ -63,9 +65,9 @@ async function handler(m, { sock }) {
         users.push({
             jid,
             koin: userData.koin || 0,
-            exp: _optionalChain([userData, 'access', _5 => _5.rpg, 'optionalAccess', _6 => _6.exp]) || userData.exp || 0,
+            exp: userData.rpg?.exp || userData.exp || 0,
             energi: userData.energi || 0,
-            level: _optionalChain([userData, 'access', _7 => _7.rpg, 'optionalAccess', _8 => _8.level]) || userData.level || 1,
+            level: userData.rpg?.level || userData.level || 1,
             name: userData.name || jid.split('@')[0]
         })
     }
@@ -91,7 +93,7 @@ async function handler(m, { sock }) {
         const overviewText = `🏆 *LEADERBOARD OVERVIEW* 🏆\n\n` +
             `_Pilih tombol di bawah untuk melihat ranking!_`
             try {
-                await sock.sendButton(m.chat, _fs2.default.readFileSync(_path2.default.join(process.cwd(), 'assets', 'images', 'ourin.jpg')), overviewText, m, {
+                await sock.sendButton(m.chat, (await hsAsset.buffer('images/nakano')), overviewText, m, {
                     buttons: [
                     {
                         name: 'quick_reply',
@@ -176,8 +178,7 @@ async function handler(m, { sock }) {
     await m.reply(text, { mentions })
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

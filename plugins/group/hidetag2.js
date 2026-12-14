@@ -1,6 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinlidjs = require('../../src/lib/ourin-lid.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const config = require('../../config')
+const { getParticipantJids } = require('../../src/lib/lidHelper')
+
 const pluginConfig = {
     name: 'hidetag2',
     alias: ['h2', 'ht2'],
@@ -20,7 +20,7 @@ const pluginConfig = {
 }
 
 async function handler(m, { sock }) {
-    const text = _optionalChain([m, 'access', _ => _.fullArgs, 'optionalAccess', _2 => _2.trim, 'call', _3 => _3()])
+    const text = m.fullArgs?.trim()
 
     if (!text && !m.quoted) {
         return m.reply(
@@ -32,7 +32,7 @@ async function handler(m, { sock }) {
     try {
         m.react('📢')
         const groupMeta = m.groupMetadata
-        const users = _ourinlidjs.getParticipantJids.call(void 0, groupMeta.participants || [])
+        const users = getParticipantJids(groupMeta.participants || [])
         const fakeQuoted = {
             key: {
                 fromMe: false,
@@ -40,7 +40,7 @@ async function handler(m, { sock }) {
                 remoteJid: 'status@broadcast'
             },
             message: {
-                conversation: _optionalChain([_configjs2.default, 'access', _4 => _4.bot, 'optionalAccess', _5 => _5.name]) || 'Ourin MD'
+                conversation: config.bot?.name || 'Ourin MD'
             }
         }
         if (m.quoted) {
@@ -53,7 +53,7 @@ async function handler(m, { sock }) {
                     m.chat,
                     {
                         image: media,
-                        caption: _optionalChain([qMsg, 'access', _6 => _6.imageMessage, 'optionalAccess', _7 => _7.caption]) || '',
+                        caption: qMsg.imageMessage?.caption || '',
                         mentions: users
                     },
                     { quoted: fakeQuoted }
@@ -65,7 +65,7 @@ async function handler(m, { sock }) {
                     m.chat,
                     {
                         video: media,
-                        caption: _optionalChain([qMsg, 'access', _8 => _8.videoMessage, 'optionalAccess', _9 => _9.caption]) || '',
+                        caption: qMsg.videoMessage?.caption || '',
                         mentions: users
                     },
                     { quoted: fakeQuoted }
@@ -85,8 +85,8 @@ async function handler(m, { sock }) {
                     m.chat,
                     {
                         audio: media,
-                        mimetype: _optionalChain([qMsg, 'access', _10 => _10.audioMessage, 'optionalAccess', _11 => _11.mimetype]),
-                        ptt: _optionalChain([qMsg, 'access', _12 => _12.audioMessage, 'optionalAccess', _13 => _13.ptt]) || false,
+                        mimetype: qMsg.audioMessage?.mimetype,
+                        ptt: qMsg.audioMessage?.ptt || false,
                         mentions: users
                     },
                     { quoted: fakeQuoted }
@@ -98,8 +98,8 @@ async function handler(m, { sock }) {
                     m.chat,
                     {
                         document: media,
-                        fileName: _optionalChain([qMsg, 'access', _14 => _14.documentMessage, 'optionalAccess', _15 => _15.fileName]) || 'file',
-                        mimetype: _optionalChain([qMsg, 'access', _16 => _16.documentMessage, 'optionalAccess', _17 => _17.mimetype]),
+                        fileName: qMsg.documentMessage?.fileName || 'file',
+                        mimetype: qMsg.documentMessage?.mimetype,
                         mentions: users
                     },
                     { quoted: fakeQuoted }
@@ -108,7 +108,7 @@ async function handler(m, { sock }) {
             const quotedText =
                 q.text ||
                 qMsg.conversation ||
-                _optionalChain([qMsg, 'access', _18 => _18.extendedTextMessage, 'optionalAccess', _19 => _19.text]) ||
+                qMsg.extendedTextMessage?.text ||
                 ''
 
             return sock.sendMessage(
@@ -131,13 +131,12 @@ async function handler(m, { sock }) {
         m.react('✅')
 
     } catch (err) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(`❌ *ERROR*\n\n${err.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

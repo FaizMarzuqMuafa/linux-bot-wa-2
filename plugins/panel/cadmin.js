@@ -1,12 +1,16 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj; } else { var newObj = {}; if (obj != null) { for (var key in obj) { if (Object.prototype.hasOwnProperty.call(obj, key)) { newObj[key] = obj[key]; } } } newObj.default = obj; return newObj; } } function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _crypto = require('crypto'); var _crypto2 = _interopRequireDefault(_crypto);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinlidjs = require('../../src/lib/ourin-lid.js');
-var _ourinrolescpaneljs = require('../../src/lib/ourin-roles-cpanel.js');
-var _ourintimejs = require('../../src/lib/ourin-time.js'); var timeHelper = _interopRequireWildcard(_ourintimejs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-const allCommands = _ourinrolescpaneljs.VALID_SERVERS.map((v) => `cadmin${v}`);
-const allAliases = _ourinrolescpaneljs.VALID_SERVERS.map((v) => `createadmin${v}`);
+const axios = require("axios");
+const crypto = require("crypto");
+const config = require("../../config");
+const { isLid, lidToJid } = require("../../src/lib/lidHelper");
+const {
+  hasFullAccess,
+  getUserRole,
+  VALID_SERVERS,
+} = require("../../src/lib/cpanelRoles");
+const timeHelper = require("../../src/lib/timeHelper");
+
+const allCommands = VALID_SERVERS.map((v) => `cadmin${v}`);
+const allAliases = VALID_SERVERS.map((v) => `createadmin${v}`);
 
 const pluginConfig = {
   name: allCommands,
@@ -26,7 +30,7 @@ const pluginConfig = {
 
 function cleanJid(jid) {
   if (!jid) return null;
-  if (_ourinlidjs.isLid.call(void 0, jid)) jid = _ourinlidjs.lidToJid.call(void 0, jid);
+  if (isLid(jid)) jid = lidToJid(jid);
   return jid.includes("@") ? jid : jid + "@s.whatsapp.net";
 }
 
@@ -57,8 +61,8 @@ function getServerConfig(pteroConfig, serverKey) {
 
 function validateConfig(serverConfig) {
   const missing = [];
-  if (!_optionalChain([serverConfig, 'optionalAccess', _ => _.domain])) missing.push("domain");
-  if (!_optionalChain([serverConfig, 'optionalAccess', _2 => _2.apikey])) missing.push("apikey (PTLA)");
+  if (!serverConfig?.domain) missing.push("domain");
+  if (!serverConfig?.apikey) missing.push("apikey (PTLA)");
   return missing;
 }
 
@@ -66,19 +70,19 @@ function getAvailableServers(pteroConfig) {
   const available = [];
   for (let i = 1; i <= 5; i++) {
     const cfg = pteroConfig[`server${i}`];
-    if (_optionalChain([cfg, 'optionalAccess', _3 => _3.domain]) && _optionalChain([cfg, 'optionalAccess', _4 => _4.apikey])) available.push(`v${i}`);
+    if (cfg?.domain && cfg?.apikey) available.push(`v${i}`);
   }
   return available;
 }
 
 async function handler(m, { sock }) {
-  const pteroConfig = _configjs2.default.pterodactyl;
+  const pteroConfig = config.pterodactyl;
 
   const { server: serverVersion, serverKey } = parseServerVersion(m.command);
   const serverLabel = serverVersion.toUpperCase();
 
-  if (!_ourinrolescpaneljs.hasFullAccess.call(void 0, m.sender, serverVersion, m.isOwner)) {
-    const userRole = _ourinrolescpaneljs.getUserRole.call(void 0, m.sender, serverVersion);
+  if (!hasFullAccess(m.sender, serverVersion, m.isOwner)) {
+    const userRole = getUserRole(m.sender, serverVersion);
     return m.reply(
       `❌ *ᴀᴋsᴇs ᴅɪᴛᴏʟᴀᴋ*\n\n` +
         `> Kamu tidak punya akses ke *${serverLabel}*\n` +
@@ -103,12 +107,12 @@ async function handler(m, { sock }) {
 
   let targetUser = null;
   let username = null;
-  const args = _optionalChain([m, 'access', _5 => _5.text, 'optionalAccess', _6 => _6.trim, 'call', _7 => _7()]) || "";
+  const args = m.text?.trim() || "";
 
   if (args.includes(",")) {
     const parts = args.split(",");
-    username = _optionalChain([parts, 'access', _8 => _8[0], 'optionalAccess', _9 => _9.trim, 'call', _10 => _10(), 'access', _11 => _11.toLowerCase, 'call', _12 => _12()]);
-    let nomor = _optionalChain([parts, 'access', _13 => _13[1], 'optionalAccess', _14 => _14.trim, 'call', _15 => _15(), 'access', _16 => _16.replace, 'call', _17 => _17(/[^0-9]/g, "")]);
+    username = parts[0]?.trim().toLowerCase();
+    let nomor = parts[1]?.trim().replace(/[^0-9]/g, "");
     if (nomor) targetUser = nomor + "@s.whatsapp.net";
   } else if (args) {
     username = args.trim().toLowerCase();
@@ -132,9 +136,9 @@ async function handler(m, { sock }) {
   }
 
   if (!targetUser) {
-    if (_optionalChain([m, 'access', _18 => _18.quoted, 'optionalAccess', _19 => _19.sender])) {
+    if (m.quoted?.sender) {
       targetUser = cleanJid(m.quoted.sender);
-    } else if (_optionalChain([m, 'access', _20 => _20.mentionedJid, 'optionalAccess', _21 => _21.length]) > 0) {
+    } else if (m.mentionedJid?.length > 0) {
       targetUser = cleanJid(m.mentionedJid[0]);
     } else {
       targetUser = cleanJid(m.sender);
@@ -147,7 +151,7 @@ async function handler(m, { sock }) {
 
   try {
     const [onWa] = await sock.onWhatsApp(targetUser.split("@")[0]);
-    if (!_optionalChain([onWa, 'optionalAccess', _22 => _22.exists])) {
+    if (!onWa?.exists) {
       return m.reply(
         `❌ Nomor \`${targetUser.split("@")[0]}\` tidak terdaftar di WhatsApp!`,
       );
@@ -156,14 +160,14 @@ async function handler(m, { sock }) {
 
   const email = `${username}@gmail.com`;
   const name = capitalize(username) + " Admin";
-  const password = username + _crypto2.default.randomBytes(3).toString("hex");
+  const password = username + crypto.randomBytes(3).toString("hex");
 
   await m.reply(
     `🛠️ *ᴍᴇᴍʙᴜᴀᴛ ᴀᴅᴍɪɴ ᴘᴀɴᴇʟ...*\n\n> Server: *${serverLabel}*\n> Username: \`${username}\`\n> Target: \`${targetUser.split("@")[0]}\``,
   );
 
   try {
-    const userRes = await _axios2.default.post(
+    const userRes = await axios.post(
       `${serverConfig.domain}/api/application/users`,
       {
         email,
@@ -178,7 +182,7 @@ async function handler(m, { sock }) {
         headers: {
           Authorization: `Bearer ${serverConfig.apikey}`,
           "Content-Type": "application/json",
-          Accept: "Application/vnd.pterodactyl.v1+json",
+          Accept: "application/json",
         },
       },
     );
@@ -206,12 +210,12 @@ async function handler(m, { sock }) {
       );
     }
   } catch (err) {
-    return m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+    const errMsg = err?.response?.data?.errors?.[0]?.detail || err.message;
+    return m.reply(`❌ *ɢᴀɢᴀʟ ᴍᴇᴍʙᴜᴀᴛ ᴀᴅᴍɪɴ*\n\n> ${errMsg}`);
   }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = {
+  config: pluginConfig,
+  handler,
+};

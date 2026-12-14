@@ -1,176 +1,507 @@
+/**
+ * amprem — Alight Motion Premium Generator
+ * Port dari plugin ESM ke CommonJS + nakano
+ * Style: Itsuki 🌸
+ * 
+ * Command:
+ *   .amprem-send <email>                       → kirim link verifikasi ke email
+ *   .amprem-verif <email> | <link>             → verifikasi + auto premium
+ */
+
 const axios = require('axios');
-
-const BASE_URL = 'https://am.zervida.my.id';
-const API_LINK = `${BASE_URL}/api/amprem/link`;
-const API_CLAIM = `${BASE_URL}/api/amprem/claim`;
-const TIMEOUT_MS = 5 * 60 * 1000;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const LINK_RE = /^https?:\/\/alight-creative\.firebaseapp\.com\/\S+$/i;
-
-if (!global.ampremState) global.ampremState = {};
-
-const react = async (sock, m, emoji) => {
-  try {
-    await sock.sendMessage(m.chat, { react: { text: emoji, key: m.key } });
-  } catch {}
-};
-
-const send = (sock, m, text) => m.reply(text);
-
-function cancelState(userId) {
-  if (global.ampremState[userId]?.timer) {
-    clearTimeout(global.ampremState[userId].timer);
-  }
-  delete global.ampremState[userId];
-}
-
-function waitForLink(sock, m, email) {
-  const userId = m.sender;
-  cancelState(userId);
-  const timer = setTimeout(() => {
-    if (global.ampremState[userId]?.timer !== timer) return;
-    delete global.ampremState[userId];
-    send(sock, m, '⌛ Proses Alight Motion dibatalkan otomatis (timeout 5 menit).').catch(() => null);
-  }, TIMEOUT_MS);
-  if (timer.unref) timer.unref();
-  global.ampremState[userId] = { email, timer };
-}
-
-async function claim(sock, m, email, link) {
-  await send(sock, m, '⏳ *Memverifikasi & klaim Alight Motion Premium...*');
-  try {
-    const { data = {} } = await axios.post(
-      API_CLAIM,
-      { email, link },
-      {
-        headers: { 'Content-Type': 'application/json' },
-        timeout: 60000,
-      }
-    );
-    if (data.status === 'premium' || data.success) {
-      await send(
-        sock,
-        m,
-        `🎉 *ALIGHT MOTION PREMIUM AKTIF!*\n\n` +
-          `📧 *Email:* \`${email}\`\n` +
-          `💎 *Status:* PREMIUM\n\n` +
-          `📱 Silakan buka aplikasi Alight Motion di HP kamu!`
-      );
-      return react(sock, m, '✅');
-    }
-    await send(sock, m, `⚠️ *Klaim belum berhasil.*\n\nError: ${data.error || data.message || 'Coba lagi nanti'}`);
-    return react(sock, m, '❌');
-  } catch (err) {
-    const errMsg = err.response?.data?.error || err.response?.data?.message || err.message || 'Coba lagi nanti';
-    await send(sock, m, `❌ *Gagal klaim:* ${errMsg}`);
-    return react(sock, m, '❌');
-  }
-}
+const crypto = require('crypto');
 
 const pluginConfig = {
-  name: 'amprem',
-  alias: ['alightprem', 'batalkan'],
-  category: 'tools',
-  description: 'Klaim akun Alight Motion Premium via Email / Magic Link',
-  usage: '.amprem <email> [link] atau .batalkan',
-  example: '.amprem user@gmail.com',
-  isOwner: false,
-  isPremium: false, // Diperiksa di dalam handler agar .batalkan bisa diakses semua user yang memulai
-  isGroup: false,
-  isPrivate: false,
-  cooldown: 5,
-  limit: 1,
-  isEnabled: true,
+    name: 'amprem',
+    alias: ['amprem-send', 'amprem-verif', 'alightprem', 'ampremium'],
+    category: 'tools',
+    description: 'Alight Motion Premium Generator (custom order ID)',
+    usage: '.amprem-send <email>  |  .amprem-verif <email> | <link>',
+    example: '.amprem-send test@gmail.com',
+    isOwner: false,
+    isPremium: true,
+    isGroup: false,
+    isPrivate: false,
+    cooldown: 15,
+    energi: 0,
+    isEnabled: true
 };
 
-async function handler(m, context) {
-  const { sock, text, command, prefix } = context;
-  const userId = m.sender;
-  const p = prefix || '.';
-  const cmd = (command || '').toLowerCase();
-  const body = (m.text || text || '').trim();
+// ====== CONFIG ======
+const cfg = {
+    key: 'AIzaSyDtG1AU22ErnQD60AzBAcaknySiz9_CEq0',
+    idt: 'https://www.googleapis.com/identitytoolkit/v3/relyingparty',
+    stk: 'https://securetoken.googleapis.com/v1/token',
+    vfy: 'https://us-central1-alight-creative.cloudfunctions.net/verifyPurchase'
+};
 
-  // Command: .batalkan
-  if (cmd === 'batalkan') {
-    if (!global.ampremState[userId]) {
-      return m.reply('⚠️ Tidak ada proses Alight Motion yang sedang berjalan.');
-    }
-    cancelState(userId);
-    await react(sock, m, '🛑');
-    return m.reply(`✅ Proses Alight Motion dibatalkan.\nKetik \`${p}amprem email@kamu.com\` untuk memulai kembali.`);
-  }
+// ====== HELPERS ======
+const dip = () => [
+    crypto.randomInt(1, 255),
+    crypto.randomInt(0, 255),
+    crypto.randomInt(0, 255),
+    crypto.randomInt(1, 255)
+].join('.');
 
-  // Cek izin premium untuk memulai .amprem
-  if (!m.isOwner && !m.isPremium) {
-    return m.reply('⚠️ Fitur *Alight Motion Premium* khusus untuk Owner dan User Premium.');
-  }
+const sp = (h) => ({
+    ...h,
+    'x-forwarded-for': dip(),
+    'x-real-ip': dip(),
+    'client-ip': dip(),
+    'x-client-ip': dip(),
+    'x-originating-ip': dip(),
+    'x-cluster-client-ip': dip()
+});
 
-  const parts = body.split(/\s+/).filter(Boolean);
-  const email = parts.find((v) => EMAIL_RE.test(v));
-  const link = parts.find((v) => LINK_RE.test(v));
+const h1 = {
+    'content-type': 'application/json',
+    'x-android-package': 'com.alightcreative.motion',
+    'x-android-cert': 'ECA6BF91B8715A6F810ED0BBFC65B6CD578F52A8',
+    'user-agent': 'dalvik/2.1.0 (linux; u; android 15; 23127pn0cc build/bp1a.250505.005)'
+};
 
-  if (!email && !global.ampremState[userId]) {
-    return m.reply(
-      `🚀 *ALIGHT MOTION PREMIUM*\n\n` +
-        `Masukkan email kamu bersamaan dengan command:\n` +
-        `> \`${p}amprem emailkamu@gmail.com\`\n\n` +
-        `Atau jika sudah punya link login:\n` +
-        `> \`${p}amprem emailkamu@gmail.com https://alight-creative.firebaseapp.com/...\``
-    );
-  }
+const h2 = {
+    'content-type': 'application/json; charset=utf-8',
+    'user-agent': 'okhttp/3.12.1',
+    'accept-encoding': 'gzip'
+};
 
-  // Jika input mengandung link langsung
-  if (link && (email || global.ampremState[userId]?.email)) {
-    const targetEmail = email || global.ampremState[userId].email;
-    cancelState(userId);
-    return claim(sock, m, targetEmail, link);
-  }
+const bad = (e) => {
+    const d = e.response?.data;
+    return d ? (typeof d === 'object' ? JSON.stringify(d) : String(d)) : e.message;
+};
 
-  if (email) {
-    await react(sock, m, '⏳');
+// ====== CORE FUNCTIONS ======
+async function link(email) {
+    const c1 = { identifier: email, continueUri: 'http://localhost' };
+    const c2 = {
+        requestType: 6,
+        email: email,
+        androidInstallApp: true,
+        canHandleCodeInApp: true,
+        continueUrl: 'https://alightcreative.com?ui_sid=0366624874&ui_sd=0',
+        iosBundleId: 'com.alightcreative.motion',
+        androidPackageName: 'com.alightcreative.motion',
+        androidMinimumVersion: '585',
+        clientType: 'CLIENT_TYPE_ANDROID'
+    };
     try {
-      const { data } = await axios.post(
-        API_LINK,
-        { email },
-        {
-          headers: { 'Content-Type': 'application/json' },
-          timeout: 30000,
+        await axios.post(`${cfg.idt}/createAuthUri?key=${cfg.key}`, c1, {
+            headers: sp(h1),
+            timeout: 15000
+        });
+        const r = await axios.post(`${cfg.idt}/getOobConfirmationCode?key=${cfg.key}`, c2, {
+            headers: sp(h1),
+            timeout: 15000
+        });
+        return { ok: true, r: r.data };
+    } catch (e) {
+        return { ok: false, why: bad(e) };
+    }
+}
+
+function code(raw) {
+    if (!raw) return null;
+    let s = String(raw).replace(/&/g, '&');
+    try { s = decodeURIComponent(s); } catch {}
+
+    try {
+        const u = new URL(s);
+        let c = u.searchParams.get('oobCode');
+        if (!c) {
+            const n = u.searchParams.get('link') || u.searchParams.get('q') || u.searchParams.get('url');
+            if (n) {
+                try { c = new URL(n).searchParams.get('oobCode'); } catch {}
+            }
         }
-      );
-      if (data?.status === 'premium') {
-        cancelState(userId);
-        await react(sock, m, '✅');
-        return m.reply('🎉 *Akun Alight Motion ini sudah Premium!*');
-      }
-    } catch (err) {
-      cancelState(userId);
-      await react(sock, m, '❌');
-      const msg = err.response?.data?.error || err.response?.data?.message || err.message || 'Gagal mengirim link.';
-      return m.reply(`❌ *Gagal kirim link:* ${msg}`);
+        if (c) return c.replace(/[^a-zA-Z0-9_-]/g, '');
+    } catch {}
+
+    const m = s.match(/oobCode=([a-zA-Z0-9_-]+)/i);
+    if (m) return m[1];
+
+    const t = raw.trim();
+    if (/^[a-zA-Z0-9_-]{10,}$/.test(t) && !t.includes('://')) return t;
+    return null;
+}
+
+async function auth(email, raw) {
+    const c = code(raw);
+    if (!c) return { ok: false, why: 'Code tidak ditemukan' };
+    try {
+        const a = await axios.post(`${cfg.idt}/emailLinkSignin?key=${cfg.key}`, {
+            email: email,
+            oobCode: c,
+            clientType: 'CLIENT_TYPE_ANDROID'
+        }, { headers: sp(h1), timeout: 15000 });
+
+        let u = null;
+        try {
+            const b = await axios.post(`${cfg.idt}/getAccountInfo?key=${cfg.key}`, {
+                idToken: a.data.idToken
+            }, { headers: sp(h1), timeout: 15000 });
+            u = b.data?.users?.[0] || null;
+        } catch {}
+
+        return {
+            ok: true,
+            email: email,
+            id: a.data.idToken,
+            ref: a.data.refreshToken,
+            uid: a.data.localId,
+            baru: !!a.data.isNewUser,
+            user: u
+        };
+    } catch (e) {
+        return { ok: false, why: bad(e) };
+    }
+}
+
+async function pro(id) {
+    const o = 'neo-' + crypto.randomBytes(6).toString('hex');
+    const b = {
+        data: {
+            productId: 'am.full.sub.annual.19q4',
+            token: '',
+            skuType: 'subs',
+            orderId: o
+        }
+    };
+    const h = {
+        ...h2,
+        authorization: 'Bearer ' + id,
+        'firebase-instance-id-token': ''
+    };
+    try {
+        const r = await axios.post(cfg.vfy, b, {
+            headers: sp(h),
+            timeout: 20000
+        });
+        return { ok: true, order: o, r: r.data };
+    } catch (e) {
+        return { ok: false, why: bad(e) };
+    }
+}
+
+async function re(ref) {
+    try {
+        const r = await axios.post(`${cfg.stk}?key=${cfg.key}`, {
+            grant_type: 'refresh_token',
+            refresh_token: ref
+        }, { timeout: 15000 });
+        return { ok: true, id: r.data.id_token, ref: r.data.refresh_token };
+    } catch (e) {
+        return { ok: false, why: bad(e) };
+    }
+}
+
+// ====== SESSION STORE ======
+const sessions = new Map();
+
+// ====== MAIN HANDLER ======
+async function handler(m, { sock, config: botConfig, db, text = '', command }) {
+    // ===== Ambil raw text dari multi-source =====
+    let rawText = '';
+    const trySources = [m?.fullArgs, text, m?.text, m?.body];
+    for (const src of trySources) {
+        if (typeof src === 'string' && src.trim().length > 0) {
+            rawText = src.trim();
+            break;
+        }
     }
 
-    waitForLink(sock, m, email);
-    await react(sock, m, '📩');
-    return m.reply(
-      `📩 *Magic link telah dikirim ke:* \`${email}\`\n\n` +
-        `1. Cek Inbox / Spam email kamu.\n` +
-        `2. Salin tautan *"Sign in to Alight Creative"*.\n` +
-        `3. Kirim link tersebut ke sini dalam waktu 5 menit.\n\n` +
-        `Untuk membatalkan, ketik: \`${p}batalkan\``
-    );
-  }
+    const prefix = botConfig?.command?.prefix || '.';
+    const cmdNames = ['amprem-send', 'amprem-verif', 'alightprem', 'ampremium', 'amprem'];
+    while (rawText.startsWith(prefix)) rawText = rawText.slice(prefix.length).trim();
+    const firstTok = rawText.split(/\s+/)[0]?.toLowerCase();
+    if (cmdNames.includes(firstTok)) {
+        rawText = rawText.slice(firstTok.length).trim();
+    }
 
-  // Jika user mengirimkan link magic link yang sedang dinanti
-  const state = global.ampremState[userId];
-  if (state && LINK_RE.test(body)) {
-    clearTimeout(state.timer);
-    const targetEmail = state.email;
-    delete global.ampremState[userId];
-    return claim(sock, m, targetEmail, body);
-  }
+    const sender = m.sender;
+    const botName = botConfig?.bot?.name || 'Itsuki';
+
+    // ===== No text — tampilkan help =====
+    if (!rawText) {
+        const helpText =
+`🌸 *ᴀʟɪɢʜᴛ ᴍᴏᴛɪᴏɴ ᴘʀᴇᴍɪᴜᴍ* 🌸
+
+Hai hai~ *${m.pushName || 'Kak'}* 🪸
+Aku bisa bantu kamu dapetin *Alight Motion Premium* langsung dari email kamu lho~ ✨
+
+╭┈┈⬡「 📋 *ᴄᴀʀᴀ ᴘᴀᴋᴀɪ* 」
+┃ \`◦\` 1️⃣ Kirim link verifikasi ke email
+┃     \`${prefix}amprem-send email@kamu.com\`
+┃
+┃ \`◦\` 2️⃣ Cek inbox/spam, copy link verifikasi
+┃
+┃ \`◦\` 3️⃣ Verifikasi & auto premium
+┃     \`${prefix}amprem-verif email@kamu.com | <link>\`
+╰┈┈┈┈┈┈┈┈⬡
+
+╭┈┈⬡「 ✨ *ᴋᴇᴛᴇʀᴀɴɢᴀɴ* 」
+┃ \`◦\` Order ID custom otomatis (\`neo-xxxxxx\`)
+┃ \`◦\` Akun langsung aktif di app
+┃ \`◦\` Support Android & iOS
+┃ \`◦\` Cek folder spam kalau gak nemu email
+╰┈┈┈┈┈┈┈┈⬡
+
+> Ketik command di atas buat mulai ya~ 🌸
+> ~ *${botName}* ✨`;
+        return m.reply(helpText);
+    }
+
+    // ===== Format: ada "|" → verif =====
+    if (rawText.includes('|')) {
+        const parts = rawText.split('|').map(p => p.trim());
+        const em = parts[0];
+        const linkUrl = parts[1];
+
+        if (!em || !linkUrl) {
+            return m.reply(
+`⚠️ *ꜰᴏʀᴍᴀᴛ ᴋᴜʀᴀɴɢ ᴛᴇᴘᴀᴛ* 🌸
+
+Gunakan format:
+\`${prefix}amprem-verif email@kamu.com | <link_verifikasi>\`
+
+Contoh:
+\`${prefix}amprem-verif test@gmail.com | https://alight-creative.firebaseapp.com/__/auth/action?oobCode=xxx\``
+            );
+        }
+
+        if (!sessions.has(sender)) sessions.set(sender, {});
+        const session = sessions.get(sender);
+        session.email = em;
+
+        await m.reply(
+`⏳ *ᴠᴇʀɪꜰɪᴋᴀꜱɪ ᴅᴀɴ ᴘʀᴏᴍᴏᴛᴇ...* 🪸
+
+╭┈┈⬡「 📧 *ᴇᴍᴀɪʟ* 」
+┃ \`◦\` \`${em}\`
+╰┈┈┈┈┈┈┈┈⬡
+
+> Sabar sebentar ya~ aku lagi proses nih ✨`
+        );
+
+        const v = await auth(em, linkUrl);
+        if (!v.ok) {
+            return m.reply(
+`❌ *ɢᴀɢᴀʟ ᴠᴇʀɪꜰɪᴋᴀꜱɪ* 🌸
+
+╭┈┈⬡「 ⚠️ *ᴋᴇᴛᴇʀᴀɴɢᴀɴ* 」
+┃ ${v.why}
+╰┈┈┈┈┈┈┈┈⬡
+
+> Coba cek ulang link verifikasinya ya kak~ 🪸`
+            );
+        }
+
+        await m.reply(
+`✅ *ʟᴏɢɪɴ ʙᴇʀʜᴀꜱɪʟ* ✨
+
+╭┈┈⬡「 👤 *ɪɴꜰᴏ ᴀᴋᴜɴ* 」
+┃ \`◦\` 📧 Email : \`${v.email}\`
+┃ \`◦\` 🆕 Baru  : *${v.baru ? 'Ya' : 'Tidak'}*
+╰┈┈┈┈┈┈┈┈⬡
+
+⏳ *Mempromosikan akun...* 🌸`
+        );
+
+        const q = await pro(v.id);
+        if (q.ok) {
+            const sessionData = sessions.get(sender) || {};
+            sessionData.email = em;
+            sessionData.id = v.id;
+            sessionData.ref = v.ref;
+            sessionData.uid = v.uid;
+            sessionData.pro = true;
+            sessions.set(sender, sessionData);
+
+            return m.reply(
+`🎉 *ᴘʀᴇᴍɪᴜᴍ ꜱᴜᴄᴄᴇꜱꜱ* 🎉
+
+╭┈┈⬡「 ✅ *ᴅᴇᴛᴀɪʟ* 」
+┃ \`◦\` 📧 Email   : \`${em}\`
+┃ \`◦\` 🆔 Order   : \`${q.order}\`
+┃ \`◦\` 📅 Status  : *Active*
+╰┈┈┈┈┈┈┈┈⬡
+
+✨ Akun Alight Motion kamu udah premium!
+> Login di app pake email di atas ya kak~ 🪸
+
+~ *${botName}* 🌸`
+            );
+        } else {
+            return m.reply(
+`❌ *ɢᴀɢᴀʟ ᴘʀᴏᴍᴏᴛᴇ* 🌸
+
+╭┈┈⬡「 ⚠️ *ᴋᴇᴛᴇʀᴀɴɢᴀɴ* 」
+┃ ${q.why}
+╰┈┈┈┈┈┈┈┈⬡
+
+> Coba ulangi dari awal ya kak~ 🪸`
+            );
+        }
+    }
+
+    // ===== Deteksi email atau link =====
+    const isEmail = /@/.test(rawText) && !/http/i.test(rawText);
+    const isLink = /http|oobCode/i.test(rawText);
+
+    if (isEmail || command === 'amprem-send') {
+        const em = rawText.trim();
+
+        if (!/@/.test(em)) {
+            return m.reply(
+`⚠️ *ᴇᴍᴀɪʟ ᴛɪᴅᴀᴋ ᴠᴀʟɪᴅ* 🌸
+
+\`${em}\` bukan email yang valid kak~
+Contoh: \`${prefix}amprem-send test@gmail.com\``
+            );
+        }
+
+        await m.reply(
+`⏳ *ᴍᴇɴɢɪʀɪᴍ ʟɪɴᴋ ᴠᴇʀɪꜰɪᴋᴀꜱɪ...* 🪸
+
+╭┈┈⬡「 📧 *ᴛᴜᴊᴜᴀɴ* 」
+┃ \`◦\` \`${em}\`
+╰┈┈┈┈┈┈┈┈⬡
+
+> Sabar ya~ ✨`
+        );
+
+        const r = await link(em);
+        if (r.ok) {
+            if (!sessions.has(sender)) sessions.set(sender, {});
+            const session = sessions.get(sender);
+            session.email = em;
+
+            return m.reply(
+`✅ *ʟɪɴᴋ ᴛᴇʀᴋɪʀɪᴍ* ✨
+
+╭┈┈⬡「 📬 *ɪɴꜰᴏ* 」
+┃ \`◦\` 📧 Email : \`${em}\`
+┃ \`◦\` 📂 Cek   : Inbox / Spam
+╰┈┈┈┈┈┈┈┈⬡
+
+*Langkah selanjutnya:*
+\`◦\` 1️⃣ Buka email, cari dari *Alight Motion*
+\`◦\` 2️⃣ Copy link verifikasi (bukan kode)
+\`◦\` 3️⃣ Kirim ke bot:
+   \`${prefix}amprem-verif ${em} | <link>\`
+
+> Jangan sampai link-nya expired ya kak~ biasanya cuma valid beberapa menit 🪸
+
+~ *${botName}* 🌸`
+            );
+        } else {
+            return m.reply(
+`❌ *ɢᴀɢᴀʟ ᴋɪʀɪᴍ ʟɪɴᴋ* 🌸
+
+╭┈┈⬡「 ⚠️ *ᴋᴇᴛᴇʀᴀɴɢᴀɴ* 」
+┃ ${r.why}
+╰┈┈┈┈┈┈┈┈⬡
+
+> Cek ulang emailnya ya kak~ atau coba lagi beberapa saat 🪸`
+            );
+        }
+    }
+
+    if (isLink) {
+        const session = sessions.get(sender);
+        let em = session?.email || null;
+
+        if (!em) {
+            return m.reply(
+`⚠️ *ᴇᴍᴀɪʟ ʙᴇʟᴜᴍ ᴅɪsᴇᴛ* 🌸
+
+Kamu belum kirim email ke aku nih~
+Gunakan format:
+\`${prefix}amprem-verif email@kamu.com | <link>\`
+
+Atau mulai dari awal:
+\`${prefix}amprem-send email@kamu.com\``
+            );
+        }
+
+        await m.reply(
+`⏳ *ᴠᴇʀɪꜰɪᴋᴀꜱɪ...* 🪸
+
+╭┈┈⬡「 📧 *ᴇᴍᴀɪʟ* 」
+┃ \`◦\` \`${em}\`
+╰┈┈┈┈┈┈┈┈⬡`
+        );
+
+        const v = await auth(em, rawText);
+        if (!v.ok) {
+            return m.reply(
+`❌ *ɢᴀɢᴀʟ ᴠᴇʀɪꜰɪᴋᴀꜱɪ* 🌸
+
+╭┈┈⬡「 ⚠️ *ᴋᴇᴛᴇʀᴀɴɢᴀɴ* 」
+┃ ${v.why}
+╰┈┈┈┈┈┈┈┈⬡`
+            );
+        }
+
+        await m.reply(
+`✅ *ʟᴏɢɪɴ ʙᴇʀʜᴀꜱɪʟ* ✨
+
+╭┈┈⬡「 👤 *ɪɴꜰᴏ* 」
+┃ \`◦\` 📧 Email : \`${v.email}\`
+┃ \`◦\` 🆕 Baru  : *${v.baru ? 'Ya' : 'Tidak'}*
+╰┈┈┈┈┈┈┈┈⬡
+
+⏳ *Mempromosikan akun...* 🌸`
+        );
+
+        const q = await pro(v.id);
+        if (q.ok) {
+            const sessionData = sessions.get(sender) || {};
+            sessionData.email = em;
+            sessionData.id = v.id;
+            sessionData.ref = v.ref;
+            sessionData.uid = v.uid;
+            sessionData.pro = true;
+            sessions.set(sender, sessionData);
+
+            return m.reply(
+`🎉 *ᴘʀᴇᴍɪᴜᴍ ꜱᴜᴄᴄᴇꜱꜱ* 🎉
+
+╭┈┈⬡「 ✅ *ᴅᴇᴛᴀɪʟ* 」
+┃ \`◦\` 📧 Email   : \`${em}\`
+┃ \`◦\` 🆔 Order   : \`${q.order}\`
+┃ \`◦\` 📅 Status  : *Active*
+╰┈┈┈┈┈┈┈┈⬡
+
+✨ Akun Alight Motion kamu udah premium!
+> Login di app pake email di atas ya kak~ 🪸
+
+~ *${botName}* 🌸`
+            );
+        } else {
+            return m.reply(
+`❌ *ɢᴀɢᴀʟ ᴘʀᴏᴍᴏᴛᴇ* 🌸
+
+╭┈┈⬡「 ⚠️ *ᴋᴇᴛᴇʀᴀɴɢᴀɴ* 」
+┃ ${q.why}
+╰┈┈┈┈┈┈┈┈⬡`
+            );
+        }
+    }
+
+    return m.reply(
+`⚠️ *ꜰᴏʀᴍᴀᴛ ᴛɪᴅᴀᴋ ᴠᴀʟɪᴅ* 🌸
+
+╭┈┈⬡「 📋 *ᴄᴀʀᴀ ᴘᴀᴋᴀɪ* 」
+┃ \`◦\` 1️⃣ \`${prefix}amprem-send email@kamu.com\`
+┃ \`◦\` 2️⃣ \`${prefix}amprem-verif email@kamu.com | <link>\`
+╰┈┈┈┈┈┈┈┈⬡
+
+> Ketik \`${prefix}amprem\` buat liat panduan lengkap ya~ 🪸`
+    );
 }
 
 module.exports = {
-  config: pluginConfig,
-  handler,
+    config: pluginConfig,
+    handler
 };

@@ -1,61 +1,82 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-
 const pluginConfig = {
     name: 'antiswgc',
-    alias: ['antiswgroup', 'antiswmentiongc', 'antiswtaggc'],
+    alias: ['antistatusgc', 'antigroupstatus'],
     category: 'group',
-    description: 'Deteksi tipe SW group mention atau status mention yang masuk ke grup',
+    description: 'Hapus otomatis story/status grup dari member non-admin',
     usage: '.antiswgc <on/off>',
     example: '.antiswgc on',
     isOwner: false,
     isPremium: false,
     isGroup: true,
     isPrivate: false,
-    isAdmin: true,
-    isBotAdmin: true,
     cooldown: 3,
     energi: 0,
-    isEnabled: true
+    isEnabled: true,
+    isAdmin: true,
+    isBotAdmin: true
 }
 
-async function handler(m, { db }) {
-    const action = _optionalChain([(m.args || []), 'access', _ => _[0], 'optionalAccess', _2 => _2.toLowerCase, 'call', _3 => _3()])
-    const group = db.getGroup(m.chat) || {}
+async function handler(m, { sock, db }) {
+    const action = (m.args || [])[0]?.toLowerCase()
+    const arg = (m.args || [])[1]?.toLowerCase()
+    const groupId = m.chat
+    const group = db.getGroup(groupId) || {}
+    const save = (data) => db.setGroup(groupId, { ...group, ...data })
+
+    const on = group.antiswgc === 'on'
+    const warnOn = group.antiswgcWarn === 'on'
+    const limit = group.antiswgcLimit || 3
 
     if (!action) {
-        const status = group.antiswgc || 'off'
-        await m.reply(
-            `📡 *ᴀɴᴛɪsᴡɢᴄ*\n\n` +
-            `> Status: *${status === 'on' ? '✅ Aktif' : '❌ Nonaktif'}*\n\n` +
-            `> Fitur ini mendeteksi tipe SW group mention seperti:\n` +
-            `> • groupStatusMentionMessage\n` +
-            `> • groupMentionedMessage\n` +
-            `> • statusMentionMessage\n` +
-            `> • contextInfo.groupMentions\n\n` +
-            `> \`${m.prefix}antiswgc on\`\n` +
-            `> \`${m.prefix}antiswgc off\``
+        return m.reply(
+            `📢 *ᴀɴᴛɪsᴡɢᴄ sᴇᴛᴛɪɴɢs*\n\n` +
+            `> Status: *${on ? '✅ Aktif' : '❌ Nonaktif'}*\n` +
+            `> Warn: *${warnOn ? '✅ Aktif' : '❌ Nonaktif'}*\n` +
+            `> Limit: *${limit}x* lalu kick\n\n` +
+            `\`\`\`━━━ ᴘɪʟɪʜᴀɴ ━━━\`\`\`\n` +
+            `> \`${m.prefix}antiswgc on/off\`\n` +
+            `> \`${m.prefix}antiswgc warn on/off\`\n` +
+            `> \`${m.prefix}antiswgc limit <1-10>\`\n` +
+            `> \`${m.prefix}antiswgc reset\` → hapus semua warn`
         )
-        return
     }
 
-    if (action === 'on') {
-        db.setGroup(m.chat, { ...group, antiswgc: 'on' })
-        await m.reply('✅ *AntiSWGC aktif*\n\n> Tipe SW group mention akan dihapus otomatis.')
-        return
+    if (action === 'on' || action === 'off') {
+        save({ antiswgc: action })
+        return m.reply(
+            action === 'on'
+                ? `✅ *ᴀɴᴛɪsᴡɢᴄ ᴀᴋᴛɪꜰ*\n\n> Story grup dari member akan dihapus otomatis.\n> Admin & owner dikecualikan.`
+                : `❌ *ᴀɴᴛɪsᴡɢᴄ ɴᴏɴᴀᴋᴛɪꜰ*\n\n> Berhasil dinonaktifkan.`
+        )
     }
 
-    if (action === 'off') {
-        db.setGroup(m.chat, { ...group, antiswgc: 'off' })
-        await m.reply('❌ *AntiSWGC nonaktif*')
-        return
+    if (action === 'warn') {
+        if (arg !== 'on' && arg !== 'off') {
+            return m.reply(`❌ Gunakan: \`${m.prefix}antiswgc warn on/off\``)
+        }
+        save({ antiswgcWarn: arg })
+        return m.reply(
+            arg === 'on'
+                ? `✅ *ᴡᴀʀɴ ᴀɴᴛɪsᴡɢᴄ ᴀᴋᴛɪꜰ*\n\n> Member kena warn tiap posting story.\n> Mencapai *${limit}x* → di-kick.`
+                : `❌ *ᴡᴀʀɴ ᴀɴᴛɪsᴡɢᴄ ɴᴏɴᴀᴋᴛɪꜰ*\n\n> Story tetap dihapus, tanpa warn/kick.`
+        )
     }
 
-    await m.reply('❌ Gunakan: on atau off')
+    if (action === 'limit') {
+        const n = parseInt(arg)
+        if (!n || n < 1 || n > 10) {
+            return m.reply(`❌ Limit harus angka 1-10.\n> Contoh: \`${m.prefix}antiswgc limit 3\``)
+        }
+        save({ antiswgcLimit: n })
+        return m.reply(`✅ Limit warn diubah ke *${n}x*.`)
+    }
+
+    if (action === 'reset') {
+        save({ antiswgcWarns: {} })
+        return m.reply(`✅ Semua warn antiswgc di grup ini sudah direset.`)
+    }
+
+    return m.reply(`❌ *ᴘɪʟɪʜᴀɴ ᴛɪᴅᴀᴋ ᴠᴀʟɪᴅ*\n\n> Gunakan: on, off, warn, limit, atau reset`)
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = { config: pluginConfig, handler }

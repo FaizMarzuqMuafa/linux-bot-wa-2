@@ -1,4 +1,4 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }const pluginConfig = {
+const pluginConfig = {
     name: 'sulap',
     alias: ['magic', 'magictrick'],
     category: 'fun',
@@ -50,7 +50,7 @@ async function handler(m, { sock }) {
 async function replyHandler(m, sock) {
     if (!m.quoted) return false
 
-    const quotedId = _optionalChain([m, 'access', _ => _.quoted, 'optionalAccess', _2 => _2.id]) || _optionalChain([m, 'access', _3 => _3.quoted, 'optionalAccess', _4 => _4.key, 'optionalAccess', _5 => _5.id])
+    const quotedId = m.quoted?.id || m.quoted?.key?.id
     if (!quotedId) return false
 
     const session = global.sulapSessions.get(quotedId)
@@ -59,9 +59,9 @@ async function replyHandler(m, sock) {
     if (session.admin !== m.sender) return false
 
     let targetJid = null
-    if (_optionalChain([m, 'access', _6 => _6.mentionedJid, 'optionalAccess', _7 => _7[0]])) {
+    if (m.mentionedJid?.[0]) {
         targetJid = m.mentionedJid[0]
-    } else if (_optionalChain([m, 'access', _8 => _8.quoted, 'optionalAccess', _9 => _9.sender]) && m.quoted.sender !== _optionalChain([sock, 'access', _10 => _10.user, 'optionalAccess', _11 => _11.id])) {
+    } else if (m.quoted?.sender && m.quoted.sender !== sock.user?.id) {
         return false
     }
 
@@ -73,7 +73,7 @@ async function replyHandler(m, sock) {
     global.sulapSessions.delete(quotedId)
 
     const targetNumber = targetJid.split('@')[0]
-    const botNumber = _optionalChain([sock, 'access', _12 => _12.user, 'optionalAccess', _13 => _13.id, 'optionalAccess', _14 => _14.split, 'call', _15 => _15(':'), 'access', _16 => _16[0]])
+    const botNumber = sock.user?.id?.split(':')[0]
     const senderNumber = m.sender.split('@')[0]
 
     if (targetNumber === botNumber) {
@@ -89,7 +89,7 @@ async function replyHandler(m, sock) {
     try {
         const groupMeta = m.groupMetadata
         const target = groupMeta.participants.find(p =>
-            p.jid === targetJid || _optionalChain([p, 'access', _17 => _17.jid, 'optionalAccess', _18 => _18.includes, 'call', _19 => _19(targetNumber)])
+            p.jid === targetJid || p.jid?.includes(targetNumber)
         )
 
         if (!target) {
@@ -127,8 +127,8 @@ async function replyHandler(m, sock) {
     return true
 }
 
-exports.config = pluginConfig; exports.handler = handler; exports.replyHandler = replyHandler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler,
+    replyHandler
 }

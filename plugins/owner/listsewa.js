@@ -1,5 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj; } else { var newObj = {}; if (obj != null) { for (var key in obj) { if (Object.prototype.hasOwnProperty.call(obj, key)) { newObj[key] = obj[key]; } } } newObj.default = obj; return newObj; } }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _ourintimejs = require('../../src/lib/ourin-time.js'); var timeHelper = _interopRequireWildcard(_ourintimejs);
+const { getDatabase } = require('../../src/lib/database')
+const timeHelper = require('../../src/lib/timeHelper')
+
 const pluginConfig = {
     name: 'listsewa',
     alias: ['sewalist', 'daftarsewa'],
@@ -17,7 +18,6 @@ const pluginConfig = {
 }
 
 function formatCountdown(data) {
-    if (data.status === 'expired') return '🚫 EXPIRED (left)'
     if (data.isLifetime) return '♾️ Permanent'
     const diff = data.expiredAt - Date.now()
     if (diff <= 0) return '❌ EXPIRED'
@@ -30,7 +30,6 @@ function formatCountdown(data) {
 }
 
 function getStatusEmoji(data) {
-    if (data.status === 'expired') return '🚫'
     if (data.isLifetime) return '♾️'
     const diff = data.expiredAt - Date.now()
     if (diff <= 0) return '❌'
@@ -38,8 +37,8 @@ function getStatusEmoji(data) {
     return '✅'
 }
 
-function handler(m) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+async function handler(m) {
+    const db = getDatabase()
     if (!db.db.data.sewa) {
         db.db.data.sewa = { enabled: false, groups: {} }
         db.db.write()
@@ -92,8 +91,7 @@ function handler(m) {
     return m.reply(text)
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

@@ -1,8 +1,8 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const fs = require('fs')
+const path = require('path')
+const config = require('../../config')
+const { getDatabase } = require('../../src/lib/database')
+
 const pluginConfig = {
     name: 'resetdb',
     alias: ['cleardb', 'wipedb'],
@@ -22,11 +22,11 @@ const pluginConfig = {
 if (!global.resetDbPending) global.resetDbPending = {}
 
 async function handler(m, { sock }) {
-    if (!_configjs2.default.isOwner(m.sender)) {
+    if (!config.isOwner(m.sender)) {
         return m.reply('❌ *Owner Only!*')
     }
     
-    const confirm = _optionalChain([m, 'access', _ => _.args, 'optionalAccess', _2 => _2[0], 'optionalAccess', _3 => _3.toLowerCase, 'call', _4 => _4()])
+    const confirm = m.args?.[0]?.toLowerCase()
     
     if (confirm !== 'confirm') {
         global.resetDbPending[m.sender] = Date.now()
@@ -55,30 +55,30 @@ async function handler(m, { sock }) {
     delete global.resetDbPending[m.sender]
     
     try {
-        const dbPath = _path2.default.join(process.cwd(), 'database', 'db.json')
-        const backupPath = _path2.default.join(process.cwd(), 'database', `db_backup_${Date.now()}.json`)
+        const dbPath = path.join(process.cwd(), 'database', 'db.json')
+        const backupPath = path.join(process.cwd(), 'database', `db_backup_${Date.now()}.json`)
         
-        if (_fs2.default.existsSync(dbPath)) {
-            _fs2.default.copyFileSync(dbPath, backupPath)
+        if (fs.existsSync(dbPath)) {
+            fs.copyFileSync(dbPath, backupPath)
         }
         
-        const db = _ourindatabasejs.getDatabase.call(void 0, )
+        const db = getDatabase()
         
         let userCount = 0
         let groupCount = 0
         let clanCount = 0
         
-        if (_optionalChain([db, 'access', _5 => _5.db, 'optionalAccess', _6 => _6.data, 'optionalAccess', _7 => _7.users])) {
+        if (db.db?.data?.users) {
             userCount = Object.keys(db.db.data.users).length
             db.db.data.users = {}
         }
         
-        if (_optionalChain([db, 'access', _8 => _8.db, 'optionalAccess', _9 => _9.data, 'optionalAccess', _10 => _10.groups])) {
+        if (db.db?.data?.groups) {
             groupCount = Object.keys(db.db.data.groups).length
             db.db.data.groups = {}
         }
         
-        if (_optionalChain([db, 'access', _11 => _11.db, 'optionalAccess', _12 => _12.data, 'optionalAccess', _13 => _13.clans])) {
+        if (db.db?.data?.clans) {
             clanCount = Object.keys(db.db.data.clans).length
             db.db.data.clans = {}
         }
@@ -93,16 +93,15 @@ async function handler(m, { sock }) {
             `┃ ⚔️ Clans: ${clanCount}\n` +
             `╰┈┈┈┈┈┈┈┈⬡\n\n` +
             `> Backup disimpan di:\n` +
-            `> \`${_path2.default.basename(backupPath)}\``
+            `> \`${path.basename(backupPath)}\``
         )
         
     } catch (error) {
-        await m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        await m.reply(`❌ Error: ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

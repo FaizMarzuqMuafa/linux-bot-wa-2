@@ -1,4 +1,7 @@
 {
-  "prefixes": [],
+  "prefixes": [
+    ".",
+    "/"
+  ],
   "noprefix": false
 }

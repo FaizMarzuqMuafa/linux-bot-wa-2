@@ -1,5 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
+const { getDatabase } = require('../../src/lib/database')
+const config = require('../../config')
+
 const pluginConfig = {
     name: 'antitoxic',
     alias: ['toxic', 'antitoxik'],
@@ -52,7 +53,7 @@ function gpMsg(key, replacements = {}) {
         antitoxicWarn: '⚠ @%user% berkata kasar.\nPeringatan ke %warn% dari %max%, pelanggaran berikutnya bisa di-%method%.',
         antitoxicAction: '🚫 @%user% di-%method% karena toxic. (%warn%/%max%)',
     }
-    let text = _optionalChain([_configjs2.default, 'access', _ => _.groupProtection, 'optionalAccess', _2 => _2[key]]) || defaults[key] || ''
+    let text = config.groupProtection?.[key] || defaults[key] || ''
     for (const [k, v] of Object.entries(replacements)) {
         text = text.replace(new RegExp(`%${k}%`, 'g'), v)
     }
@@ -63,7 +64,7 @@ async function handleToxicMessage(m, sock, db, toxicWord) {
     const groupData = db.getGroup(m.chat) || {}
     const maxWarn = groupData.toxicMaxWarn || 3
     const method = groupData.toxicMethod || 'kick'
-    const warnCount = (_optionalChain([groupData, 'access', _3 => _3.toxicWarns, 'optionalAccess', _4 => _4[m.sender]]) || 0) + 1
+    const warnCount = (groupData.toxicWarns?.[m.sender] || 0) + 1
 
     if (!groupData.toxicWarns) groupData.toxicWarns = {}
     groupData.toxicWarns[m.sender] = warnCount
@@ -71,7 +72,7 @@ async function handleToxicMessage(m, sock, db, toxicWord) {
 
     try {
         await sock.sendMessage(m.chat, { delete: m.key })
-    } catch (e) {}
+    } catch {}
 
     const senderTag = m.sender.split('@')[0]
 
@@ -79,7 +80,7 @@ async function handleToxicMessage(m, sock, db, toxicWord) {
         if (method === 'kick') {
             try {
                 await sock.groupParticipantsUpdate(m.chat, [m.sender], 'remove')
-            } catch (e2) {}
+            } catch {}
         }
 
         groupData.toxicWarns[m.sender] = 0
@@ -110,15 +111,15 @@ async function handleToxicMessage(m, sock, db, toxicWord) {
 }
 
 async function handler(m, { sock }) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     const args = m.args || []
-    const subCommand = _optionalChain([args, 'access', _5 => _5[0], 'optionalAccess', _6 => _6.toLowerCase, 'call', _7 => _7()])
+    const subCommand = args[0]?.toLowerCase()
 
     const groupData = db.getGroup(m.chat) || {}
 
     if (!subCommand) {
         const status = groupData.antitoxic ? '✅ ON' : '❌ OFF'
-        const toxicCount = _optionalChain([groupData, 'access', _8 => _8.toxicWords, 'optionalAccess', _9 => _9.length]) || DEFAULT_TOXIC_WORDS.length
+        const toxicCount = groupData.toxicWords?.length || DEFAULT_TOXIC_WORDS.length
         const maxWarn = groupData.toxicMaxWarn || 3
         const method = groupData.toxicMethod || 'kick'
 
@@ -165,7 +166,7 @@ async function handler(m, { sock }) {
     }
 
     if (subCommand === 'metode' || subCommand === 'method' || subCommand === 'mode') {
-        const method = _optionalChain([args, 'access', _10 => _10[1], 'optionalAccess', _11 => _11.toLowerCase, 'call', _12 => _12()])
+        const method = args[1]?.toLowerCase()
         if (!method || !['kick', 'delete'].includes(method)) {
             return m.reply(`❌ Pilih metode: *kick* atau *delete*\n> Contoh: \`.antitoxic metode kick\``)
         }
@@ -178,8 +179,10 @@ async function handler(m, { sock }) {
     await m.reply(`❌ Sub-command tidak dikenal.\n> Ketik \`.antitoxic\` untuk melihat daftar command.`)
 }
 
-exports.config = pluginConfig; exports.handler = handler; exports.isToxic = isToxic; exports.handleToxicMessage = handleToxicMessage; exports.DEFAULT_TOXIC_WORDS = DEFAULT_TOXIC_WORDS;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler,
+    isToxic,
+    handleToxicMessage,
+    DEFAULT_TOXIC_WORDS
 }

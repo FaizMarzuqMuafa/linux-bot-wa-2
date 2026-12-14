@@ -1,71 +1,82 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
+const axios = require('axios')
 
 const pluginConfig = {
-  name: "carigrup",
-  alias: ["searchgrup", "findgrup", "grupwa"],
-  category: "search",
-  description: "Cari grup WhatsApp berdasarkan keyword",
-  usage: ".carigrup <keyword>",
-  example: ".carigrup gb isian",
-  isOwner: false,
-  isPremium: false,
-  isGroup: false,
-  isPrivate: false,
-  cooldown: 10,
-  energi: 1,
-  isEnabled: true,
-};
-
-async function handler(m, { sock }) {
-  const text = m.args.join(" ");
-
-  if (!text) {
-    return m.reply(
-      `🔍 *ᴄᴀʀɪ ɢʀᴜᴘ ᴡᴀ*\n\n> Masukkan keyword pencarian\n\n\`Contoh: ${m.prefix}carigrup gb isian\``,
-    );
-  }
-
-  m.react("🕕");
-
-  try {
-    const url = `https://api.cuki.biz.id/api/search/whatsapp-group?apikey=${_configjs2.default.APIkey.cuki}&query=${encodeURIComponent(text)}`;
-    const { data } = await _axios2.default.get(url, { timeout: 30000 });
-
-    if (!data.status || !_optionalChain([data, 'access', _ => _.data, 'optionalAccess', _2 => _2.groups, 'optionalAccess', _3 => _3.length])) {
-      m.react("❌");
-      return m.reply(`❌ Tidak ditemukan grup untuk keyword *${text}*`);
-    }
-
-    const groups = data.data.groups;
-    let result =
-      `🔍 *ᴄᴀʀɪ ɢʀᴜᴘ ᴡᴀ*\n\n` +
-      `📌 Keyword: *${data.data.query}*\n` +
-      `📊 Total: *${data.data.total}* grup ditemukan\n`;
-
-    groups.forEach((g, i) => {
-      result +=
-        `\n━━━━━━━━━━━━━━━\n` +
-        `*${i + 1}. ${g.title}*\n` +
-        `📅 ${g.date}\n` +
-        `🏷️ ${g.category}\n` +
-        `📝 ${g.description ? g.description.slice(0, 150) + (g.description.length > 150 ? "..." : "") : "-"}\n` +
-        `🔗 ${g.group_link}`;
-    });
-
-    m.react("✅");
-    await m.reply(result);
-  } catch (error) {
-    console.log(error);
-    m.react("☢");
-    m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
-  }
+    name: ['carigrup', 'searchgrup', 'grupwa'],
+    alias: [],
+    category: 'search',
+    description: 'Cari grup WhatsApp berdasarkan keyword',
+    usage: '.carigrup <keyword>',
+    example: '.carigrup coding',
+    isOwner: false,
+    isPremium: false,
+    isGroup: false,
+    isPrivate: false,
+    cooldown: 15,
+    energi: 1,
+    isEnabled: true
 }
 
-exports.config = pluginConfig; exports.handler = handler;
+const BASE_URL = 'https://api.denayrestapi.xyz'
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+async function handler(m, { sock }) {
+    const query = m.text?.trim()
+    
+    if (!query) {
+        return m.reply(
+            `⚠️ *ᴄᴀʀᴀ ᴘᴀᴋᴀɪ*\n\n` +
+            `> \`${m.prefix}carigrup <keyword>\`\n\n` +
+            `> Contoh: \`${m.prefix}carigrup coding\``
+        )
+    }
+    
+    await m.reply(`🔍 *Mencari grup "${query}"...*`)
+    
+    try {
+        const response = await axios.get(`${BASE_URL}/api/v1/search/wagc`, {
+            params: { q: query },
+            timeout: 30000
+        })
+        
+        const data = response.data
+        
+        if (data.status !== 200 || !data.result?.length) {
+            return m.reply(`❌ Tidak ditemukan grup dengan keyword "${query}"`)
+        }
+        
+        let txt = `🔍 *ʜᴀsɪʟ ᴘᴇɴᴄᴀʀɪᴀɴ ɢʀᴜᴘ*\n`
+        txt += `📝 Query: *${query}*\n`
+        txt += `📊 Ditemukan: *${data.count || data.result.length}* hasil\n`
+        txt += `━━━━━━━━━━━━━━━\n\n`
+        
+        for (let i = 0; i < Math.min(data.result.length, 5); i++) {
+            const item = data.result[i]
+            const title = item.title || `Grup ${i + 1}`
+            txt += `*${i + 1}. ${title}*\n`
+            if (item.date) txt += `📅 ${item.date}\n`
+            txt += `🔗 ${item.link}\n\n`
+        }
+        
+        txt += `━━━━━━━━━━━━━━━\n`
+        txt += `_Powered by denayrestapi.xyz_`
+        
+        if (data.result[0]?.image) {
+            await sock.sendMessage(m.chat, {
+                image: { url: data.result[0].image },
+                caption: txt
+            }, { quoted: m })
+        } else {
+            await m.reply(txt)
+        }
+        
+        m.react('🔍')
+        
+    } catch (err) {
+        m.react('❌')
+        return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> ${err.message}`)
+    }
+}
+
+module.exports = {
+    config: pluginConfig,
+    handler
 }

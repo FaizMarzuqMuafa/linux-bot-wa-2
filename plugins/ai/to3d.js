@@ -1,5 +1,4 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _seaartjs = require('../../src/scraper/seaart.js');
+const nanoBanana = require('../../src/scraper/nanobanana')
 
 const pluginConfig = {
     name: 'to3d',
@@ -48,22 +47,21 @@ async function handler(m, { sock }) {
         
         await m.react('🕕')
         
-        const result = await _seaartjs.live3d.call(void 0, buffer, PROMPT)
+        const result = await nanoBanana(buffer, PROMPT)
         
         m.react('✅')
         
-        await sock.sendMedia(m.chat, result.image, null, m, {
+        await sock.sendMedia(m.chat, result, null, m, {
             type: 'image'
         })
         
     } catch (error) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}\n\n_Coba lagi nanti_`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

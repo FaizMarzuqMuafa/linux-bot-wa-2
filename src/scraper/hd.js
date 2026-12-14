@@ -1,9 +1,10 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _formdata = require('form-data'); var _formdata2 = _interopRequireDefault(_formdata);
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
+  const axios = require("axios");
+const FormData = require("form-data");
+const fs = require("fs");
+
 async function upload(filePath) {
-  const form = new (0, _formdata2.default)();
-  form.append("file", _fs2.default.createReadStream(filePath));
+  const form = new FormData();
+  form.append("file", fs.createReadStream(filePath));
   form.append("type", 13);
   form.append("scaleRadio", 2);
   
@@ -23,7 +24,7 @@ async function upload(filePath) {
     "user-agent": "Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36"
   };
   
-  const { data } = await _axios2.default.post(
+  const { data } = await axios.post(
     "https://photoai.imglarger.com/api/PhoAi/Upload",
     form,
     { headers }
@@ -51,7 +52,7 @@ async function get(code) {
   
   const payload = { code, type: 13 };
   
-  const { data } = await _axios2.default.post(
+  const { data } = await axios.post(
     "https://photoai.imglarger.com/api/PhoAi/CheckStatus",
     payload,
     { headers }
@@ -60,12 +61,4 @@ async function get(code) {
   return data.data;
 }
 
-exports.upload = upload; exports.get = get;
-if (exports.default !== undefined) {
-  if (typeof exports.default === 'object' && exports.default !== null) {
-    module.exports = Object.assign(exports.default, exports);
-  } else {
-    module.exports = exports.default;
-  }
-  module.exports.default = exports.default;
-}
+module.exports = { upload, get };

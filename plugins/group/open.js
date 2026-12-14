@@ -1,4 +1,4 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});const pluginConfig = {
+const pluginConfig = {
     name: 'open',
     alias: ['buka', 'opengroup', 'bukagroup'],
     category: 'group',
@@ -46,8 +46,7 @@ async function handler(m, { sock }) {
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = {
+    config: pluginConfig,
+    handler
+};

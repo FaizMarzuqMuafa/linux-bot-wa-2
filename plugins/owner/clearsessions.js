@@ -1,6 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const fs = require('fs')
+const path = require('path')
+
 const pluginConfig = {
     name: 'clearsessions',
     alias: ['clearsession', 'delsession', 'delsessions'],
@@ -18,16 +18,16 @@ const pluginConfig = {
 }
 
 async function handler(m)  {
-    const sessionsPath = _path2.default.join(process.cwd(), 'storage', 'sessions')
+    const sessionsPath = path.join(process.cwd(), 'storage', 'sessions')
     
-    if (!_fs2.default.existsSync(sessionsPath)) {
+    if (!fs.existsSync(sessionsPath)) {
         return m.reply(`❌ Folder sessions tidak ditemukan!`)
     }
     
-    await m.react('🗑️')
+    m.react('🗑️')
     
     try {
-        const files = _fs2.default.readdirSync(sessionsPath)
+        const files = fs.readdirSync(sessionsPath)
         
         if (files.length === 0) {
             return m.reply(`📁 Folder sessions sudah kosong!`)
@@ -42,19 +42,19 @@ async function handler(m)  {
                 continue
             }
             
-            const filePath = _path2.default.join(sessionsPath, file)
+            const filePath = path.join(sessionsPath, file)
             try {
-                const stat = _fs2.default.statSync(filePath)
+                const stat = fs.statSync(filePath)
                 if (stat.isDirectory()) {
-                    _fs2.default.rmSync(filePath, { recursive: true, force: true })
+                    fs.rmSync(filePath, { recursive: true, force: true })
                 } else {
-                    _fs2.default.unlinkSync(filePath)
+                    fs.unlinkSync(filePath)
                 }
                 deleted++
-            } catch (e) {}
+            } catch {}
         }
         
-        await m.react('✅')
+        m.react('✅')
         await m.reply(
             `╭┈┈⬡「 🗑️ *ᴄʟᴇᴀʀ sᴇssɪᴏɴs* 」
 ┃
@@ -69,13 +69,12 @@ async function handler(m)  {
         )
         
     } catch (error) {
-        await m.react('☢')
-        await m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

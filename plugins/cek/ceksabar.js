@@ -1,4 +1,4 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});const pluginConfig = {
+const pluginConfig = {
     name: 'ceksabar',
     alias: ['sabar', 'patience'],
     category: 'cek',
@@ -36,8 +36,4 @@ Tingkat kesabaran dia sebesar *${percent}%*
     await m.reply(txt, { mentions: [mentioned] })
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = { config: pluginConfig, handler }

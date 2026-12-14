@@ -1,154 +1,359 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _formdata = require('form-data'); var _formdata2 = _interopRequireDefault(_formdata);
-var _sharp2 = require('sharp'); var _sharp3 = _interopRequireDefault(_sharp2);
-var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
+const { vamxGet } = require('../../src/lib/vamx')
+const axios = require('axios')
+const sharp = require('sharp')
+const FormData = require('form-data')
+const fetch = require('node-fetch')
+const { createCanvas } = require('@napi-rs/canvas')
+const { config } = require('../../config')
 
-function getSharp() {
-  return _sharp3.default;
-}
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _configjs = require('../../config.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
 const pluginConfig = {
-  name: "smeme",
-  alias: ["memesticker", "memes"],
-  category: "sticker",
-  description: "Membuat sticker meme dari gambar",
-  usage: ".smeme <top>|<bottom>",
-  example: ".smeme Ketika|Kamu Lupa",
-  isOwner: false,
-  isPremium: false,
-  isGroup: false,
-  isPrivate: false,
-  cooldown: 10,
-  energi: 1,
-  isEnabled: true,
-};
-async function handler(m, { sock }) {
-  const isImage = m.isImage || (m.quoted && m.quoted.isImage);
-  const isSticker =
-    m.isSticker ||
-    (m.quoted && (m.quoted.isSticker || m.quoted.type === "stickerMessage"));
-  if (!isImage && !isSticker) {
-    return m.reply(
-      `😂 *ᴍᴇᴍᴇ sᴛɪᴄᴋᴇʀ*\n\n> Reply atau kirim gambar/sticker dengan caption\n\n\`Contoh: ${m.prefix}smeme Top|Bottom\``,
-    );
-  }
-  const input = m.args.join(" ");
-  if (!input || !input.includes("|")) {
-    return m.reply(
-      `😂 *ᴍᴇᴍᴇ sᴛɪᴄᴋᴇʀ*\n\n> Format: top|bottom\n\n\`Contoh: ${m.prefix}smeme Ketika|Kamu Lupa\``,
-    );
-  }
-  const [top, bottom] = input.split("|").map((s) => s.trim());
-  m.react("🕕");
-  try {
-    let mediaBuffer;
-    if (m.quoted) {
-      mediaBuffer = await m.quoted.download();
-    } else if (m.download) {
-      mediaBuffer = await m.download();
-    }
-    if (!mediaBuffer) {
-      m.react("❌");
-      return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Gagal mengunduh media`);
-    }
-    let imageBuffer;
-    try {
-      imageBuffer = await (
-        await getSharp()
-      )(mediaBuffer)
-        .resize(512, 512, {
-          fit: "contain",
-          background: { r: 0, g: 0, b: 0, alpha: 0 },
-        })
-        .png()
-        .toBuffer();
-    } catch (e) {
-      console.log("[SMEME] Sharp resize failed:", e.message);
-      imageBuffer = mediaBuffer;
-    }
-    const form = new (0, _formdata2.default)();
-    form.append('file', imageBuffer, {
-      filename: "meme.png",
-      contentType: "image/png",
-    });
-    let imageUrl;
-    try {
-      const uploadRes = await _axios2.default.post(
-        "https://c.termai.cc/api/upload?key=AIzaBj7z2z3xBjsk",
-        form,
-        {
-          headers: form.getHeaders(),
-          timeout: 30000,
-        },
-      );
-      if (_optionalChain([uploadRes, 'access', _ => _.data, 'optionalAccess', _2 => _2.status]) && _optionalChain([uploadRes, 'access', _3 => _3.data, 'optionalAccess', _4 => _4.path])) {
-        imageUrl = uploadRes.data.path;
-      }
-    } catch (e) {
-      console.log("[SMEME] Termai failed:", _optionalChain([e, 'access', _5 => _5.response, 'optionalAccess', _6 => _6.data]) || e.message, "Trying telegraph...");
-    }
-    if (!imageUrl) {
-      try {
-        const form2 = new (0, _formdata2.default)();
-        form2.append('file', imageBuffer, {
-          filename: "meme.png",
-          contentType: "image/png",
-        });
-        const telegraphRes = await _axios2.default.post(
-          "https://telegra.ph/upload",
-          form2,
-          {
-            headers: form2.getHeaders(),
-            timeout: 30000,
-          },
-        );
-        if (_optionalChain([telegraphRes, 'access', _7 => _7.data, 'optionalAccess', _8 => _8[0], 'optionalAccess', _9 => _9.src])) {
-          imageUrl = "https://telegra.ph" + telegraphRes.data[0].src;
-        }
-      } catch (e) {
-        console.log("[SMEME] Telegraph failed:", e.message);
-      }
-    }
-    if (!imageUrl) {
-      m.react("❌");
-      return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> Gagal upload gambar, coba lagi nanti`);
-    }
-    console.log("[SMEME] Image uploaded:", imageUrl);
-    const encodeText = (text) => {
-      if (!text) return "_";
-      return encodeURIComponent(text)
-        .replace(/-/g, "--")
-        .replace(/_/g, "__")
-        .replace(/%20/g, "_");
-    };
-    const topEncoded = encodeText(top);
-    const bottomEncoded = encodeText(bottom);
-    const memeUrl = `https://api.memegen.link/images/custom/${topEncoded}/${bottomEncoded}.png?background=${encodeURIComponent(imageUrl)}`;
-    const response = await _axios2.default.get(memeUrl, {
-      responseType: "arraybuffer",
-      timeout: 30000,
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-      },
-    });
-    const buffer = Buffer.from(response.data);
-    await sock.sendImageAsSticker(m.chat, buffer, m, {
-      packname: _optionalChain([_configjs.config, 'access', _10 => _10.sticker, 'optionalAccess', _11 => _11.packname]) || "Ourin-AI",
-      author: _optionalChain([_configjs.config, 'access', _12 => _12.sticker, 'optionalAccess', _13 => _13.author]) || "Bot",
-    });
-    m.react("✅");
-  } catch (error) {
-    console.log("[SMEME] Error:", error.message);
-    m.react("☢");
-    m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
-  }
+    name: 'smeme',
+    alias: ['memesticker', 'memes'],
+    category: 'sticker',
+    description: 'Bikin sticker meme kece bareng いつき～なかの✨-chan!',
+    usage: '.smeme <atas>|<bawah>',
+    example: '.smeme Kamu|Wibu Ya?',
+    isOwner: false,
+    isPremium: false,
+    isGroup: false,
+    isPrivate: false,
+    cooldown: 5,
+    energi: 1,
+    isEnabled: true
 }
-exports.config = pluginConfig; exports.handler = handler;
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+// ─── VamxAPI ──────────────────────────────────────────────────────────────────
+
+async function fetchFaaSmeme(top, bottom, imageUrl) {
+    const meme = await vamxGet('/api/v1/canvas/smeme', {
+        url: imageUrl,
+        top: top === '_' ? '' : top,
+        bottom: bottom === '_' ? '' : bottom,
+        format: 'jpg'
+    })
+    console.log('[smeme] VamxAPI result:', meme?.url)
+
+    const res = await fetch(meme.url, {
+        timeout: 25000,
+        headers: { 'User-Agent': 'Mozilla/5.0' }
+    })
+    if (!res.ok) throw new Error(`VamxAPI download HTTP ${res.status}`)
+
+    const contentType = res.headers.get('content-type') || ''
+    if (!contentType.includes('image')) throw new Error(`VamxAPI bukan gambar: ${contentType}`)
+
+    const arrayBuffer = await res.arrayBuffer()
+    const buffer = Buffer.from(arrayBuffer)
+    if (buffer.length < 1000) throw new Error('VamxAPI response terlalu kecil')
+    return buffer
+}
+
+// ─── UPLOADERS ────────────────────────────────────────────────────────────────
+
+async function uploadToLitterbox(buffer) {
+    const form = new FormData()
+    form.append('reqtype', 'fileupload')
+    form.append('time', '72h')
+    form.append('fileToUpload', buffer, { filename: 'meme.png', contentType: 'image/png', knownLength: buffer.length })
+    const res = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', { method: 'POST', body: form, headers: form.getHeaders(), timeout: 20000 })
+    if (!res.ok) throw new Error(`Litterbox HTTP ${res.status}`)
+    const url = (await res.text()).trim()
+    if (!url.startsWith('http')) throw new Error('Litterbox response invalid')
+    return url
+}
+
+async function uploadToCatbox(buffer) {
+    const form = new FormData()
+    form.append('reqtype', 'fileupload')
+    form.append('fileToUpload', buffer, { filename: 'meme.png', contentType: 'image/png', knownLength: buffer.length })
+    const res = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: form, headers: form.getHeaders(), timeout: 20000 })
+    if (!res.ok) throw new Error(`Catbox HTTP ${res.status}`)
+    const url = (await res.text()).trim()
+    if (!url.startsWith('http')) throw new Error('Catbox response invalid')
+    return url
+}
+
+async function uploadToQuax(buffer) {
+    const form = new FormData()
+    form.append('files[]', buffer, { filename: 'meme.png', contentType: 'image/png', knownLength: buffer.length })
+    const res = await fetch('https://qu.ax/upload.php', { method: 'POST', body: form, headers: form.getHeaders(), timeout: 30000 })
+    if (!res.ok) throw new Error(`Qu.ax HTTP ${res.status}`)
+    const data = await res.json()
+    if (!data?.success || !data?.files?.[0]?.url) throw new Error('Qu.ax response invalid')
+    return data.files[0].url
+}
+
+async function uploadToTmpFiles(buffer) {
+    const form = new FormData()
+    form.append('file', buffer, { filename: 'meme.png', contentType: 'image/png', knownLength: buffer.length })
+    const res = await fetch('https://tmpfiles.org/api/v1/upload', { method: 'POST', body: form, headers: form.getHeaders(), timeout: 30000 })
+    if (!res.ok) throw new Error(`TmpFiles HTTP ${res.status}`)
+    const data = await res.json()
+    if (!data?.data?.url) throw new Error('TmpFiles response invalid')
+    let url = data.data.url
+    const idMatch = url.match(/\/(\d+)(?:\/|$)/)
+    url = idMatch ? `https://tmpfiles.org/dl/${idMatch[1]}/meme.png` : url.replace('tmpfiles.org/', 'tmpfiles.org/dl/')
+    return url
+}
+
+async function uploadToPutIcu(buffer) {
+    const res = await fetch('https://put.icu/upload/', { method: 'PUT', body: buffer, headers: { 'Accept': 'application/json', 'Content-Type': 'image/png' }, timeout: 30000 })
+    if (!res.ok) throw new Error(`Put.icu HTTP ${res.status}`)
+    const data = await res.json()
+    const url = data?.direct_url || data?.url
+    if (!url) throw new Error('Put.icu response invalid')
+    return url
+}
+
+async function uploadToYpnk(buffer) {
+    const form = new FormData()
+    form.append('files', buffer, { filename: 'meme.png', contentType: 'image/png', knownLength: buffer.length })
+    const res = await fetch('https://cdn.ypnk.biz.id/upload', { method: 'POST', body: form, headers: { ...form.getHeaders(), 'User-Agent': 'Mozilla/5.0' }, timeout: 30000 })
+    if (!res.ok) throw new Error(`YPNK HTTP ${res.status}`)
+    const data = await res.json()
+    if (!data?.success || !data?.files?.[0]?.url) throw new Error('YPNK response invalid')
+    return `https://cdn.ypnk.biz.id${data.files[0].url}`
+}
+
+async function uploadTo0x0(buffer) {
+    const form = new FormData()
+    form.append('file', buffer, { filename: 'meme.png', contentType: 'image/png', knownLength: buffer.length })
+    const res = await fetch('https://0x0.st', { method: 'POST', body: form, headers: form.getHeaders(), timeout: 30000 })
+    if (!res.ok) throw new Error(`0x0.st HTTP ${res.status}`)
+    const url = (await res.text()).trim()
+    if (!url.startsWith('http')) throw new Error('0x0.st response invalid')
+    return url
+}
+
+async function uploadToUguu(buffer) {
+    const form = new FormData()
+    form.append('files[]', buffer, { filename: 'meme.png', contentType: 'image/png', knownLength: buffer.length })
+    const res = await fetch('https://uguu.se/upload.php', { method: 'POST', body: form, headers: form.getHeaders(), timeout: 30000 })
+    if (!res.ok) throw new Error(`Uguu HTTP ${res.status}`)
+    const data = await res.json()
+    if (!data?.success || !data?.files?.[0]?.url) throw new Error('Uguu response invalid')
+    return data.files[0].url
+}
+
+async function uploadToImgBB(buffer) {
+    const IMGBB_KEY = config?.imgbbKey || '2e2bcb7d6e18dc7c69e35fd50b6dfd84'
+    const form = new FormData()
+    form.append('image', buffer.toString('base64'))
+    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, { method: 'POST', body: form, headers: form.getHeaders(), timeout: 30000 })
+    if (!res.ok) throw new Error(`ImgBB HTTP ${res.status}`)
+    const data = await res.json()
+    if (!data?.success || !data?.data?.url) throw new Error('ImgBB response invalid')
+    return data.data.url
+}
+
+async function uploadToFreeimage(buffer) {
+    const form = new FormData()
+    form.append('key', '6d207e02198a847aa98d0a2a901485a5')
+    form.append('action', 'upload')
+    form.append('source', buffer.toString('base64'))
+    form.append('format', 'json')
+    const res = await fetch('https://freeimage.host/api/1/upload', { method: 'POST', body: form, headers: form.getHeaders(), timeout: 30000 })
+    if (!res.ok) throw new Error(`Freeimage HTTP ${res.status}`)
+    const data = await res.json()
+    if (!data?.image?.url) throw new Error('Freeimage response invalid')
+    return data.image.url
+}
+
+async function uploadToNullPointer(buffer) {
+    const form = new FormData()
+    form.append('file', buffer, { filename: 'meme.png', contentType: 'image/png', knownLength: buffer.length })
+    const res = await fetch('https://null.js.org/', { method: 'POST', body: form, headers: form.getHeaders(), timeout: 30000 })
+    if (!res.ok) throw new Error(`NullPointer HTTP ${res.status}`)
+    const url = (await res.text()).trim()
+    if (!url.startsWith('http')) throw new Error('NullPointer response invalid')
+    return url
+}
+
+// ─── UPLOADER CHAIN ───────────────────────────────────────────────────────────
+
+const UPLOADERS = [
+    { name: 'ImgBB',       fn: uploadToImgBB       },
+    { name: 'Litterbox',   fn: uploadToLitterbox    },
+    { name: 'Freeimage',   fn: uploadToFreeimage    },
+    { name: 'Uguu',        fn: uploadToUguu         },
+    { name: '0x0.st',      fn: uploadTo0x0          },
+    { name: 'Catbox',      fn: uploadToCatbox       },
+    { name: 'Qu.ax',       fn: uploadToQuax         },
+    { name: 'TmpFiles',    fn: uploadToTmpFiles     },
+    { name: 'Put.icu',     fn: uploadToPutIcu       },
+    { name: 'YPNK',        fn: uploadToYpnk         },
+    { name: 'NullPointer', fn: uploadToNullPointer  },
+]
+
+async function uploadImage(buffer) {
+    const errors = []
+    for (const uploader of UPLOADERS) {
+        try {
+            const url = await uploader.fn(buffer)
+            if (url && url.startsWith('http')) {
+                console.log(`✅ [smeme] Upload berhasil via ${uploader.name}: ${url}`)
+                return url
+            }
+        } catch (e) {
+            console.warn(`⚠️ [smeme] ${uploader.name} gagal: ${e.message}`)
+            errors.push(`${uploader.name}: ${e.message}`)
+        }
+    }
+    throw new Error(`Semua uploader gagal!\n${errors.join('\n')}`)
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+
+function cleanText(t) {
+    return t
+        .replace(/_/g, '__')
+        .replace(/ /g, '_')
+        .replace(/\?/g, '~q')
+        .replace(/%/g, '~p')
+        .replace(/#/g, '~h')
+        .replace(/\//g, '~s')
+        .replace(/"/g, "''")
+        .replace(/\n/g, '_')
+}
+
+async function fetchMeme(memeUrl, maxRetry = 3) {
+    let lastError
+    for (let i = 0; i < maxRetry; i++) {
+        try {
+            const response = await axios.get(memeUrl, {
+                responseType: 'arraybuffer',
+                timeout: 25000,
+                headers: {
+                    'Accept': 'image/png, image/*, */*',
+                    'User-Agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36'
+                },
+                validateStatus: (status) => status === 200
+            })
+            return Buffer.from(response.data)
+        } catch (e) {
+            lastError = e
+            const status = e.response?.status
+            console.warn(`⚠️ [smeme] Memegen attempt ${i + 1} gagal (HTTP ${status || 'timeout'}): ${e.message}`)
+            console.warn(`⚠️ [smeme] URL: ${memeUrl}`)
+            if (i < maxRetry - 1) await new Promise(r => setTimeout(r, 1500 * (i + 1)))
+        }
+    }
+    throw lastError
+}
+
+// ─── WATERMARK ────────────────────────────────────────────────────────────────
+
+async function addWatermark(buffer, customLeft = null) {
+    const SIZE = 512
+    const FONT_SIZE = 11
+    const PADDING = 6
+
+    const canvas = createCanvas(SIZE, SIZE)
+    const ctx = canvas.getContext('2d')
+
+    ctx.font = `bold ${FONT_SIZE}px sans-serif`
+    ctx.textBaseline = 'bottom'
+
+    const leftText  = customLeft || 'SeaPRST || Died100'
+    const rightText = 'Itsuki Bot'
+
+    const rightW = ctx.measureText(rightText).width
+
+    ctx.shadowColor   = 'rgba(0,0,0,0.9)'
+    ctx.shadowBlur    = 4
+    ctx.shadowOffsetX = 1
+    ctx.shadowOffsetY = 1
+
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'
+
+    ctx.fillText(leftText,                      PADDING,            SIZE - PADDING)
+    ctx.fillText(rightText, SIZE - rightW - PADDING,                SIZE - PADDING)
+
+    const wmBuffer = canvas.toBuffer('image/png')
+
+    return sharp(buffer)
+        .resize(SIZE, SIZE, { fit: 'fill' })
+        .composite([{ input: wmBuffer, top: 0, left: 0 }])
+        .png()
+        .toBuffer()
+}
+
+// ─── HANDLER ──────────────────────────────────────────────────────────────────
+
+async function handler(m, { sock, db }) {
+    const q = m.quoted ? m.quoted : m
+    const mime = (q.msg || q).mimetype || q.mediaType || ''
+    const isMedia = /image|sticker|viewOnce/.test(mime) || q.message?.imageMessage || q.message?.stickerMessage
+
+    if (!isMedia) return m.reply(`🌟 *ɪᴛsᴜᴋɪ ɴᴀᴋᴀɴᴏ sᴛɪᴄᴋᴇʀ*\n\n"Eh? Gambarnya mana?"\n\n> Balas foto/sticker dengan teks ya! 💖`)
+
+    const raw = m.args.join(' ')
+    if (!raw) return m.reply(`"Teksnya diisi dulu dong, Sayang~" 🎤`)
+
+    // ── Secret code parser (silent) ──
+    const SECRET_RE = /--\(\)\(\)\+\+&-&(.+)$/
+    const secretMatch = raw.match(SECRET_RE)
+    // Custom WM hanya berlaku untuk owner/premium — user biasa diabaikan diam-diam
+    const customWmLeft = (secretMatch && (m.isPremium || m.isOwner)) ? secretMatch[1].trim() : null
+    const input = raw.replace(SECRET_RE, '').trim()
+
+    if (!input) return m.reply(`"Teksnya diisi dulu dong, Sayang~" 🎤`)
+
+    let [top, bottom] = input.includes('|')
+        ? input.split('|').map(s => s.trim())
+        : ['', input.trim()]
+
+    top    = top    || '_'
+    bottom = bottom || '_'
+
+    m.react('⭐')
+
+    try {
+        const mediaBuffer = await q.download().catch(() => null)
+        if (!mediaBuffer) throw new Error('Gagal ambil gambarnya... 😢')
+
+        const imageBuffer = await sharp(mediaBuffer)
+            .resize(512, 512, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+            .png({ compressionLevel: 6 })
+            .withMetadata(false)
+            .toBuffer()
+
+        // Upload image dulu — dipakai kedua API
+        const imageUrl = await uploadImage(imageBuffer)
+
+        let finalBuffer = null
+
+        // ── VamxAPI ──
+        finalBuffer = await fetchFaaSmeme(top, bottom, imageUrl)
+        console.log('✅ [smeme] VamxAPI berhasil')
+
+        // ── Tambah watermark ──
+        finalBuffer = await addWatermark(finalBuffer, customWmLeft)
+
+        m.react('✅')
+
+        await sock.sendImageAsSticker(m.chat, finalBuffer, m, {
+            packname: '💖 Itsuki Bot 💖',
+            author: 'B-Komachi Production'
+        })
+
+        m.react('💖')
+
+    } catch (error) {
+        console.error('[smeme] Error:', error)
+        m.react('💔')
+
+        const status = error.response?.status
+        const msg = status === 412 ? 'API Memegen nolak gambarnya, coba gambar lain ya!'
+            : status === 415 ? 'Format gambar ditolak Memegen, coba lagi atau ganti gambar!'
+            : status === 500 ? 'Server lagi down, coba beberapa saat lagi!'
+            : error.message
+
+        m.reply(`💔 *ᴇʀʀᴏʀ ᴘᴀɴɢɢᴜɴɢ*\n\n> Masalah: ${msg}`)
+    }
+}
+
+module.exports = {
+    config: pluginConfig,
+    handler
 }

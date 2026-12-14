@@ -1,4 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});var _ouringamedatajs = require('../../src/lib/ourin-game-data.js');
+const { getRandomItem, getItemByIndex, searchItem, getAllData } = require('../../src/lib/gameData');
+
 const pluginConfig = {
     name: 'asmaulhusna',
     alias: ['asmaul', 'husna', '99names'],
@@ -21,16 +22,16 @@ async function handler(m) {
     let name;
     
     if (!query) {
-        name = _ouringamedatajs.getRandomItem.call(void 0, 'asmaulhusna.json');
+        name = getRandomItem('asmaulhusna.json');
     } else if (/^\d+$/.test(query)) {
         const index = parseInt(query);
         if (index < 1 || index > 99) {
             await m.reply('❌ Nomor harus antara 1-99!');
             return;
         }
-        name = _ouringamedatajs.getItemByIndex.call(void 0, 'asmaulhusna.json', index);
+        name = getItemByIndex('asmaulhusna.json', index);
     } else if (query.toLowerCase() === 'all' || query.toLowerCase() === 'semua') {
-        const allNames = _ouringamedatajs.getAllData.call(void 0, 'asmaulhusna.json');
+        const allNames = getAllData('asmaulhusna.json');
         let text = `☪️ *ASMAUL HUSNA*\n`;
         text += `> 99 Nama Allah SWT\n\n`;
         text += `\`\`\``;
@@ -46,7 +47,7 @@ async function handler(m) {
         await m.reply(text);
         return;
     } else {
-        name = _ouringamedatajs.searchItem.call(void 0, 'asmaulhusna.json', query, 'latin');
+        name = searchItem('asmaulhusna.json', query, 'latin');
     }
     
     if (!name) {
@@ -66,8 +67,7 @@ async function handler(m) {
     await m.reply(text);
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = {
+    config: pluginConfig,
+    handler
+};

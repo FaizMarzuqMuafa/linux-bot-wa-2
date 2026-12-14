@@ -1,5 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj; } else { var newObj = {}; if (obj != null) { for (var key in obj) { if (Object.prototype.hasOwnProperty.call(obj, key)) { newObj[key] = obj[key]; } } } newObj.default = obj; return newObj; } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _ourinleveljs = require('../../src/lib/ourin-level.js'); var levelHelper = _interopRequireWildcard(_ourinleveljs);
+const { getDatabase } = require('../../src/lib/database')
+
 const pluginConfig = {
     name: 'addexp',
     alias: ['tambahexp', 'giveexp', 'addxp'],
@@ -27,18 +27,18 @@ function formatNumber(num) {
 
 function extractTarget(m) {
     if (m.quoted) return m.quoted.sender
-    if (_optionalChain([m, 'access', _ => _.mentionedJid, 'optionalAccess', _2 => _2.length])) return m.mentionedJid[0]
+    if (m.mentionedJid?.length) return m.mentionedJid[0]
     return null
 }
 
 async function handler(m, { sock }) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     const args = m.args
     
     const numArg = args.find(a => !isNaN(a) && !a.startsWith('@'))
     let amount = parseInt(numArg) || 0
     
-    let targetJid = await extractTarget(m)
+    let targetJid = extractTarget(m)
     
     if (!targetJid && amount > 0) {
         targetJid = m.sender
@@ -63,19 +63,23 @@ async function handler(m, { sock }) {
     }
     
     const user = db.getUser(targetJid) || db.setUser(targetJid)
- 
+    const levelHelper = require('../../src/lib/levelHelper')
     await levelHelper.addExpWithLevelCheck(sock, m, db, user, amount)
     
-    await m.react('✅')
+    m.react('✅')
     
     await m.reply(
-        `✅ Berhasil menambahkan exp *${formatNumber(amount)}* ke *@${targetJid.split('@')[0]}*`,
+        `✅ *ᴇxᴘ ᴅɪᴛᴀᴍʙᴀʜ*\n\n` +
+        `╭┈┈⬡「 📋 *ᴅᴇᴛᴀɪʟ* 」\n` +
+        `┃ 👤 ᴜsᴇʀ: @${targetJid.split('@')[0]}\n` +
+        `┃ ➕ ᴛᴀᴍʙᴀʜ: *+${formatNumber(amount)}*\n` +
+        `┃ ⭐ ᴛᴏᴛᴀʟ: *${formatNumber(user.exp)}*\n` +
+        `╰┈┈⬡`,
         { mentions: [targetJid] }
     )
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

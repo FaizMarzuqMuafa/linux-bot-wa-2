@@ -1,4 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});var _werewolfjs = require('./werewolf.js');
+const { nightActionHandler } = require('./werewolf')
+
 const pluginConfig = {
     name: 'wwsorcerer',
     alias: ['sorcerer', 'wws'],
@@ -16,11 +17,10 @@ const pluginConfig = {
 }
 
 async function handler(m, { sock }) {
-    return await _werewolfjs.nightActionHandler.call(void 0, m, { sock })
+    return await nightActionHandler(m, { sock })
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

@@ -1,5 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ssh2 = require('ssh2');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { Client } = require('ssh2')
+
 const pluginConfig = {
     name: 'installtemaenigma',
     alias: ['installthemaenigma', 'temaenigma'],
@@ -60,8 +60,8 @@ function execSSH(conn, cmd) {
     })
 }
 
-function handler(m) {
-    const text = _optionalChain([m, 'access', _ => _.text, 'optionalAccess', _2 => _2.trim, 'call', _3 => _3()])
+async function handler(m) {
+    const text = m.text?.trim()
 
     if (!text) {
         return m.reply(
@@ -88,7 +88,7 @@ function handler(m) {
         readyTimeout: 30000
     }
 
-    const conn = new (0, _ssh2.Client)()
+    const conn = new Client()
 
     m.react('🕕')
 
@@ -115,8 +115,8 @@ function handler(m) {
                 `╭┈┈⬡「 ✅ *ᴛᴇᴍᴀ ᴇɴɪɢᴍᴀ* 」\n┃ ㊗ sᴛᴀᴛᴜs: *Terinstall*\n┃ ㊗ ɪᴘ: ${ipvps}\n╰┈┈⬡\n\n> _Tema Enigma + dependencies berhasil diinstall!_`
             )
         } catch (err) {
-            m.react('☢')
-            m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+            m.react('❌')
+            m.reply(`❌ Error saat install: ${err.message}`)
         } finally {
             conn.end()
         }
@@ -126,8 +126,7 @@ function handler(m) {
     }).connect(connSettings)
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

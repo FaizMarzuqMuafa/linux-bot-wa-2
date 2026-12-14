@@ -1,5 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinlidjs = require('../../src/lib/ourin-lid.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { getParticipantJids } = require('../../src/lib/lidHelper')
+
 const pluginConfig = {
     name: ['htpremium', 'hidetagpremium', 'htprem'],
     category: 'group',
@@ -21,15 +21,15 @@ async function handler(m, { sock }) {
     try {
         const groupMeta = m.groupMetadata
         const participants = groupMeta.participants || []
-        const mentions = _ourinlidjs.getParticipantJids.call(void 0, participants)
+        const mentions = getParticipantJids(participants)
         const quoted = m.quoted
-        const [cmd, text] = _optionalChain([m, 'access', _ => _.text, 'optionalAccess', _2 => _2.split, 'call', _3 => _3('|')])
+        const [cmd, text] = m.text?.split('|')
         if (quoted) {
             const qMsg = quoted.message || {}
             const type = Object.keys(qMsg)[0]
             if (type === 'imageMessage') {
                 const media = await quoted.download()
-                const caption = _optionalChain([qMsg, 'access', _4 => _4.imageMessage, 'optionalAccess', _5 => _5.caption]) || text || ''
+                const caption = qMsg.imageMessage?.caption || text || ''
                 return sock.sendMessage(m.chat, {
                     image: media,
                     caption,
@@ -38,7 +38,7 @@ async function handler(m, { sock }) {
             }
             if (type === 'videoMessage') {
                 const media = await quoted.download()
-                const caption = _optionalChain([qMsg, 'access', _6 => _6.videoMessage, 'optionalAccess', _7 => _7.caption]) || text || ''
+                const caption = qMsg.videoMessage?.caption || text || ''
                 return sock.sendMessage(m.chat, {
                     video: media,
                     caption,
@@ -100,7 +100,7 @@ async function handler(m, { sock }) {
             const quotedText =
                 quoted.text ||
                 qMsg.conversation ||
-                _optionalChain([qMsg, 'access', _8 => _8.extendedTextMessage, 'optionalAccess', _9 => _9.text]) ||
+                qMsg.extendedTextMessage?.text ||
                 ''
 
             const finalText = text || quotedText
@@ -136,12 +136,11 @@ async function handler(m, { sock }) {
         }, { quoted: m })
 
     } catch (err) {
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        await m.reply(`❌ *ERROR*\n\n> ${err.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

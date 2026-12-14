@@ -1,4 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});var _ourindatabasejs = require('../../src/lib/ourin-database.js');
+const { getDatabase } = require('../../src/lib/database')
+
 const pluginConfig = {
     name: 'listantilink',
     alias: ['antilinklist', 'cekantilink'],
@@ -26,8 +27,8 @@ const DEFAULT_BLOCKED_LINKS = [
     'discord.com/invite'
 ]
 
-function handler(m) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+async function handler(m) {
+    const db = getDatabase()
     const groupData = db.getGroup(m.chat) || {}
     const customList = groupData.antilinkList || []
     
@@ -55,8 +56,8 @@ function handler(m) {
     m.reply(txt)
 }
 
-exports.config = pluginConfig; exports.handler = handler; exports.DEFAULT_BLOCKED_LINKS = DEFAULT_BLOCKED_LINKS;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler,
+    DEFAULT_BLOCKED_LINKS
 }

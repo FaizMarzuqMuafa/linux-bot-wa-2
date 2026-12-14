@@ -1,15 +1,13 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _ourinuploaderjs = require('../../src/lib/ourin-uploader.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _ourinserializejs = require('../../src/lib/ourin-serialize.js');
-var _awesomephonenumber = require('awesome-phonenumber');
+const { vamxUpload } = require('../../src/lib/vamx')
+const axios = require('axios')
+const FormData = require('form-data')
 
 const pluginConfig = {
-    name: 'qwa',
+    name: ['qwa'],
     alias: ['quotewa', 'fakeqwa'],
     category: 'tools',
-    description: 'Membuat gambar quote WhatsApp',
-    usage: '.qwa [teks]',
+    description: 'Membuat gambar quote WhatsApp palsu',
+    usage: '.qwa <teks> atau reply pesan',
     example: '.qwa Halo Dunia',
     isOwner: false,
     isPremium: false,
@@ -22,80 +20,86 @@ const pluginConfig = {
 
 async function getPp(sock, jid) {
     try {
-        const url = await sock.profilePictureUrl(jid, 'image')
-        return url
-    } catch (e2) {
+        return await sock.profilePictureUrl(jid, 'image')
+    } catch {
         return 'https://files.catbox.moe/ios0gb.jfif'
     }
 }
 
-async function handler(m, { sock }) {
+async function uploadImage(buffer) {
+    return vamxUpload(buffer, 'image.jpg')
+}
+
+function formatNumber(jid) {
     try {
-        let mainMsg = m
-        let quoteMsg = null
-        let textToQuote = m.args.join(' ')
+        return '+' + jid.split('@')[0].split(':')[0]
+    } catch {
+        return jid.split('@')[0]
+    }
+}
 
-        if (m.quoted && !textToQuote) {
-            mainMsg = m.quoted
-            textToQuote = mainMsg.body || ''
-            
-            if (sock.store && sock.store.loadMessage && mainMsg.id) {
-                const originalMainMsg = await sock.store.loadMessage(m.chat, mainMsg.id)
-                if (originalMainMsg) {
-                    const serializedOriginal = await _ourinserializejs.serialize.call(void 0, sock, originalMainMsg)
-                    if (serializedOriginal && serializedOriginal.quoted) {
-                        quoteMsg = serializedOriginal.quoted
-                    }
-                }
-            }
-        } else if (m.quoted && textToQuote) {
-            mainMsg = m
-            quoteMsg = m.quoted
-        }
+async function handler(m, { sock }) {
+    let mainMsg = m
+    let quoteMsg = null
+    let textToQuote = m.args.join(' ').trim()
 
-        if (!textToQuote && !mainMsg.isMedia) {
-            return m.reply(`❌ *FORMAT SALAH*\n\nKirim perintah \`.qwa <teks>\` atau reply pesan orang lain dengan \`.qwa\`.`)
-        }
-        await m.react('🕕')
-        const msgTime = mainMsg.messageTimestamp ? new Date(mainMsg.messageTimestamp * 1000) : new Date()
+    if (m.quoted && !textToQuote) {
+        mainMsg = m.quoted
+        textToQuote = m.quoted.body || m.quoted.text || ''
+    } else if (m.quoted && textToQuote) {
+        mainMsg = m
+        quoteMsg = m.quoted
+    }
+
+    if (!textToQuote && !mainMsg.isMedia) {
+        m.react('❌')
+        return m.reply(
+            `『 🌸 *ꜰᴀᴋᴇ ǫᴜᴏᴛᴇ ᴡᴀ* 🌸 』\n` +
+            `✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦\n\n` +
+            `✨ *Cara pakai:*\n\n` +
+            `*Mode 1 — Teks manual:*\n` +
+            `\`${m.prefix}qwa <teks>\`\n\n` +
+            `*Mode 2 — Reply pesan:*\n` +
+            `Reply pesan lalu kirim \`${m.prefix}qwa\`\n\n` +
+            `*Mode 3 — Reply + teks baru:*\n` +
+            `Reply pesan lalu \`${m.prefix}qwa <teks>\`\n\n` +
+            `✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦\n` +
+            `> 💖 いつき～なかの✨ siap buatin quote WA keren buat kamu~ 🌸`
+        )
+    }
+
+    m.react('⭐')
+
+    try {
+        const msgTime = mainMsg.messageTimestamp
+            ? new Date(mainMsg.messageTimestamp * 1000)
+            : new Date()
         const timeStr = `${String(msgTime.getHours()).padStart(2, '0')}.${String(msgTime.getMinutes()).padStart(2, '0')}`
+
+        // Upload media utama kalau ada
         let mainImage = null
         if (mainMsg.isMedia) {
             try {
                 const buffer = await mainMsg.download()
-                if (buffer) {
-                    mainImage = await _ourinuploaderjs.uploadImage.call(void 0, buffer)
-                }
-            } catch (err) {
-                console.error("Gagal download/upload media utama:", err)
+                if (buffer) mainImage = await uploadImage(buffer)
+            } catch (e) {
+                console.error('[QWA] Gagal upload media utama:', e.message)
             }
         }
 
+        // Upload media quoted kalau ada
         let quotedImage = null
-        if (quoteMsg && quoteMsg.isMedia) {
+        if (quoteMsg?.isMedia) {
             try {
                 const buffer = await quoteMsg.download()
-                if (buffer) {
-                    quotedImage = await _ourinuploaderjs.uploadImage.call(void 0, buffer)
-                }
-            } catch (err) {
-                console.error("Gagal download/upload media quoted:", err)
+                if (buffer) quotedImage = await uploadImage(buffer)
+            } catch (e) {
+                console.error('[QWA] Gagal upload media quoted:', e.message)
             }
-        }
-
-        const formatNumber = (numStr) => {
-            try {
-                const cleanNum = numStr.split('@')[0]
-                const pn = _awesomephonenumber.parsePhoneNumber.call(void 0, "+" + cleanNum)
-                if (pn && pn.valid && pn.number && pn.number.international) {
-                    return pn.number.international.replace(/-/g, ' ')
-                }
-            } catch (e) {}
-            return "+" + numStr.split('@')[0]
         }
 
         const payload = {
-            sender_name:  `~ ${mainMsg.pushName}` || "~ User",
+            sender_name: `~ ${mainMsg.pushName || 'User'}`,
             sender_number: formatNumber(mainMsg.sender),
             sender_avatar: await getPp(sock, mainMsg.sender),
             message: textToQuote,
@@ -107,32 +111,55 @@ async function handler(m, { sock }) {
 
         if (quoteMsg) {
             payload.quoted = {
-                name: `~ ${quoteMsg.pushName}` || "~ User",
+                name: `~ ${quoteMsg.pushName || 'User'}`,
                 number: formatNumber(quoteMsg.sender),
-                message: quoteMsg.body || ""
+                message: quoteMsg.body || quoteMsg.text || ''
             }
             if (quotedImage) payload.quoted.image = quotedImage
         }
-        const res = await _axios2.default.post('https://qwa.eeq.my.id/api/generate', payload, {
-            headers: { 'Content-Type': 'application/json' },
-            responseType: 'arraybuffer'
-        })
-        await sock.sendMessage(m.chat, {
-            image: Buffer.from(res.data),
-            caption: `✅ Berhasil membuat quote WhatsApp!`
-        }, { quoted: m })
 
-        await m.react('✅')
-    } catch (error) {
-        console.error("Error QWA:", error)
-        await m.react('❌')
-        m.reply(`❌ *GAGAL MEMBUAT QUOTE*\n\n> Terjadi kesalahan atau API sedang bermasalah.`)
+        const res = await axios.post(
+            'https://qwa.eeq.my.id/api/generate',
+            payload,
+            {
+                headers: { 'Content-Type': 'application/json' },
+                responseType: 'arraybuffer',
+                timeout: 60000
+            }
+        )
+
+        await sock.sendMessage(
+            m.chat,
+            {
+                image: Buffer.from(res.data),
+                caption:
+                    `『 🌟 *ɪᴛsᴜᴋɪ ɴᴀᴋᴀɴᴏ* — ꜰᴀᴋᴇ ǫᴜᴏᴛᴇ ᴡᴀ 🌟 』\n` +
+                    `✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦\n\n` +
+                    `💬 *${mainMsg.pushName || 'User'}*\n` +
+                    `_"${textToQuote.slice(0, 100)}${textToQuote.length > 100 ? '...' : ''}"_\n\n` +
+                    `✦✦✦✦✦✦✦✦✦✦✦✦✦✦✦\n` +
+                    `🌸 *Itsuki Bot* ✨\n` +
+                    `> 「 *いつき～なかの✨* 」\n` +
+                    `> Ini quote WA-nya~ semoga suka! 💖⭐`
+            },
+            { quoted: m }
+        )
+
+        m.react('✅')
+
+    } catch (err) {
+        console.error('[QWA] Error:', err.message)
+        m.react('❌')
+        m.reply(
+            `『 💥 *E R R O R* 』\n\n` +
+            `> ${err?.message || err?.toString() || 'Unknown error'}\n\n` +
+            `> 💔 Maaf ya~ いつき～なかの✨ gagal bikin quote-nya...\n` +
+            `> Coba lagi nanti ya~ 🌸`
+        )
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

@@ -1,5 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
+const { getDatabase } = require('../../src/lib/database')
+const config = require('../../config')
+
 const pluginConfig = {
     name: 'suitpvp',
     alias: ['suit', 'rps', 'janken'],
@@ -28,7 +29,7 @@ const EMOJI = {
 }
 
 async function handler(m, { sock }) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     
     const existingRoom = Object.values(global.suitGames).find(
         room => [room.p, room.p2].includes(m.sender)
@@ -44,7 +45,7 @@ async function handler(m, { sock }) {
     let target = null
     if (m.quoted) {
         target = m.quoted.sender
-    } else if (_optionalChain([m, 'access', _ => _.mentionedJid, 'optionalAccess', _2 => _2[0]])) {
+    } else if (m.mentionedJid?.[0]) {
         target = m.mentionedJid[0]
     }
     
@@ -104,7 +105,7 @@ async function answerHandler(m, sock) {
     if (!m.body) return false
     
     const text = m.body.trim().toLowerCase()
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     
     let room = null
     let roomId = null
@@ -260,7 +261,7 @@ async function answerHandler(m, sock) {
             await sock.sendMessage(room.chat, {
                 text: resultTxt,
                 mentions: [room.p, room.p2]
-            })
+            }, { quoted: m })
             
             delete global.suitGames[roomId]
         }
@@ -271,8 +272,8 @@ async function answerHandler(m, sock) {
     return false
 }
 
-exports.config = pluginConfig; exports.handler = handler; exports.answerHandler = answerHandler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler,
+    answerHandler
 }

@@ -1,8 +1,10 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _seaartjs = require('../../src/scraper/seaart.js');
+const nanoBanana = require('../../src/scraper/nanobanana')
+const FormData = require('form-data')
+const fetch = require('node-fetch')
+
 const pluginConfig = {
     name: 'tomanga',
-    alias: ['manga', 'mangafy', 'mangastyle'],
+    alias: ['mangafy', 'mangastyle'],
     category: 'ai',
     description: 'Ubah foto menjadi gaya manga Jepang',
     usage: '.tomanga (reply/kirim gambar)',
@@ -24,17 +26,17 @@ dynamic poses, and that distinctive manga art style.`
 
 async function handler(m, { sock }) {
     const isImage = m.isImage || (m.quoted && (m.quoted.isImage || m.quoted.type === 'imageMessage'))
-    
+
     if (!isImage) {
         return m.reply(
             `📖 *ᴛᴏ ᴍᴀɴɢᴀ*\n\n` +
-            `> Kirim/reply gambar untuk diubah ke gaya manga\n\n` +
+            `Kyaa~ いつき～なかの✨ seneng banget sama manga! Tapi reply atau kirim gambarnya dulu dong~ 🌸\n\n` +
             `\`${m.prefix}tomanga\``
         )
     }
-    
+
     m.react('🕕')
-    
+
     try {
         let buffer
         if (m.quoted && m.quoted.isMedia) {
@@ -42,28 +44,70 @@ async function handler(m, { sock }) {
         } else if (m.isMedia) {
             buffer = await m.download()
         }
-        
+
         if (!buffer) {
             m.react('❌')
-            return m.reply(`❌ Gagal mendownload gambar`)
+            return m.reply(`❌ *Ara ara~*\n\n> いつき～なかの✨ gagal download gambarnya nih... coba lagi ya~ 🥺`)
         }
-        
-        const result = await _seaartjs.live3d.call(void 0, buffer, PROMPT)
-        
-        m.react('✅')
-        
-        await sock.sendMedia(m.chat, result.image, null, m, {
-            type: 'image',
-        })
-        
+
+        // 🔥 1. COBA NANOBANANA
+        try {
+            const result = await nanoBanana(buffer, PROMPT)
+            m.react('✅')
+            return await sock.sendMedia(m.chat, result, null, m, { type: 'image' })
+        } catch (e) {
+            console.log('[ToManga] NanoBanana gagal:', e.message)
+        }
+
+        // 🔥 2. FALLBACK THERESAV
+        try {
+            const form = new FormData()
+            form.append('image', buffer, {
+                filename: 'image.jpg',
+                contentType: 'image/jpeg'
+            })
+
+            const res = await fetch(
+                global.API('theresav', '/image/tomanga', {}, 'apikey'),
+                {
+                    method: 'POST',
+                    body: form,
+                    headers: form.getHeaders()
+                }
+            )
+
+            if (!res.ok) {
+                const text = await res.text().catch(() => '')
+                throw new Error(`Status ${res.status}${text ? ` - ${text}` : ''}`)
+            }
+
+            const result = Buffer.from(await res.arrayBuffer())
+
+            if (!result || result.length < 1000) throw new Error('Hasil gambar tidak valid')
+
+            m.react('✅')
+
+            return await sock.sendMessage(m.chat, {
+                image: result,
+                caption: `📖 *ᴛᴏ ᴍᴀɴɢᴀ*\n\n> Sugoi~! Foto kamu udah jadi manga sekarang! Kawaii kan? ⭐`
+            }, { quoted: m })
+        } catch (e) {
+            console.log('[ToManga] Theresav gagal:', e.message)
+        }
+
+        throw new Error('Semua API lagi sibuk, coba lagi nanti ya~ 💀')
+
     } catch (error) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(
+            `❌ *Gomen ne~* ✦\n\n` +
+            `> ${error.message}\n\n` +
+            `_Ai udah coba yang terbaik tapi gagal juga... coba lagi nanti ya~ 🌸_`
+        )
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

@@ -1,4 +1,4 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});const pluginConfig = {
+const pluginConfig = {
     name: 'cektinggi',
     alias: ['tinggi', 'tall'],
     category: 'cek',
@@ -15,8 +15,6 @@
 }
 
 async function handler(m) {
-        const mentioned = m.mentionedJid[0] || m.sender
-
         const tinggi = Math.floor(Math.random() * 50) + 150
     
     let desc = ''
@@ -34,17 +32,16 @@ async function handler(m) {
     
     let txt = mentioned === m.sender ? `Hai @${mentioned.split('@')[0]}
     
-Tinggi badan kamu *${tinggi} cm*
+Tingkat ketinggian kamu *${percent}%*
 \`\`\`${desc}\`\`\`` : `Kamu ingin ngecek tingkat ketinggian @${mentioned.split('@')[0]} yak? 
     
-Tinggi badan dia sebesar *${tinggi} cm*
+Tingkat ketinggian dia sebesar *${percent}%*
 \`\`\`${desc}\`\`\``
     
     await m.reply(txt, { mentions: [mentioned] })
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

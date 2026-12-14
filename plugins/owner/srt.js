@@ -1,16 +1,15 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _crypto = require('crypto'); var _crypto2 = _interopRequireDefault(_crypto);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _ourin = require('ourin');
+const hsAsset = require('../../src/lib/assets');
+const { uploadVerified } = require('../../src/lib/uploader');
+const crypto = require('crypto');
+const config = require('../../config');
+const { getDatabase } = require('../../src/lib/database');
+const { generateWAMessageFromContent, generateWAMessage, jidNormalizedUser } = require('nakano');
 
 const pluginConfig = {
     name: 'srt',
     alias: ['shufflereplythumb', 'shufflereply'],
     category: 'owner',
-    description: 'Sistem Shuffle Reply Thumb (SRT) untuk reply random image interaktif',
+    description: 'Sistem Shuffle Reply Thumb (SRT) untuk reply random image di semua variant',
     usage: '.srt on',
     example: '.srt on',
     isOwner: true,
@@ -26,64 +25,134 @@ if (!global.srtSession) {
     global.srtSession = {};
 }
 
-const SHUFFLE_DIR = _path2.default.join(process.cwd(), 'assets', 'image', 'shuffle');
-
 function countShuffleImages() {
-    if (!_fs2.default.existsSync(SHUFFLE_DIR)) return 0;
-    const files = _fs2.default.readdirSync(SHUFFLE_DIR);
-    return files.filter(f => f.endsWith('.jpg') || f.endsWith('.png') || f.endsWith('.jpeg')).length;
+    return hsAsset.shuffleList().length;
 }
 
-async function handler(m, { sock, args }) {
+const retry = async (fn, tries = 3) => {
+    for (let i = 0; i < tries; i++) {
+        try {
+            return await fn();
+        } catch (e) {
+            console.error(`SRT retry ${i + 1}/${tries}:`, e?.message || e);
+            if (i === tries - 1) throw e;
+            await new Promise(r => setTimeout(r, 1500 * (i + 1)));
+        }
+    }
+};
+
+async function handler(m, { sock, args = [] }) {
     try {
-        const db = _ourindatabasejs.getDatabase.call(void 0, );
-        const action = _optionalChain([args, 'access', _ => _[0], 'optionalAccess', _2 => _2.toLowerCase, 'call', _3 => _3()]);
+        const db = getDatabase();
+        const action = args[0]?.toLowerCase();
 
         if (!action) {
-            return m.reply(`🛠️ *SISTEM SHUFFLE REPLY THUMB (SRT)*\n\nSelamat datang di menu pengelolaan gambar balasan otomatis. Sistem ini memungkinkan bot untuk membalas dengan gambar *thumbnail* yang diacak secara otomatis dari koleksi yang kamu simpan.\n\nBerikut adalah daftar perintah yang tersedia:\n- *.srt on* : Mengaktifkan fitur shuffle secara global.\n- *.srt off* : Menonaktifkan fitur shuffle dan kembali ke pengaturan awal.\n- *.srt c* : Membuka sesi tangkapan gambar untuk menambahkan koleksi baru ke dalam database.\n- *.srt d* : Menutup sesi tangkapan gambar.\n- *.srt list* : Menampilkan seluruh koleksi gambar yang telah tersimpan di dalam database bot.\n- *.srt del* : Menghapus gambar dari database (Gunakan *.srt list* terlebih dahulu untuk memunculkan gambarnya, lalu *reply* salah satu gambar tersebut dengan perintah ini).`);
+            await m.reply(
+                `╭┈┈⬡ *sɪsᴛᴇᴍ sʀᴛ* ⬡\n` +
+                `┊ Kon-いつき～なかの✨~ Kak *${m.pushName}*! 🌸\n` +
+                `┊ Sistem *Shuffle Reply Thumb* bikin balasan bot pakai thumbnail acak dari koleksi gambar yang kamu simpan sendiri.\n` +
+                `┊\n` +
+                `┊ *.srt on* — aktifin shuffle secara global\n` +
+                `┊ *.srt off* — matiin, balik ke thumbnail default\n` +
+                `┊ *.srt c* — mulai sesi capture gambar baru\n` +
+                `┊ *.srt d* — tutup sesi capture\n` +
+                `┊ *.srt list* — liat semua koleksi tersimpan\n` +
+                `┊ *.srt clean* — buang gambar rusak/kosong\n` +
+                `┊ *.srt del* — hapus gambar (reply salah satu dari list)\n` +
+                `┊ *.srt replace <no/hash> <url>* — ganti URL gambar by nomor/hash\n` +
+                `┊ *.srt replace <url>* — ganti URL gambar yang di-reply\n` +
+                `╰┈┈┈┈┈┈┈┈⬡`
+            );
+            return;
         }
 
         if (action === 'on') {
             db.setting('srtEnabled', true);
-            await m.reply('✅ *FITUR SRT BERHASIL DIAKTIFKAN*\n\nFitur ini telah menyala secara global. Setiap balasan bot yang mendukung *thumbnail* sekarang akan menampilkan gambar secara acak dari dalam folder shuffle yang telah dikumpulkan.');
-        } 
+            await m.reply(
+                `╭┈┈⬡ *sʀᴛ ᴀᴋᴛɪғ* ⬡\n` +
+                `┊ Yay~ fitur SRT sudah nyala global! ⭐\n` +
+                `┊ Semua variant reply yang punya thumbnail sekarang bakal nampilin gambar acak dari koleksi shuffle ya Kak~\n` +
+                `╰┈┈┈┈┈┈┈┈⬡`
+            );
+        }
         else if (action === 'off') {
             db.setting('srtEnabled', false);
-            await m.reply('❌ *FITUR SRT BERHASIL DINONAKTIFKAN*\n\nPenggunaan *thumbnail* acak telah dimatikan. Semua balasan bot akan kembali menggunakan gambar *default* bawaan sistem.');
-        } 
+            await m.reply(
+                `╭┈┈⬡ *sʀᴛ ɴᴏɴᴀᴋᴛɪғ* ⬡\n` +
+                `┊ Oke~ shuffle thumbnail dimatiin. Balasan bot balik pakai gambar default bawaan いつき～なかの✨ lagi~ 🌙\n` +
+                `╰┈┈┈┈┈┈┈┈⬡`
+            );
+        }
         else if (action === 'c' || action === 'capture') {
             global.srtSession[m.chat] = { sender: m.sender, count: 0 };
             const totalImages = countShuffleImages();
-            await m.reply(`📸 *SESI TANGKAPAN GAMBAR DIMULAI*\n\nSilakan kirimkan gambar satu per satu secara terus menerus ke dalam obrolan ini. Bot akan membaca setiap gambar tersebut dan langsung menyimpannya secara otomatis ke dalam sistem *database shuffle*.\n\n- Total gambar tersimpan saat ini: *${totalImages}*\n- Jika semua gambar sudah selesai dikirimkan, hentikan sesi dengan perintah \`${m.prefix}srt d\`.`);
-        } 
+            await m.reply(
+                `╭┈┈⬡ *sᴇsɪ ᴄᴀᴘᴛᴜʀᴇ ᴅɪᴍᴜʟᴀɪ* ⬡\n` +
+                `┊ Kirimin gambar satu-satu ke chat ini ya Kak, nanti いつき～なかの✨ simpen otomatis ke database shuffle~ 📸\n` +
+                `┊\n` +
+                `┊ Total gambar tersimpan saat ini: *${totalImages}*\n` +
+                `┊ Udah selesai kirim? Ketik \`${m.prefix}srt d\` buat nutup sesinya~\n` +
+                `╰┈┈┈┈┈┈┈┈⬡`
+            );
+        }
         else if (action === 'd' || action === 'done') {
             if (!global.srtSession[m.chat] || global.srtSession[m.chat].sender !== m.sender) {
-                return m.reply('❌ Kamu sedang tidak berada di dalam sesi penangkapan gambar aktif untuk saat ini.');
+                return m.reply(
+                    `╭┈┈⬡ *ᴋᴏɴ-ᴀɪ~* ⬡\n` +
+                    `┊ Kamu gak lagi di dalam sesi capture aktif deh Kak~ 🌸\n` +
+                    `╰┈┈┈┈┈┈┈┈⬡`
+                );
             }
             const count = global.srtSession[m.chat].count;
             delete global.srtSession[m.chat];
             const totalImages = countShuffleImages();
-            await m.reply(`✅ *SESI TANGKAPAN GAMBAR SELESAI*\n\nSesi telah dihentikan dan seluruh gambar telah diproses.\n- Total gambar baru yang ditambahkan: *${count}*\n- Total keseluruhan gambar di sistem: *${totalImages}*`);
-        } 
+            await m.reply(
+                `╭┈┈⬡ *sᴇsɪ ᴄᴀᴘᴛᴜʀᴇ sᴇʟᴇsᴀɪ* ⬡\n` +
+                `┊ Sesinya udah いつき～なかの✨ tutup~ ✅\n` +
+                `┊ Gambar baru ditambahin sesi ini: *${count}*\n` +
+                `┊ Total keseluruhan di sistem: *${totalImages}*\n` +
+                `╰┈┈┈┈┈┈┈┈⬡`
+            );
+        }
         else if (action === 'list') {
-            if (!_fs2.default.existsSync(SHUFFLE_DIR)) return m.reply('❌ Belum ada satu pun gambar yang tersimpan di dalam direktori *shuffle*. Silakan lakukan penangkapan gambar terlebih dahulu.');
-            const files = _fs2.default.readdirSync(SHUFFLE_DIR).filter(f => f.endsWith('.jpg') || f.endsWith('.png') || f.endsWith('.jpeg'));
-            if (files.length === 0) return m.reply('❌ Direktori *shuffle* masih kosong. Silakan gunakan perintah tangkapan gambar untuk mulai menambahkan.');
-            
-            await m.reply(`📂 *DAFTAR GAMBAR SHUFFLE*\n\nSistem menemukan *${files.length}* gambar yang tersimpan. Sedang memproses dan merangkai album untuk ditampilkan, harap tunggu sebentar.`);
-            
+            const files = hsAsset.shuffleList();
+            if (files.length === 0) return m.reply(
+                `╭┈┈⬡ *ᴋᴏsᴏɴɢ* ⬡\n` +
+                `┊ Koleksi shuffle masih kosong nih Kak, isi URL di config.assets.shuffle atau capture dulu pakai \`${m.prefix}srt c\`~\n` +
+                `╰┈┈┈┈┈┈┈┈⬡`
+            );
+
+            await m.reply(
+                `╭┈┈⬡ *ᴅᴀғᴛᴀʀ ɢᴀᴍʙᴀʀ sʀᴛ* ⬡\n` +
+                `┊ いつき～なかの✨ nemu *${files.length}* gambar tersimpan, lagi nyusun album-nya dulu ya Kak, tunggu bentar~ 💕\n` +
+                `╰┈┈┈┈┈┈┈┈⬡`
+            );
+
             try {
-                const opener = _ourin.generateWAMessageFromContent.call(void 0, 
+                const buffers = [];
+                for (const url of files) {
+                    try {
+                        buffers.push(await hsAsset.urlBuffer(url));
+                    } catch (e) {
+                        console.error('SRT list skip (rusak):', url, '-', e?.message || e);
+                    }
+                }
+
+                if (buffers.length === 0) {
+                    return m.reply('❌ *Ara ara~* Semua gambar gagal di-download, cek URL-nya ya~ 🥺');
+                }
+
+                const opener = generateWAMessageFromContent(
                     m.chat,
                     {
-                        messageContextInfo: { messageSecret: _crypto2.default.randomBytes(32) },
+                        messageContextInfo: { messageSecret: crypto.randomBytes(32) },
                         albumMessage: {
-                            expectedImageCount: files.length,
+                            expectedImageCount: buffers.length,
                             expectedVideoCount: 0,
                         },
                     },
                     {
-                        userJid: _ourin.jidNormalizedUser.call(void 0, sock.user.id),
+                        userJid: jidNormalizedUser(sock.user.id),
                         quoted: m,
                         upload: sock.waUploadToServer,
                     }
@@ -93,16 +162,13 @@ async function handler(m, { sock, args }) {
                     messageId: opener.key.id,
                 });
 
-                for (let i = 0; i < files.length; i++) {
-                    const imgPath = _path2.default.join(SHUFFLE_DIR, files[i]);
-                    const imgBuffer = _fs2.default.readFileSync(imgPath);
-
-                    const msg = await _ourin.generateWAMessage.call(void 0, opener.key.remoteJid, { image: imgBuffer }, {
+                for (const imgBuffer of buffers) {
+                    const msg = await generateWAMessage(opener.key.remoteJid, { image: imgBuffer }, {
                         upload: sock.waUploadToServer,
                     });
 
                     msg.message.messageContextInfo = {
-                        messageSecret: _crypto2.default.randomBytes(32),
+                        messageSecret: crypto.randomBytes(32),
                         messageAssociation: {
                             associationType: 1,
                             parentMessageKey: opener.key,
@@ -114,16 +180,40 @@ async function handler(m, { sock, args }) {
                     });
                 }
             } catch (albumErr) {
-                console.error('Album Error:', albumErr);
-                return m.reply('❌ Terjadi kesalahan saat membuat album gambar.');
+                console.error('SRT Album Error:', albumErr);
+                return m.reply(
+                    `╭┈┈⬡ *ᴇʀʀᴏʀ* ⬡\n` +
+                    `┊ Waduh, gagal bikin album gambarnya Kak~ 😢\n` +
+                    `╰┈┈┈┈┈┈┈┈⬡`
+                );
             }
-        } 
+        }
+        else if (action === 'clean') {
+            const files = hsAsset.shuffleList();
+            const bad = [];
+            for (const u of files) {
+                try { await hsAsset.urlBuffer(u); } catch { bad.push(u); }
+            }
+            const removed = hsAsset.pruneShuffle(bad);
+            await m.reply(
+                `╭┈┈⬡ *ʙᴇʀsɪʜ-ʙᴇʀsɪʜ* ⬡\n` +
+                `┊ Dicek *${files.length}* gambar, *${bad.length}* rusak\n` +
+                `┊ Dihapus dari database: *${removed}*\n` +
+                `┊ (URL dari config.assets.shuffle gak ikut dihapus)\n` +
+                `╰┈┈┈┈┈┈┈┈⬡`
+            );
+        }
         else if (action === 'del' || action === 'delete') {
             const isImage = m.isImage || (m.quoted && m.quoted.isImage);
             if (!isImage) {
-                return m.reply('❌ *CARA MENGHAPUS GAMBAR:*\n\n1. Ketik `.srt list` untuk menampilkan seluruh koleksi gambar.\n2. Balas (*reply*) salah satu gambar yang muncul dari album tersebut dengan perintah `.srt del`.');
+                return m.reply(
+                    `╭┈┈⬡ *ᴄᴀʀᴀ ʜᴀᴘᴜs* ⬡\n` +
+                    `┊ 1. Ketik \`${m.prefix}srt list\` buat liat koleksinya\n` +
+                    `┊ 2. Reply salah satu gambar dari album itu pake \`${m.prefix}srt del\`\n` +
+                    `╰┈┈┈┈┈┈┈┈⬡`
+                );
             }
-            
+
             await m.react('🕕');
             let buffer;
             try {
@@ -133,30 +223,147 @@ async function handler(m, { sock, args }) {
                     buffer = await m.download();
                 }
             } catch (e) {
-                return m.reply('❌ Gagal mendownload gambar untuk dihapus.');
+                return m.reply(
+                    `╭┈┈⬡ *ᴇʀʀᴏʀ* ⬡\n` +
+                    `┊ Gagal download gambarnya buat dihapus, Kak~\n` +
+                    `╰┈┈┈┈┈┈┈┈⬡`
+                );
             }
 
             if (buffer) {
-                const hash = _crypto2.default.createHash('md5').update(buffer).digest('hex').substring(0, 10);
-                const filename = `srt_${hash}.jpg`;
-                const filepath = _path2.default.join(SHUFFLE_DIR, filename);
-
-                if (_fs2.default.existsSync(filepath)) {
-                    _fs2.default.unlinkSync(filepath);
-                    await m.reply(`✅ *GAMBAR BERHASIL DIHAPUS*\n\nGambar berhasil dihapus dari database shuffle.`);
+                const hash = crypto.createHash('md5').update(buffer).digest('hex').substring(0, 10);
+                if (hsAsset.removeShuffle(hash)) {
+                    await m.reply(
+                        `╭┈┈⬡ *ʙᴇʀʜᴀsɪʟ* ⬡\n` +
+                        `┊ Gambar udah dihapus dari database shuffle~ ✅\n` +
+                        `╰┈┈┈┈┈┈┈┈⬡`
+                    );
                 } else {
-                    await m.reply('❌ *GAMBAR TIDAK DITEMUKAN*\n\nGambar ini tidak cocok dengan yang ada di dalam database shuffle (atau sudah dihapus sebelumnya).');
+                    await m.reply(
+                        `╭┈┈⬡ *ᴛɪᴅᴀᴋ ᴅɪᴛᴇᴍᴜᴋᴀɴ* ⬡\n` +
+                        `┊ Gambar ini gak cocok sama hasil capture di database (atau udah kehapus duluan). Kalau gambarnya dari config.assets.shuffle, hapus URL-nya langsung di config.js ya~\n` +
+                        `╰┈┈┈┈┈┈┈┈⬡`
+                    );
                 }
             }
             await m.react('✅');
         }
-        else {
-            await m.reply(`❌ Perintah lanjutan "${action}" tidak dapat dikenali oleh sistem.`);
+        else if (action === 'replace') {
+            // ─── .srt replace <nomor> <url> ───────────────────────────────
+            // ─── .srt replace <hash> <url> ────────────────────────────────
+            // ─── .srt replace <url>  (reply gambar dari album) ───────────
+
+            const param1 = args[1];  // nomor, hash, atau url langsung
+            const param2 = args[2];  // url baru (kalau param1 adalah nomor/hash)
+            const isQuotedImage = m.quoted && m.quoted.isImage;
+
+            // Mode 1: reply gambar + .srt replace <url_baru>
+            if (isQuotedImage && param1 && param1.startsWith('http')) {
+                await m.react('🕕');
+                let buffer;
+                try {
+                    buffer = await m.quoted.download();
+                } catch (e) {
+                    return m.reply(
+                        `╭┈┈⬡ *ᴇʀʀᴏʀ* ⬡\n` +
+                        `┊ Gagal download gambar yang di-reply~ 😢\n` +
+                        `╰┈┈┈┈┈┈┈┈⬡`
+                    );
+                }
+                const hash = crypto.createHash('md5').update(buffer).digest('hex').substring(0, 10);
+                if (!hsAsset.hasShuffle(hash)) {
+                    return m.reply(
+                        `╭┈┈⬡ *ᴛɪᴅᴀᴋ ᴅɪᴛᴇᴍᴜᴋᴀɴ* ⬡\n` +
+                        `┊ Gambar yang di-reply gak ada di database capture~ Coba dari hasil \`.srt list\` ya Kak~\n` +
+                        `╰┈┈┈┈┈┈┈┈⬡`
+                    );
+                }
+                hsAsset.replaceShuffle(hash, param1);
+                await m.react('✅');
+                return m.reply(
+                    `╭┈┈⬡ *ʙᴇʀʜᴀsɪʟ ᴅɪɢᴀɴᴛɪ* ⬡\n` +
+                    `┊ URL gambar berhasil diganti~ ✅\n` +
+                    `┊ Hash : \`${hash}\`\n` +
+                    `┊ URL baru : ${param1}\n` +
+                    `╰┈┈┈┈┈┈┈┈⬡`
+                );
+            }
+
+            // Mode 2: .srt replace <nomor> <url_baru>
+            if (param1 && param2 && /^\d+$/.test(param1)) {
+                const idx = parseInt(param1) - 1;
+                const list = hsAsset.shuffleList();
+                if (idx < 0 || idx >= list.length) {
+                    return m.reply(
+                        `╭┈┈⬡ *ɴᴏᴍᴏʀ ɪɴᴠᴀʟɪᴅ* ⬡\n` +
+                        `┊ Nomor *${param1}* gak ada~ Total gambar sekarang: *${list.length}*\n` +
+                        `╰┈┈┈┈┈┈┈┈⬡`
+                    );
+                }
+                const targetUrl = list[idx];
+                const replaced = hsAsset.replaceShuffleByUrl(targetUrl, param2);
+                if (!replaced) {
+                    return m.reply(
+                        `╭┈┈⬡ *ɢᴀɢᴀʟ* ⬡\n` +
+                        `┊ Gambar nomor *${param1}* ada di config.assets.shuffle (bukan hasil capture), ganti langsung di config.js ya Kak~\n` +
+                        `╰┈┈┈┈┈┈┈┈⬡`
+                    );
+                }
+                return m.reply(
+                    `╭┈┈⬡ *ʙᴇʀʜᴀsɪʟ ᴅɪɢᴀɴᴛɪ* ⬡\n` +
+                    `┊ Gambar nomor *${param1}* berhasil diganti~ ✅\n` +
+                    `┊ URL lama : ${targetUrl}\n` +
+                    `┊ URL baru : ${param2}\n` +
+                    `╰┈┈┈┈┈┈┈┈⬡`
+                );
+            }
+
+            // Mode 3: .srt replace <hash> <url_baru>
+            if (param1 && param2 && !param1.startsWith('http')) {
+                if (!hsAsset.hasShuffle(param1)) {
+                    return m.reply(
+                        `╭┈┈⬡ *ʜᴀsʜ ᴛɪᴅᴀᴋ ᴅɪᴛᴇᴍᴜᴋᴀɴ* ⬡\n` +
+                        `┊ Hash \`${param1}\` gak ada di database~ Cek lagi ya Kak~\n` +
+                        `╰┈┈┈┈┈┈┈┈⬡`
+                    );
+                }
+                hsAsset.replaceShuffle(param1, param2);
+                return m.reply(
+                    `╭┈┈⬡ *ʙᴇʀʜᴀsɪʟ ᴅɪɢᴀɴᴛɪ* ⬡\n` +
+                    `┊ URL gambar dengan hash \`${param1}\` berhasil diganti~ ✅\n` +
+                    `┊ URL baru : ${param2}\n` +
+                    `╰┈┈┈┈┈┈┈┈⬡`
+                );
+            }
+
+            // Tidak ada parameter valid
+            return m.reply(
+                `╭┈┈⬡ *ᴄᴀʀᴀ ᴘᴀᴋᴀɪ ʀᴇᴘʟᴀᴄᴇ* ⬡\n` +
+                `┊ Ada 3 cara:\n` +
+                `┊\n` +
+                `┊ *1. By nomor:*\n` +
+                `┊ \`${m.prefix}srt replace 3 https://...\`\n` +
+                `┊\n` +
+                `┊ *2. By hash:*\n` +
+                `┊ \`${m.prefix}srt replace abc123 https://...\`\n` +
+                `┊\n` +
+                `┊ *3. Reply gambar:*\n` +
+                `┊ Reply gambar dari \`.srt list\`, lalu:\n` +
+                `┊ \`${m.prefix}srt replace https://...\`\n` +
+                `╰┈┈┈┈┈┈┈┈⬡`
+            );
         }
-        
+        else {
+            await m.reply(
+                `╭┈┈⬡ *ᴛɪᴅᴀᴋ ᴅɪᴋᴇɴᴀʟ* ⬡\n` +
+                `┊ Perintah lanjutan "${action}" gak いつき～なかの✨ kenal deh~\n` +
+                `╰┈┈┈┈┈┈┈┈⬡`
+            );
+        }
+
     } catch (error) {
-        console.error('SRT List Error:', error);
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
+        console.error('SRT Error:', error);
+        await m.reply('❌ *Ehh~* Terjadi kesalahan pada sistem SRT~ 🥺');
     }
 }
 
@@ -172,41 +379,39 @@ async function srtAnswerHandler(m, sock) {
 
     try {
         await m.react('🕕');
-        let buffer;
-        if (m.quoted && m.quoted.isImage) {
-            buffer = await m.quoted.download();
-        } else if (m.isImage) {
-            buffer = await m.download();
-        }
+        const target = (m.quoted && m.quoted.isImage) ? m.quoted : m;
+        const buffer = await retry(() => target.download());
 
-        if (buffer) {
-            if (!_fs2.default.existsSync(SHUFFLE_DIR)) _fs2.default.mkdirSync(SHUFFLE_DIR, { recursive: true });
-            
-            const hash = _crypto2.default.createHash('md5').update(buffer).digest('hex').substring(0, 10);
-            const ext = '.jpg';
-            const filename = `srt_${hash}${ext}`;
-            const filepath = _path2.default.join(SHUFFLE_DIR, filename);
+        if (!buffer || !buffer.length) throw new Error('buffer download kosong');
 
-            if (_fs2.default.existsSync(filepath)) {
-                await m.reply('⚠️ Gambar yang sama terdeteksi telah tersimpan di dalam database.');
-            } else {
-                _fs2.default.writeFileSync(filepath, buffer);
-                session.count++;
-                await m.reply(`✅ *GAMBAR BERHASIL DISIMPAN*\n\nGambar telah diamankan ke dalam penyimpanan lokal bot.\n- Total gambar ditambahkan pada sesi ini: *${session.count}*`);
-            }
+        const hash = crypto.createHash('md5').update(buffer).digest('hex').substring(0, 10);
+        const filename = `srt_${hash}.jpg`;
+
+        if (hsAsset.hasShuffle(hash)) {
+            await m.reply('⚠️ Gambar yang sama udah ada di database~');
+        } else {
+            const hostedUrl = await retry(() => uploadVerified(buffer, filename));
+            hsAsset.addShuffle(hostedUrl, hash);
+            session.count++;
+            await m.reply(
+                `╭┈┈⬡ *ᴛᴇʀsɪᴍᴘᴀɴ* ⬡\n` +
+                `┊ Gambar berhasil diamankan~ ✅\n` +
+                `┊ Total ditambahin sesi ini: *${session.count}*\n` +
+                `╰┈┈┈┈┈┈┈┈⬡`
+            );
         }
         await m.react('✅');
         return true;
     } catch (e) {
+        console.error('SRT Capture Error:', e);
         await m.react('❌');
-        await m.reply('❌ Terjadi kesalahan fatal saat mencoba mengunduh dan menyimpan gambar tersebut.');
+        await m.reply('❌ *Gomen ne~* Gagal mengunduh dan menyimpan gambar~ 🥺');
         return true;
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler; exports.srtAnswerHandler = srtAnswerHandler;
-
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = {
+    config: pluginConfig,
+    handler,
+    srtAnswerHandler
+};

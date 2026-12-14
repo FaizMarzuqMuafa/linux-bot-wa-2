@@ -1,4 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinjadibotmanagerjs = require('../../src/lib/ourin-jadibot-manager.js');
+const { getActiveJadibots } = require('../../src/lib/jadibotManager')
+
 const pluginConfig = {
     name: 'listjadibotaktif',
     alias: ['jadibotaktif', 'activejadibots'],
@@ -25,7 +26,7 @@ function formatUptime(ms) {
 }
 
 async function handler(m, { sock }) {
-    const active = _ourinjadibotmanagerjs.getActiveJadibots.call(void 0, )
+    const active = getActiveJadibots()
 
     if (active.length === 0) {
         return m.reply(`❌ Tidak ada jadibot yang aktif saat ini`)
@@ -36,7 +37,7 @@ async function handler(m, { sock }) {
 
     active.forEach((s, i) => {
         const uptime = formatUptime(Date.now() - s.startedAt)
-        const owner = _optionalChain([s, 'access', _ => _.ownerJid, 'optionalAccess', _2 => _2.split, 'call', _3 => _3('@'), 'access', _4 => _4[0]]) || 'Unknown'
+        const owner = s.ownerJid?.split('@')[0] || 'Unknown'
         txt += `*${i + 1}.* 🟢 @${s.id}\n`
         txt += `   ⏱️ *${uptime}* — 👤 @${owner}\n\n`
     })
@@ -60,8 +61,7 @@ async function handler(m, { sock }) {
     }, { quoted: m })
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

@@ -1,10 +1,13 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinlidjs = require('../../src/lib/ourin-lid.js');
-var _ourinrolescpaneljs = require('../../src/lib/ourin-roles-cpanel.js');
+const { isLid, lidToJid } = require('../../src/lib/lidHelper')
+const { 
+    addRole, removeRole, listByRole, canManageRole, getUserRole, VALID_SERVERS 
+} = require('../../src/lib/cpanelRoles')
+
 const ROLES = ['owner', 'ceo', 'reseller']
 const allCommands = []
 
 ROLES.forEach(role => {
-    _ourinrolescpaneljs.VALID_SERVERS.forEach(ver => {
+    VALID_SERVERS.forEach(ver => {
         allCommands.push(`add${role}${ver}`)
         allCommands.push(`del${role}${ver}`)
         allCommands.push(`list${role}${ver}`)
@@ -29,7 +32,7 @@ const pluginConfig = {
 
 function cleanJid(jid) {
     if (!jid) return null
-    if (_ourinlidjs.isLid.call(void 0, jid)) jid = _ourinlidjs.lidToJid.call(void 0, jid)
+    if (isLid(jid)) jid = lidToJid(jid)
     return jid.includes('@') ? jid : jid + '@s.whatsapp.net'
 }
 
@@ -52,7 +55,7 @@ function capitalize(str) {
     return str.charAt(0).toUpperCase() + str.slice(1)
 }
 
-function handler(m, { sock }) {
+async function handler(m, { sock }) {
     const parsed = parseCommand(m.command)
     if (!parsed) {
         return m.reply(`❌ Command tidak valid.`)
@@ -63,7 +66,7 @@ function handler(m, { sock }) {
     const roleLabel = capitalize(role)
     
     if (action === 'list') {
-        const list = _ourinrolescpaneljs.listByRole.call(void 0, server, role)
+        const list = listByRole(server, role)
         if (list.length === 0) {
             return m.reply(`📋 *ᴅᴀꜰᴛᴀʀ ${roleLabel.toUpperCase()} ${serverLabel}*\n\n> Belum ada ${role} terdaftar.`)
         }
@@ -77,8 +80,8 @@ function handler(m, { sock }) {
         return m.reply(txt)
     }
     
-    if (!_ourinrolescpaneljs.canManageRole.call(void 0, m.sender, server, role, m.isOwner)) {
-        const userRole = _ourinrolescpaneljs.getUserRole.call(void 0, m.sender, server)
+    if (!canManageRole(m.sender, server, role, m.isOwner)) {
+        const userRole = getUserRole(m.sender, server)
         return m.reply(
             `❌ *ᴀᴋsᴇs ᴅɪᴛᴏʟᴀᴋ*\n\n` +
             `> Kamu tidak bisa mengelola *${roleLabel}* di *${serverLabel}*\n` +
@@ -88,11 +91,11 @@ function handler(m, { sock }) {
     }
     
     let targetUser = null
-    if (_optionalChain([m, 'access', _ => _.quoted, 'optionalAccess', _2 => _2.sender])) {
+    if (m.quoted?.sender) {
         targetUser = getNumber(m.quoted.sender)
-    } else if (_optionalChain([m, 'access', _3 => _3.mentionedJid, 'optionalAccess', _4 => _4.length]) > 0) {
+    } else if (m.mentionedJid?.length > 0) {
         targetUser = getNumber(m.mentionedJid[0])
-    } else if (_optionalChain([m, 'access', _5 => _5.text, 'optionalAccess', _6 => _6.trim, 'call', _7 => _7()])) {
+    } else if (m.text?.trim()) {
         targetUser = m.text.trim().replace(/[^0-9]/g, '')
     }
     
@@ -106,7 +109,7 @@ function handler(m, { sock }) {
     }
     
     if (action === 'add') {
-        const result = _ourinrolescpaneljs.addRole.call(void 0, targetUser, server, role)
+        const result = addRole(targetUser, server, role)
         if (!result.success) {
             return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> ${result.error}`)
         }
@@ -118,13 +121,13 @@ function handler(m, { sock }) {
             `┃ 📱 ɴᴏᴍᴏʀ: \`${targetUser}\`\n` +
             `┃ 🏷️ ʀᴏʟᴇ: \`${roleLabel}\`\n` +
             `┃ 🖥️ sᴇʀᴠᴇʀ: \`${serverLabel}\`\n` +
-            `┃ 📊 ᴛᴏᴛᴀʟ: \`${_ourinrolescpaneljs.listByRole.call(void 0, server, role).length}\` ${role}\n` +
+            `┃ 📊 ᴛᴏᴛᴀʟ: \`${listByRole(server, role).length}\` ${role}\n` +
             `╰┈┈⬡`
         )
     }
     
     if (action === 'del') {
-        const result = _ourinrolescpaneljs.removeRole.call(void 0, targetUser, server, role)
+        const result = removeRole(targetUser, server, role)
         if (!result.success) {
             return m.reply(`❌ *ɢᴀɢᴀʟ*\n\n> ${result.error}`)
         }
@@ -134,13 +137,12 @@ function handler(m, { sock }) {
             `✅ *${roleLabel.toUpperCase()} ᴅɪʜᴀᴘᴜs*\n\n` +
             `> Nomor: \`${targetUser}\`\n` +
             `> Server: *${serverLabel}*\n` +
-            `> Total: *${_ourinrolescpaneljs.listByRole.call(void 0, server, role).length}* ${role}`
+            `> Total: *${listByRole(server, role).length}* ${role}`
         )
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

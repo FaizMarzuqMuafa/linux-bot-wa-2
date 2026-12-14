@@ -1,6 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _googlettsapi = require('google-tts-api'); var _googlettsapi2 = _interopRequireDefault(_googlettsapi);
+const gtts = require('gtts')
+
 const pluginConfig = {
     name: 'cekkhodam',
     alias: ['khodam', 'cekhodam'],
@@ -16,6 +15,7 @@ const pluginConfig = {
     energi: 1,
     isEnabled: true
 }
+
 const KHODAMS = [
     { name: "Harimau Putih", meaning: "Kamu kuat dan berani seperti harimau, karena pendahulumu mewariskan kekuatan besar padamu." },
     { name: "Lampu Tertidur", meaning: "Terlihat ngantuk tapi selalu memberikan cahaya yang hangat" },
@@ -65,17 +65,19 @@ const KHODAMS = [
     { name: "Bantal Guling", meaning: "Selalu nyaman di pelukan" },
     { name: "Anjing Pelacak", meaning: "Kamu setia dan penuh dedikasi, selalu menemukan jalan menuju tujuanmu." }
 ]
+
 function getRandomKhodam() {
     const idx = Math.floor(Math.random() * KHODAMS.length)
     return KHODAMS[idx]
 }
+
 async function handler(m, { sock }) {
     let targetJid = m.sender
     let targetName = m.pushName || m.sender.split('@')[0]
     if (m.quoted) {
         targetJid = m.quoted.sender
         targetName = m.quoted.pushName || targetJid.split('@')[0]
-    } else if (_optionalChain([m, 'access', _ => _.mentionedJid, 'optionalAccess', _2 => _2[0]])) {
+    } else if (m.mentionedJid?.[0]) {
         targetJid = m.mentionedJid[0]
         targetName = targetJid.split('@')[0]
     } else if(m.text) {
@@ -83,15 +85,23 @@ async function handler(m, { sock }) {
     }
     const khodam = getRandomKhodam()
     let txt = `Halo kak ${targetName || ""}, Khodam kamu adalah ${khodam.name}, Khodam ini memiliki arti: ${khodam.meaning}`
-    try {
-        const audioUrl = _googlettsapi2.default.getAudioUrl(txt, { lang: 'id', slow: false, host: 'https://translate.google.com' });
-        await sock.sendMessage(m.chat, { audio: { url: audioUrl }, mimetype: 'audio/mpeg' }, { quoted: m });
-    } catch (e) {
-        m.reply(txt);
-    }
+    const tts = new gtts(txt, 'id')
+    const fs = require('fs')
+    const path = require('path')
+    const id = Date.now()
+    const tempPath = path.join(process.cwd(), 'temp', `khodam-${id}.mp3`)
+    tts.save(tempPath, async function (err) {
+        if (err) return console.log(err)
+        await sock.sendMedia(m.chat, fs.readFileSync(tempPath), null, m, { type: 'audio' })
+        try {
+            fs.unlinkSync(tempPath)
+        } catch (error) {
+            
+        }
+    })
 }
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+
+module.exports = {
+    config: pluginConfig,
+    handler
 }

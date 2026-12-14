@@ -1,5 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
+const { getDatabase } = require('../../src/lib/database')
+const config = require('../../config')
+
 const pluginConfig = {
     name: ['disableenergi', 'enableenergi'],
     alias: ['offenergi', 'onenergi'],
@@ -14,14 +15,14 @@ const pluginConfig = {
 }
 
 async function handler(m) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     const cmd = m.command.toLowerCase()
     const isEnable = ['enableenergi', 'onenergi'].includes(cmd)
 
     db.setting('energi', isEnable)
     db.save()
 
-    await m.react(isEnable ? '⚡' : '🔌')
+    m.react(isEnable ? '⚡' : '🔌')
     return m.reply(
         isEnable
             ? '⚡ *sɪsᴛᴇᴍ ᴇɴᴇʀɢɪ ᴅɪᴀᴋᴛɪꜰᴋᴀɴ*\n\n> Setiap command sekarang memerlukan energi.'
@@ -29,8 +30,7 @@ async function handler(m) {
     )
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

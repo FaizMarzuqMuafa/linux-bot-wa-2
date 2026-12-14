@@ -1,6 +1,10 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _ourinautoanimejs = require('../../src/lib/ourin-auto-anime.js');
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const {
+    loadSent, saveSent, loadState, saveState,
+    getOngoingAnimeList, startAutoCheck, stopAutoCheck,
+    runCheck, isRunning
+} = require('../../src/lib/autoanimeWinbu')
+const config = require('../../config')
+
 const pluginConfig = {
     name: 'autoanimewinbu',
     alias: ['aaw', 'autoanime'],
@@ -17,14 +21,15 @@ const pluginConfig = {
     isEnabled: true
 }
 
-async function handler(m, { sock, args }) {
-    const sub = m.text
-    const state = _ourinautoanimejs.loadState.call(void 0, )
-
+async function handler(m, { sock }) {
+    const parts = (m.text || '').trim().split(/\s+/).filter(Boolean)
+    const sub = (parts[0] || '').toLowerCase()
+    const rest = parts.slice(1).join(' ').trim()
+    const state = loadState()
 
     switch (sub) {
         case 'start': {
-            if (_ourinautoanimejs.isRunning.call(void 0, )) {
+            if (isRunning()) {
                 return m.reply(`⚠️ AutoAnime sudah berjalan!`)
             }
 
@@ -39,8 +44,8 @@ async function handler(m, { sock, args }) {
             }
 
             const interval = state.interval || 5
-            _ourinautoanimejs.startAutoCheck.call(void 0, sock, interval)
-            _ourinautoanimejs.saveState.call(void 0, { ...state, enabled: true })
+            startAutoCheck(sock, interval)
+            saveState({ ...state, enabled: true })
 
             return sock.sendMessage(m.chat, {
                 text: `✅ *ᴀᴜᴛᴏ ᴀɴɪᴍᴇ sᴛᴀʀᴛᴇᴅ*\n\n` +
@@ -69,14 +74,14 @@ async function handler(m, { sock, args }) {
         }
 
         case 'stop': {
-            _ourinautoanimejs.stopAutoCheck.call(void 0, )
-            _ourinautoanimejs.saveState.call(void 0, { ...state, enabled: false })
+            stopAutoCheck()
+            saveState({ ...state, enabled: false })
             return m.reply(`🛑 *AutoAnime dihentikan*`)
         }
 
         case 'status': {
-            const sent = _ourinautoanimejs.loadSent.call(void 0, )
-            const running = _ourinautoanimejs.isRunning.call(void 0, )
+            const sent = loadSent()
+            const running = isRunning()
             const groups = state.groups || []
 
             let txt = `📊 *ᴀᴜᴛᴏ ᴀɴɪᴍᴇ sᴛᴀᴛᴜs*\n\n`
@@ -98,22 +103,22 @@ async function handler(m, { sock, args }) {
 
         case 'cek':
         case 'check': {
-            if (!_ourinautoanimejs.isRunning.call(void 0, )) {
-                _ourinautoanimejs.startAutoCheck.call(void 0, sock, state.interval || 5)
+            if (!isRunning()) {
+                startAutoCheck(sock, state.interval || 5)
             }
             await m.reply('🔍 Mengecek anime terbaru...')
             try {
-                await _ourinautoanimejs.runCheck.call(void 0, )
+                await runCheck()
                 return m.reply('✅ Pengecekan selesai')
             } catch (e) {
-                m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+                return m.reply(`❌ Error: ${e.message}`)
             }
         }
 
         case 'list': {
             await m.reply('📺 Mengambil daftar anime...')
             try {
-                const list = await _ourinautoanimejs.getOngoingAnimeList.call(void 0, )
+                const list = await getOngoingAnimeList()
                 if (list.length === 0) return m.reply('❌ Tidak ada anime ditemukan')
 
                 let txt = `📺 *ᴅᴀꜰᴛᴀʀ ᴀɴɪᴍᴇ ᴛᴇʀʙᴀʀᴜ*\n\n`
@@ -125,20 +130,19 @@ async function handler(m, { sock, args }) {
 
                 return sock.sendMessage(m.chat, { text: txt }, { quoted: m })
             } catch (e) {
-                m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+                return m.reply(`❌ Error: ${e.message}`)
             }
         }
 
         case 'reset': {
-            const sent = _ourinautoanimejs.loadSent.call(void 0, )
+            const sent = loadSent()
             const count = sent.size
-            _ourinautoanimejs.saveSent.call(void 0, new Set())
+            saveSent(new Set())
             return m.reply(`✅ Reset! *${count}* episode dihapus dari riwayat.\n> Semua episode bisa terkirim ulang.`)
         }
 
         case 'addgrup':
         case 'addgroup': {
-            const rest = (typeof args === 'string' ? args : '').replace(/^(addgrup|addgroup)\s*/i, '').trim()
             let grupId = rest
 
             if (!grupId && m.isGroup) {
@@ -159,13 +163,12 @@ async function handler(m, { sock, args }) {
             }
 
             groups.push(grupId)
-            _ourinautoanimejs.saveState.call(void 0, { ...state, groups })
+            saveState({ ...state, groups })
             return m.reply(`✅ Grup \`${grupId}\` ditambahkan ke target\n> Total: *${groups.length}* grup`)
         }
 
         case 'delgrup':
         case 'delgroup': {
-            const rest = (typeof args === 'string' ? args : '').replace(/^(delgrup|delgroup)\s*/i, '').trim()
             let grupId = rest
 
             if (!grupId && m.isGroup) {
@@ -179,29 +182,28 @@ async function handler(m, { sock, args }) {
             }
 
             groups.splice(idx, 1)
-            _ourinautoanimejs.saveState.call(void 0, { ...state, groups })
+            saveState({ ...state, groups })
             return m.reply(`✅ Grup \`${grupId}\` dihapus dari target\n> Sisa: *${groups.length}* grup`)
         }
 
         case 'interval': {
-            const rest = (typeof args === 'string' ? args : '').replace(/^interval\s*/i, '').trim()
             const mins = parseInt(rest)
             if (!mins || mins < 1 || mins > 60) {
                 return m.reply(`❌ Interval harus 1-60 menit\n\n> Contoh: \`${m.prefix}autoanimewinbu interval 10\``)
             }
 
-            _ourinautoanimejs.saveState.call(void 0, { ...state, interval: mins })
+            saveState({ ...state, interval: mins })
 
-            if (_ourinautoanimejs.isRunning.call(void 0, )) {
-                _ourinautoanimejs.stopAutoCheck.call(void 0, )
-                _ourinautoanimejs.startAutoCheck.call(void 0, sock, mins)
+            if (isRunning()) {
+                stopAutoCheck()
+                startAutoCheck(sock, mins)
             }
 
             return m.reply(`✅ Interval diubah ke *${mins} menit*`)
         }
 
         default: {
-            const running = _ourinautoanimejs.isRunning.call(void 0, )
+            const running = isRunning()
             return sock.sendMessage(m.chat, {
                 text: `🎬 *ᴀᴜᴛᴏ ᴀɴɪᴍᴇ ᴡɪɴʙᴜ*\n\n` +
                     `> Status: *${running ? '🟢 ON' : '🔴 OFF'}*\n\n` +
@@ -236,8 +238,7 @@ async function handler(m, { sock, args }) {
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

@@ -1,6 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinhttpjs = require('../../src/lib/ourin-http.js');
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { f } = require('../../src/lib/undici')
+const config = require('../../config')
+
 const pluginConfig = {
     name: 'anime-gen',
     alias: ['animegen', 'aianimegen', 'genai-anime'],
@@ -36,15 +36,15 @@ async function handler(m, { sock }) {
         )
     }
     
-    m.react('🕕')
+    m.react('🎨')
 
     try {
-        const NEOXR_APIKEY = _optionalChain([_configjs2.default, 'access', _ => _.APIkey, 'optionalAccess', _2 => _2.neoxr]) || 'Milik-Bot-OurinMD'
+        const NEOXR_APIKEY = config.APIkey?.neoxr || 'Milik-Bot-OurinMD'
         const apiUrl = `https://api.neoxr.eu/api/ai-anime?q=${encodeURIComponent(prompt)}&apikey=${NEOXR_APIKEY}`
         
-        const data = await _ourinhttpjs.f.call(void 0, apiUrl)
+        const data = await f(apiUrl)
         
-        if (!_optionalChain([data, 'optionalAccess', _3 => _3.status]) || !_optionalChain([data, 'optionalAccess', _4 => _4.data, 'optionalAccess', _5 => _5.url])) {
+        if (!data?.status || !data?.data?.url) {
             m.react('❌')
             return m.reply('❌ *ɢᴀɢᴀʟ*\n\n> Gagal generate gambar. Coba lagi nanti!')
         }
@@ -55,17 +55,16 @@ async function handler(m, { sock }) {
         })
         m.react('✅')
     } catch (error) {
-        m.react('☢')
+        m.react('❌')
         if (error.code === 'ECONNABORTED') {
             m.reply('⏱️ *ᴛɪᴍᴇᴏᴜᴛ*\n\n> Request terlalu lama. Coba lagi!')
         } else {
-            m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+            m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
         }
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

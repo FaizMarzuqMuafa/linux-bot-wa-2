@@ -1,6 +1,7 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { vamxGet, vamxDownload } = require('../../src/lib/vamx')
+const axios = require('axios')
+const config = require('../../config')
+
 const pluginConfig = {
     name: 'qc',
     alias: ['qcstc', 'stcqc', 'qcstic', 'qcstick', 'quotesticker'],
@@ -71,7 +72,7 @@ const DEFAULT_PP = 'https://files.catbox.moe/nwvkbt.png'
 async function getProfilePicture(sock, jid) {
     try {
         return await sock.profilePictureUrl(jid, 'image')
-    } catch (e) {
+    } catch {
         return DEFAULT_PP
     }
 }
@@ -157,28 +158,23 @@ async function handler(m, { sock }) {
         "emojiStyle": "apple"
         }
         
-        const response = await _axios2.default.post('https://brat.siputzx.my.id/quoted', json, {
-            timeout: 60000,
-            responseType: 'arraybuffer'
-        })
-        
-        const buffer = Buffer.from(response.data, 'base64')
+        const qcRes = await vamxGet('/api/v1/canvas/qc', { text: message, name: username, username }, { timeout: 60000 })
+        const buffer = await vamxDownload(qcRes.url)
         
         await sock.sendImageAsSticker(m.chat, buffer, m, {
-            packname: _optionalChain([_configjs2.default, 'access', _ => _.sticker, 'optionalAccess', _2 => _2.packname]) || 'Ourin-AI',
-            author: _optionalChain([_configjs2.default, 'access', _3 => _3.sticker, 'optionalAccess', _4 => _4.author]) || 'Bot'
+            packname: config.sticker?.packname || 'Ourin-AI',
+            author: config.sticker?.author || 'Bot'
         })
         
         m.react('✅')
         
     } catch (error) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

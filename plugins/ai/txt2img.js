@@ -1,9 +1,8 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinhttpjs = require('./../../src/lib/ourin-http.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { vamxGet, vamxDownload } = require('../../src/lib/vamx')
+
 const pluginConfig = {
-    name: 'text2img3',
-    alias: [],
+    name: 'txt2img',
+    alias: ['texttoimage', 't2i', 'imagine'],
     category: 'ai',
     description: 'Generate gambar dari teks dengan AI',
     usage: '.txt2img <prompt> | <style>',
@@ -37,20 +36,20 @@ async function handler(m, { sock }) {
     m.react('🕕')
 
     try {
-        const { data } = await _ourinhttpjs.f.call(void 0, `https://api.neoxr.eu/api/stablediff?prompt=${encodeURIComponent(prompt)}&model=default&orientation=potrait&apikey=${_configjs2.default.APIkey.neoxr}`)
+        const result = await vamxGet('/api/v1/ai/txt2img', { prompt, width: 1024, height: 1024 })
+        const url = result?.url
+        if (!url) throw new Error('VamxAPI tidak mengembalikan gambar')
 
-        await sock.sendMedia(m.chat, data.url, null, m, {
-            type: 'image'
-        })
+        await sock.sendMedia(m.chat, url, null, m, { type: 'image' })
+        m.react('✅')
 
     } catch (error) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

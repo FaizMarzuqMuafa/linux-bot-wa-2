@@ -1,4 +1,5 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { getDatabase } = require('../../src/lib/database');
+
 const pluginConfig = {
     name: 'top',
     alias: ['top5', 'toplist'],
@@ -16,48 +17,113 @@ const pluginConfig = {
 }
 
 async function handler(m, { sock }) {
-    const kategori = _optionalChain([m, 'access', _ => _.args, 'access', _2 => _2.join, 'call', _3 => _3(' '), 'optionalAccess', _4 => _4.trim, 'call', _5 => _5()])
-    
+    const db = getDatabase();
+    const kategori = m.args.join(' ')?.trim()
+    const groupData = db.getGroup(m.chat);
+    const topVariant = groupData?.topVariant || 'classic'
+
     if (!kategori) {
         return m.reply(
-            `\`Contoh: ${m.prefix}top orang pintar\``
+`🌸 *Itsuki Mode aktif~* ✨
+
+Kategori nya mana nih~? 💭  
+Contoh yaa:
+
+➤ *${m.prefix}top orang pintar*
+
+Ayo cepat~ aku penasaran loh! 💜`
         )
     }
-    
-    m.react('🕕')
-    
+
+    m.react('🌟')
+
     try {
         const groupMeta = m.groupMetadata
         const participants = groupMeta.participants || []
-        
+
         const members = participants
             .map(p => p.jid)
-            .filter(id => id && id !== _optionalChain([sock, 'access', _6 => _6.user, 'optionalAccess', _7 => _7.id, 'optionalAccess', _8 => _8.split, 'call', _9 => _9(':'), 'access', _10 => _10[0]]) + '@s.whatsapp.net')
-        
-        if (members.length < 2) {
-            return m.reply(`❌ Member grup kurang dari 5 orang!`)
+            .filter(id => id && id !== sock.user?.id?.split(':')[0] + '@s.whatsapp.net')
+
+        if (members.length < 5) {
+            return m.reply(
+`💫 *Eits~ belum cukup!*  
+
+Butuh minimal *5 orang* di grup ini biar bisa aku pilih~
+
+Ajak yang lain dulu yaa~ ✨`
+            )
         }
-        
+
         const shuffled = members.sort(() => Math.random() - 0.5)
         const top5 = shuffled.slice(0, 5)
-        
-        const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣']
-        let list = ''
-        
-        top5.forEach((jid, index) => {
-            list += `*${index + 1}* ${medals[index]} @${jid.split('@')[0]}\n`
-        })
-        
-        await m.reply(`🏆 *ᴛᴏᴘ 5 ${kategori.toUpperCase()}*\n${list}`, { mentions: top5 })
-        m.react('✅')
+        const medals = ['🥇', '🥈', '🥉', '🏅', '🎖️']
+
+        const resolveName = (jid) => {
+    const participant = participants.find(p => p.jid === jid)
+    const name = participant?.notify
+        || participant?.name
+        || sock.store?.contacts?.[jid]?.pushName
+        || sock.store?.contacts?.[jid]?.notify
+        || sock.store?.contacts?.[jid]?.name
+    if (name) return name
+    return jid.split('@')[0]
+}
+
+        if (topVariant === 'table') {
+            const tableRows = [
+                ['Rank', 'Member'],
+                ...top5.map((jid, index) => [
+                    `${medals[index]} Rank ${index + 1}`,
+                    resolveName(jid)
+                ])
+            ]
+
+            await sock.sendTableitsuki(
+                m.key.remoteJid,
+                `TOP 5 ${kategori.toUpperCase()}`,
+                tableRows,
+                m,
+                {
+                    header: '✨ *Itsuki memilih...* ✨\n_"Hehe~ hasilnya random ya, jangan terlalu serius~"_ 🌟',
+                    footer: '💜 Semua cuma hiburan yaa~ jangan baper 🤭\n— *いつき～なかの✨ is watching~* 👀'
+                }
+            )
+        } else {
+            let list = ''
+            top5.forEach((jid, index) => {
+                list += `${medals[index]} *Rank ${index + 1}*\n👤 @${jid.split('@')[0]}\n\n`
+            })
+
+            await m.reply(
+`✨ *Itsuki memilih...* ✨
+
+🎤 *TOP 5 ${kategori.toUpperCase()}* 🎤  
+_"Hehe~ hasilnya random ya, jangan terlalu serius~"_ 🌟
+
+${list}💜 *Itu dia hasil pilihan hari ini~*  
+Semua cuma hiburan yaa~ jangan baper 🤭
+
+— *いつき～なかの✨ is watching~* 👀`,
+                { mentions: top5 }
+            )
+        }
+
+        m.react('💜')
     } catch (error) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(
+`⚠️ *Aduh... いつき～なかの✨ error nih...* 😢
+
+Kayaknya ada yang ganggu performa いつき～なかの✨ di panggung... 🎭  
+Coba lagi nanti yaa~
+
+> ${error.message}`
+        )
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

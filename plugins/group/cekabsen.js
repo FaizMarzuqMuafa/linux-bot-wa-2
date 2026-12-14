@@ -1,61 +1,104 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _momenttimezone = require('moment-timezone'); var _momenttimezone2 = _interopRequireDefault(_momenttimezone);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-const pluginConfig = {
-  name: "cekabsen",
-  alias: ["listabsen", "daftarabsen", "lihathadir"],
-  category: "group",
-  description: "Lihat daftar peserta yang sudah absen",
-  usage: ".cekabsen",
-  example: ".cekabsen",
-  isOwner: false,
-  isPremium: false,
-  isGroup: true,
-  isPrivate: false,
-  cooldown: 5,
-  energi: 0,
-  isEnabled: true,
-};
-if (!global.absensi) global.absensi = {};
-async function handler(m, { sock }) {
-  const chatId = m.chat;
-  if (!global.absensi[chatId]) {
-    return m.reply(
-      `❌ *ᴛɪᴅᴀᴋ ᴀᴅᴀ ᴀʙsᴇɴ*\n\n` +
-        `> Belum ada sesi absen di grup ini!\n\n` +
-        `> Admin dapat memulai dengan\n` +
-        `> *.mulaiabsen [keterangan]*`,
-    );
-  }
-  const absen = global.absensi[chatId];
-  const now = _momenttimezone2.default.call(void 0, ).tz("Asia/Jakarta");
-  const dateStr = now.format("D MMMM YYYY");
-  const createdDate = _momenttimezone2.default.call(void 0, absen.createdAt).tz("Asia/Jakarta");
-  const timeStr = createdDate.format("HH:mm");
-  let list = "┃ _Belum ada yang absen_";
-  if (absen.peserta.length > 0) {
-    list = absen.peserta
-      .map((jid, i) => `┃ ${i + 1}. @${jid.split("@")[0]}`)
-      .join("\n");
-  }
-  const saluranId = _optionalChain([_configjs2.default, 'access', _ => _.saluran, 'optionalAccess', _2 => _2.id]) || "120363400911374213@newsletter";
-  const saluranName = _optionalChain([_configjs2.default, 'access', _3 => _3.saluran, 'optionalAccess', _4 => _4.name]) || _optionalChain([_configjs2.default, 'access', _5 => _5.bot, 'optionalAccess', _6 => _6.name]) || "Ourin-AI";
-  await m.reply(
-    `📋 *DAFTAR YANG UDAH ABSEN*\n\n` +
-      `╭┈┈⬡「 📋 *INFO* 」\n` +
-      `┃ 📝 ${absen.keterangan}\n` +
-      `┃ 📅 ${dateStr}\n` +
-      `┃ ⏰ Dimulai: ${timeStr}\n` +
-      `┃ 👑 Dibuat: @${absen.createdBy.split("@")[0]}\n` +
-      `├┈┈⬡「 👥 *PESERTA (${absen.peserta.length})* 」\n` +
-      `${list}\n` +
-      `╰┈┈┈┈┈┈┈┈⬡\n\n` +
-      `Ketik *${m.prefix}absen* untuk hadir`,
-    { mentions: [...absen.peserta, absen.createdBy] },
-  );
-}
-exports.config = pluginConfig; exports.handler = handler;
+const config = require('../../config')
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+const pluginConfig = {
+    name: 'cekabsen',
+    alias: ['listabsen', 'daftarabsen', 'lihathadir'],
+    category: 'group',
+    description: 'Lihat daftar peserta yang sudah absen',
+    usage: '.cekabsen',
+    example: '.cekabsen',
+    isOwner: false,
+    isPremium: false,
+    isGroup: true,
+    isPrivate: false,
+    cooldown: 5,
+    energi: 0,
+    isEnabled: true
+}
+
+if (!global.absensi) global.absensi = {}
+
+async function handler(m, { sock }) {
+    const chatId = m.chat
+
+    if (!global.absensi[chatId]) {
+        return m.reply(
+`╭━━━〔 🌸 𝐈𝐭𝐬𝐮𝐤𝐢 𝐍𝐚𝐤𝐚𝐧𝐨 𝐀𝐁𝐒𝐄𝐍 🌸 〕━━━⬣
+┃ ❌ *Belum ada sesi absen~*
+┃
+┃ 💬 Minta admin untuk memulai yaa~
+┃ ✨ Gunakan:
+┃ ➤ *.mulaiabsen [keterangan]*
+╰━━━━━━━━━━━━━━━━⬣`
+        )
+    }
+
+    const absen = global.absensi[chatId]
+
+    if (!absen.data) absen.data = {}
+    if (!absen.peserta) absen.peserta = []
+
+    const moment = require('moment-timezone')
+    const now = moment().tz('Asia/Jakarta')
+
+    const dateStr = now.format('dddd, D MMMM YYYY')
+    const createdDate = moment(absen.createdAt).tz('Asia/Jakarta')
+    const timeStr = createdDate.format('HH:mm:ss')
+
+    // 🔥 LIST PESERTA FULL NAMA WA
+    let list = '┃ _Belum ada yang hadir~_'
+
+    if (absen.peserta.length > 0) {
+        const arr = await Promise.all(absen.peserta.map(async (jid, i) => {
+            let name = absen.data?.[jid]
+
+            if (!name) {
+                try {
+                    name = await sock.getName(jid)
+                } catch {
+                    name = jid.split('@')[0]
+                }
+            }
+
+            return `┃ ${i + 1}. ${name}`
+        }))
+
+        list = arr.join('\n')
+    }
+
+    // 🔥 CREATOR NAME FIX
+    let creatorName = absen.data?.[absen.createdBy]
+
+    if (!creatorName) {
+        try {
+            creatorName = await sock.getName(absen.createdBy)
+        } catch {
+            creatorName = 'Admin'
+        }
+    }
+
+    await m.reply(
+`╭━━━〔 🌸 𝐈𝐭𝐬𝐮𝐤𝐢 𝐍𝐚𝐤𝐚𝐧𝐨 𝐀𝐁𝐒𝐄𝐍 🌸 〕━━━⬣
+┃ 📋 *Daftar Kehadiran*
+┃
+┃ 💖 *Tujuan:* ${absen.keterangan}
+┃
+┣━━━〔 📊 𝐈𝐍𝐅𝐎 〕━━━⬣
+┃ 📅 ${dateStr}
+┃ ⏰ Dimulai: ${timeStr}
+┃ 👑 Dibuat oleh: ${creatorName}
+┃ 👥 Total Hadir: ${absen.peserta.length} orang
+┃
+┣━━━〔 📝 𝐏𝐄𝐒𝐄𝐑𝐓𝐀 〕━━━⬣
+${list}
+┃
+╰━━━〔 🌟 𝐍𝐎𝐓𝐄 〕━━━⬣
+> ✨ Ketik *${m.prefix}absen* untuk ikut hadir
+`
+    )
+}
+
+module.exports = {
+    config: pluginConfig,
+    handler
 }

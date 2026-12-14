@@ -1,5 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _antitoxicjs = require('./antitoxic.js');
+const { getDatabase } = require('../../src/lib/database')
+const { DEFAULT_TOXIC_WORDS } = require('./antitoxic')
+
 const pluginConfig = {
     name: 'listtoxic',
     alias: ['toxiclist', 'katatoxic', 'lihatkata'],
@@ -18,11 +19,11 @@ const pluginConfig = {
 }
 
 async function handler(m, { sock }) {
-    const db = _ourindatabasejs.getDatabase.call(void 0, )
+    const db = getDatabase()
     const groupData = db.getGroup(m.chat) || {}
     
     const customWords = groupData.toxicWords || []
-    const defaultWords = _antitoxicjs.DEFAULT_TOXIC_WORDS || []
+    const defaultWords = DEFAULT_TOXIC_WORDS || []
     
     let text = `📋 *ᴅᴀꜰᴛᴀʀ ᴋᴀᴛᴀ ᴛᴏxɪᴄ*\n\n`
     
@@ -48,8 +49,7 @@ async function handler(m, { sock }) {
     await m.reply(text)
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

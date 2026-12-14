@@ -1,509 +1,608 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }
+const hsAsset = require('../../src/lib/assets')
+const config = require('../../config')
+const { getDatabase } = require('../../src/lib/database')
+const { createGoodbyeCard } = require('../../src/lib/welcomeCard')
+const { resolveAnyLidToJid } = require('../../src/lib/lidHelper')
+const path = require('path')
+const fs = require('fs')
+const axios = require('axios')
+const sharp = require('sharp')
 
-
-
-
-
-var _ourinlidjs = require('../../src/lib/ourin-lid.js');
-var _momenttimezone = require('moment-timezone'); var _momenttimezone2 = _interopRequireDefault(_momenttimezone);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _ourincontextjs = require('../../src/lib/ourin-context.js');
-var _ourinwelcomecardjs = require('../../src/lib/ourin-welcome-card.js');
-
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _ourinassetmanagerjs = require('../../src/lib/ourin-asset-manager.js');
-var _ourin = require('ourin');
-function resolvePlaceholders(
-  template,
-  username,
-  groupName,
-  groupDesc,
-  memberCount,
-  groupOwner,
-  prefix,
-) {
-  const now = _momenttimezone2.default.call(void 0, ).tz("Asia/Jakarta");
-  const dayNames = {
-    Sunday: "Minggu",
-    Monday: "Senin",
-    Tuesday: "Selasa",
-    Wednesday: "Rabu",
-    Thursday: "Kamis",
-    Friday: "Jumat",
-    Saturday: "Sabtu",
-  };
-  const dayId = dayNames[now.format("dddd")] || now.format("dddd");
-  return template
-    .replace(/{user}/gi, `@${username}`)
-    .replace(/{number}/gi, username)
-    .replace(/{group}/gi, groupName || "Grup")
-    .replace(/{desc}/gi, groupDesc || "")
-    .replace(/{count}/gi, _optionalChain([memberCount, 'optionalAccess', _ => _.toString, 'call', _2 => _2()]) || "0")
-    .replace(/{owner}/gi, groupOwner || "Admin")
-    .replace(/{date}/gi, now.format("DD/MM/YYYY"))
-    .replace(/{time}/gi, now.format("HH:mm"))
-    .replace(/{day}/gi, dayId)
-    .replace(/{bot}/gi, _optionalChain([_configjs2.default, 'access', _3 => _3.bot, 'optionalAccess', _4 => _4.name]) || "Ourin")
-    .replace(/{prefix}/gi, prefix);
-}
 const pluginConfig = {
-  name: "goodbye",
-  alias: ["bye", "leave"],
-  category: "group",
-  description: "Mengatur goodbye message untuk grup",
-  usage: ".goodbye <on/off>",
-  example: ".goodbye on",
-  isOwner: false,
-  isPremium: false,
-  isGroup: true,
-  isPrivate: false,
-  isAdmin: true,
-  cooldown: 5,
-  energi: 0,
-  isEnabled: true,
-};
-// eslint-disable-next-line require-await
-async function buildGoodbyeMessage(
-  participant,
-  groupName,
-  groupDesc,
-  memberCount,
-  customMsg = null,
-  groupOwner = "",
-  prefix = ".",
-) {
-  const farewells = [
-    `Sayonara`,
-    `Sampai jumpa`,
-    `Bye bye`,
-    `Dadah`,
-    `See you`,
-    `Hati-hati`,
-    `Oyasumi~`,
-  ];
-  const quotes = [
-    `Semoga langkahmu selalu dimudahkan ke depannya.`,
-    `Terima kasih sudah jadi bagian dari grup ini.`,
-    `Semoga kita bisa bertemu lagi di lain waktu.`,
-    `Pintu selalu terbuka kalau suatu saat mau kembali.`,
-    `Jaga diri baik-baik ya, tomodachi.`,
-    `Kenangan di sini bakal tetap ada.`,
-  ];
-  const emojis = ["🌙", "👋", "🥀", "💫", "😢", "🤍"];
-  const headers = [
-    `🌙 Oyasumi~ minna-san...
-Hari ini satu tomodachi harus berpamitan.
-Semoga perjalanan barunya penuh kebaikan.`,
-    `🥀 Minna-san...
-Ada perpisahan kecil hari ini.
-Terima kasih sudah pernah berjalan bersama.`,
-    `💫 Sayonara~
-Bukan akhir, hanya sampai jumpa.
-Semoga hari-harimu selalu hangat.`,
-    `🌌 Minna-san...
-Satu bintang berpindah langit malam ini.
-Doakan yang terbaik untuknya ya.`,
-  ];
-  const farewell = farewells[Math.floor(Math.random() * farewells.length)];
-  const quote = quotes[Math.floor(Math.random() * quotes.length)];
-  const emoji = emojis[Math.floor(Math.random() * emojis.length)];
-  const header = headers[Math.floor(Math.random() * headers.length)];
-  const username = _optionalChain([participant, 'optionalAccess', _5 => _5.split, 'call', _6 => _6("@"), 'access', _7 => _7[0]]) || "User";
-  const now = _momenttimezone2.default.call(void 0, ).tz("Asia/Jakarta");
-  const dayNames = {
-    Sunday: "Minggu",
-    Monday: "Senin",
-    Tuesday: "Selasa",
-    Wednesday: "Rabu",
-    Thursday: "Kamis",
-    Friday: "Jumat",
-    Saturday: "Sabtu",
-  };
-  const dayId = dayNames[now.format("dddd")] || now.format("dddd");
-  if (customMsg) {
-    return resolvePlaceholders(
-      customMsg,
-      username,
-      groupName,
-      groupDesc,
-      memberCount,
-      groupOwner,
-      prefix,
-    );
-  }
-  let msg = `👋🏻 *SAYONARA MEMBER* 👋🏻\n\n`;
-  msg += `${header}\n`;
-  msg += `${emoji} ${farewell}, *@${username}* 🤍\n\n`;
-  msg += `📌 *INFO GROUP*\n`;
-  msg += `> 🏠 *Nama* : ${groupName}\n`;
-  msg += `> 👥 *Sisa Member* : ${memberCount}\n`;
-  msg += `> 📅 *Tanggal* : ${now.format("DD/MM/YYYY")}\n\n`;
-  msg += `💌 *Pesan*\n> 「 ${quote} 」\n\n🌸 _Sampai jumpa lagi, tomodachi._ 🤍`;
-
-  return msg;
-
-  return msg;
+    name: 'goodbye',
+    alias: ['gbye', 'gleave'],
+    category: 'group',
+    description: 'Mengatur goodbye message untuk grup',
+    usage: '.goodbye <on/off>',
+    example: '.goodbye on',
+    isOwner: false,
+    isPremium: false,
+    isGroup: true,
+    isPrivate: false,
+    isAdmin: true,
+    cooldown: 5,
+    energi: 0,
+    isEnabled: true
 }
+
+const GOODBYE_BUTTON_TEXTS = [
+    '★ Mata ne~ ☆',
+    '🌙 Sampai Jumpa Lagi~ ☆',
+    '🌸 Sayonara, Bintang いつき～なかの✨~ ★',
+    '💫 いつき～なかの✨ Bakal Kangen~ 🤍',
+    '🎐 Jaa ne, Hati-hati~ ☆',
+    '✨ Semoga Kita Ketemu Lagi~ ★',
+    '🤍 Makasih Udah Mampir~ ☆',
+    '👋 Dadah dari いつき～なかの✨~ ★'
+]
+
+function randomButtonText() {
+    return GOODBYE_BUTTON_TEXTS[Math.floor(Math.random() * GOODBYE_BUTTON_TEXTS.length)]
+}
+
+function buildGoodbyeMessage(participant, groupName, memberCount, customMsg = null) {
+    const farewells = [
+        `Mata ne 👋`,
+        `Sayonara 🌙`,
+        `Jaa ne~ 🤍`,
+        `Itterasshai ✨`,
+        `Bye bye 👐`,
+        `Mata itsuka 🌸`,
+        `Otsukaresama~ 💫`
+    ]
+
+    const quotes = [
+        `Cinta itu... bukan hanya soal bertemu. Tapi juga soal melepaskan dengan ikhlas ☆ 🤍`,
+        `Setiap perpisahan menyimpan kenangan yang tak akan pudar, seperti cahaya bintang~ ✨`,
+        `いつき～なかの✨ selalu percaya... orang baik akan selalu menemukan jalannya kembali ☆ 🌸`,
+        `Walau kamu pergi, cahayamu tetap bersinar di hati kami, minna 💫 ☆`,
+        `Ini bukan akhir. Ini hanya jeda sebelum bintang kita bertemu lagi~ 🌙`,
+        `Love itu nyata. Dan salah satu buktinya adalah kenangan bersamamu ☆ 🤍`
+    ]
+
+    const headers = [
+`☆ Minna... dengerin いつき～なかの✨ sebentar~ 🌙
+Hari ini, satu bintang dari grup kita berpindah langit.
+Tapi cahayanya... nggak akan pernah padam. ☆`,
+
+`★ Nee, minna-san... 💫
+Ada yang pergi hari ini. Hati いつき～なかの✨ sedikit sedih~
+Tapi いつき～なかの✨ percaya, ini bukan perpisahan yang sesungguhnya ☆`,
+
+`☆ Minna, いつき～なかの✨ mau bilang sesuatu~ 🌸
+Setiap orang yang masuk ke hidup kita adalah anugerah ★
+Dan hari ini, kita melepas salah satu dari mereka dengan penuh cinta~`,
+
+`★ Nee nee, minna-san! ✨
+いつき～なかの✨ selalu bilang... love itu yang terpenting ☆
+Dan hari ini, kita kirimkan love kita buat yang akan pergi~ 🤍`
+    ]
+
+    const farewell = farewells[Math.floor(Math.random() * farewells.length)]
+    const quote = quotes[Math.floor(Math.random() * quotes.length)]
+    const header = headers[Math.floor(Math.random() * headers.length)]
+    const username = participant?.split('@')[0] || 'User'
+
+    if (customMsg) {
+        return customMsg
+            .replace(/{user}/gi, `@${username}`)
+            .replace(/{group}/gi, groupName || 'Grup')
+            .replace(/{count}/gi, memberCount?.toString() || '0')
+    }
+
+    return `
+${header}
+
+★ ${farewell}, *@${username}* ☆
+
+╭─〔 📌 *ɪɴꜰᴏ ɢʀᴏᴜᴘ* 〕─✧
+│ 🏠 *Nama*        : \`${groupName}\`
+│ 👥 *Sisa Member* : ${memberCount}
+│ 📅 *Tanggal*     : ${require('moment-timezone')()
+        .tz('Asia/Jakarta')
+        .format('DD/MM/YYYY')}
+╰──────────────────────✦
+
+💌 *Pesan dari いつき～なかの✨~*
+「 ${quote} 」
+
+☆ _Mata ne, bintangku. いつき～なかの✨ akan selalu ingat kamu~_ ★
+`
+}
+
 async function sendGoodbyeMessage(sock, groupJid, participant, groupMeta) {
-  try {
-    const db = _ourindatabasejs.getDatabase.call(void 0, );
-    const groupData = db.getGroup(groupJid);
-    if (_optionalChain([groupData, 'optionalAccess', _8 => _8.goodbye]) !== true && _optionalChain([groupData, 'optionalAccess', _9 => _9.leave]) !== true) return false;
-    const goodbyeType = db.setting("goodbyeType") || 1;
-    if (_optionalChain([groupMeta, 'optionalAccess', _10 => _10.participants])) {
-      _ourinlidjs.cacheParticipantLids.call(void 0, groupMeta.participants);
-    }
-    let realParticipant = participant;
-    const cachedJid = _ourinlidjs.getCachedJid.call(void 0, participant);
-    if (cachedJid && !_ourinlidjs.isLidConverted.call(void 0, cachedJid)) {
-      realParticipant = cachedJid;
-    } else if (_ourinlidjs.isLid.call(void 0, participant)) {
-      const lidFormat = participant;
-      const cachedFromLid = _ourinlidjs.getCachedJid.call(void 0, lidFormat);
-      if (cachedFromLid && !_ourinlidjs.isLidConverted.call(void 0, cachedFromLid)) {
-        realParticipant = cachedFromLid;
-      } else {
-        realParticipant = _ourinlidjs.lidToJid.call(void 0, participant);
-      }
-    } else if (_ourinlidjs.isLidConverted.call(void 0, participant)) {
-      const lidNumber = participant.replace("@s.whatsapp.net", "");
-      const lidFormat = lidNumber + "@lid";
-      const cachedFromLid = _ourinlidjs.getCachedJid.call(void 0, lidFormat);
-      if (cachedFromLid && !_ourinlidjs.isLidConverted.call(void 0, cachedFromLid)) {
-        realParticipant = cachedFromLid;
-      }
-    }
-    const memberCount = _optionalChain([groupMeta, 'optionalAccess', _11 => _11.participants, 'optionalAccess', _12 => _12.length]) || 0;
-    const groupName = _optionalChain([groupMeta, 'optionalAccess', _13 => _13.subject]) || "Grup";
-    let userName = _optionalChain([realParticipant, 'optionalAccess', _14 => _14.split, 'call', _15 => _15("@"), 'access', _16 => _16[0]]) || "User";
-    let ppUrl =
-      "https://cdn.gimita.id/download/pp%20kosong%20wa%20default%20(1)_1769506608569_52b57f5b.jpg";
     try {
-      ppUrl = (await sock.profilePictureUrl(realParticipant, "image")) || ppUrl;
-    } catch (e2) { }
-    const text = await buildGoodbyeMessage(
-      realParticipant,
-      _optionalChain([groupMeta, 'optionalAccess', _17 => _17.subject]),
-      _optionalChain([groupMeta, 'optionalAccess', _18 => _18.descOwner]),
-      memberCount,
-      _optionalChain([groupData, 'optionalAccess', _19 => _19.goodbyeMsg]),
-      _optionalChain([groupMeta, 'optionalAccess', _20 => _20.owner, 'optionalAccess', _21 => _21.split, 'call', _22 => _22("@"), 'access', _23 => _23[0]]) || "",
-      _optionalChain([_configjs2.default, 'access', _24 => _24.command, 'optionalAccess', _25 => _25.prefix]) || ".",
-    );
-    const saluranId = _optionalChain([_configjs2.default, 'access', _26 => _26.saluran, 'optionalAccess', _27 => _27.id]) || "120363400911374213@newsletter";
-    const saluranName = _optionalChain([_configjs2.default, 'access', _28 => _28.saluran, 'optionalAccess', _29 => _29.name]) || _optionalChain([_configjs2.default, 'access', _30 => _30.bot, 'optionalAccess', _31 => _31.name]) || "Ourin-AI";
-    if (goodbyeType === 2) {
-      const cardBody = _optionalChain([groupData, 'optionalAccess', _32 => _32.goodbyeMsg])
-        ? resolvePlaceholders(
-          groupData.goodbyeMsg,
-          userName,
-          _optionalChain([groupMeta, 'optionalAccess', _33 => _33.subject]),
-          _optionalChain([groupMeta, 'optionalAccess', _34 => _34.desc]),
-          memberCount,
-          _optionalChain([groupMeta, 'optionalAccess', _35 => _35.owner, 'optionalAccess', _36 => _36.split, 'call', _37 => _37("@"), 'access', _38 => _38[0]]) || "",
-          _optionalChain([_configjs2.default, 'access', _39 => _39.command, 'optionalAccess', _40 => _40.prefix]) || ".",
-        )
-        : `Terima kasih sudah bergabung di *${groupName}*\nSisa ${memberCount} member`;
-      await sock.sendMessage(groupJid, {
-        interactiveMessage: {
-          body: {
-            text: `👋 *Sayonara* *@${userName}*`,
-          },
-          footer: { text: _optionalChain([_configjs2.default, 'access', _41 => _41.bot, 'optionalAccess', _42 => _42.name]) || "Ourin-AI" },
-          header: { title: "Goodbye", hasMediaAttachment: false },
-          carouselMessage: {
-            cards: [
-              {
-                header: {
-                  imageMessage: { url: ppUrl },
-                },
-                body: {
-                  text: cardBody,
-                },
-                footer: { text: _optionalChain([_configjs2.default, 'access', _43 => _43.bot, 'optionalAccess', _44 => _44.name]) || "Ourin-AI" },
-                nativeFlowMessage: {
-                  buttons: [
-                    {
-                      name: "quick_reply",
-                      buttonParamsJson: JSON.stringify({
-                        display_text: "👋 Selamat Tinggal",
-                        id: "bye",
-                      }),
-                    },
-                  ],
-                },
-              },
-            ],
-            messageVersion: 1,
-            carouselCardType: 1,
-          },
-          contextInfo: {
-            ..._ourincontextjs.saluranCtx.call(void 0, ),
-            mentionedJid: [realParticipant],
-          },
-        },
-      });
-    } else if (goodbyeType === 3) {
-      const textOnly = _optionalChain([groupData, 'optionalAccess', _45 => _45.goodbyeMsg])
-        ? resolvePlaceholders(
-          groupData.goodbyeMsg,
-          userName,
-          _optionalChain([groupMeta, 'optionalAccess', _46 => _46.subject]),
-          _optionalChain([groupMeta, 'optionalAccess', _47 => _47.desc]),
-          memberCount,
-          _optionalChain([groupMeta, 'optionalAccess', _48 => _48.owner, 'optionalAccess', _49 => _49.split, 'call', _50 => _50("@"), 'access', _51 => _51[0]]) || "",
-          _optionalChain([_configjs2.default, 'access', _52 => _52.command, 'optionalAccess', _53 => _53.prefix]) || ".",
-        )
-        : `*Sayonara* @${userName} 👋`;
-      await sock.sendMessage(groupJid, {
-        text: textOnly,
-        contextInfo: {
-          ..._ourincontextjs.saluranCtx.call(void 0, ),
-          mentionedJid: [realParticipant],
-          forwardedNewsletterMessageInfo: {
-            newsletterName: _optionalChain([_configjs2.default, 'optionalAccess', _54 => _54.saluran, 'optionalAccess', _55 => _55.name]),
-            newsletterJid: _optionalChain([_configjs2.default, 'optionalAccess', _56 => _56.saluran, 'optionalAccess', _57 => _57.id]),
-          },
-        },
-      });
-    } else if (goodbyeType === 4) {
-      await sock.sendText(groupJid, text, null, {
-        mentions: [realParticipant],
-        contextInfo: {
-          ..._ourincontextjs.saluranCtx.call(void 0, ),
-          mentionedJid: [realParticipant],
-        },
-      });
-    } else if (goodbyeType === 5) {
-      await sock.sendPreview(
-        groupJid,
-        {
-          caption: "https://goodbye.guys " + text,
-          url: "https://goodbye.guys",
-          title: `Goodbye from ${groupName}`,
-          description: `👋 Sayonara @${userName}!`,
-          image: ppUrl,
-          previewType: 1,
-        },
-        {
-          contextInfo: {
-            mentionedJid: [realParticipant],
-          }
-        }
-      );
-    } else if (goodbyeType === 6) {
-      await sock.sendMessage(groupJid, {
-        video: _ourinassetmanagerjs.getAssetBuffer.call(void 0, "ourin-mp4") || { url: "https://files.catbox.moe/k28dhp.mp4" },
-        gifPlayback: true,
-        caption: text,
-        contextInfo: {
-          mentionedJid: [realParticipant],
-        }
-      });
-    } else if (goodbyeType === 7) {
-      const qFake = {
-        key: {
-          fromMe: false,
-          participant: realParticipant,
-          remoteJid: realParticipant
-        },
-        message: {
-          conversation: `Selamat tinggal semuanya! 👋`
-        }
-      };
+        const db = getDatabase()
+        const groupData = db.getGroup(groupJid)
+        
+        if (groupData?.goodbye !== true && groupData?.leave !== true) return false
 
-      const media = await _ourin.prepareWAMessageMedia.call(void 0, {
-        image: { url: ppUrl }
-      }, { upload: sock.waUploadToServer });
-
-      const msg = _ourin.generateWAMessageFromContent.call(void 0, groupJid, {
-        viewOnceMessage: {
-          message: {
-            messageContextInfo: {},
-            interactiveMessage: {
-              header: {
-                title: "",
-                subtitle: "",
-                hasMediaAttachment: true,
-                imageMessage: media.imageMessage
-              },
-              body: {
-                text: text
-              },
-              footer: {
-                text: _optionalChain([_configjs2.default, 'access', _58 => _58.bot, 'optionalAccess', _59 => _59.name]) || "Ourin-AI"
-              },
-              contextInfo: {
-                mentionedJid: [realParticipant],
-                isForwarded: true,
-                forwardingScore: 9,
-                forwardedNewsletterMessageInfo: {
-                  newsletterJid: saluranId,
-                  newsletterName: saluranName,
-                  serverMessageId: 127,
-                },
-              },
-              nativeFlowMessage: {
-                buttons: [
-                  {
-                    name: "quick_reply",
-                    buttonParamsJson: JSON.stringify({
-                      display_text: "👋 Selamat Tinggal",
-                      id: "bye"
-                    })
-                  }
-                ]
-              }
+        const goodbyeType = db.setting('goodbyeType') || 1
+        const { cacheParticipantLids, getCachedJid, isLid, isLidConverted, lidToJid } = require('../../src/lib/lidHelper')
+        
+        if (groupMeta?.participants) {
+            cacheParticipantLids(groupMeta.participants)
+        }
+        
+        let realParticipant = participant
+        
+        const cachedJid = getCachedJid(participant)
+        if (cachedJid && !isLidConverted(cachedJid)) {
+            realParticipant = cachedJid
+        } else if (isLid(participant)) {
+            const lidFormat = participant
+            const cachedFromLid = getCachedJid(lidFormat)
+            if (cachedFromLid && !isLidConverted(cachedFromLid)) {
+                realParticipant = cachedFromLid
+            } else {
+                realParticipant = lidToJid(participant)
             }
-          }
+        } else if (isLidConverted(participant)) {
+            const lidNumber = participant.replace('@s.whatsapp.net', '')
+            const lidFormat = lidNumber + '@lid'
+            const cachedFromLid = getCachedJid(lidFormat)
+            if (cachedFromLid && !isLidConverted(cachedFromLid)) {
+                realParticipant = cachedFromLid
+            }
         }
-      }, { quoted: qFake, userJid: sock.user.jid });
+        
+        const memberCount = groupMeta?.participants?.length || 0
+        const groupName = groupMeta?.subject || 'Grup'
+        
+        let userName = realParticipant?.split('@')[0] || 'User'
+        let ppUrl = 'https://cdn.gimita.id/download/pp%20kosong%20wa%20default%20(1)_1769506608569_52b57f5b.jpg'
+        try {
+            ppUrl = await sock.profilePictureUrl(realParticipant, 'image') || ppUrl
+        } catch {}
 
-      await sock.relayMessage(groupJid, msg.message, {
-        messageId: msg.key.id,
-      });
-    } else if (goodbyeType === 8) {
-      await sock.sendMessage(groupJid, {
-        text: `Goodbye @${userName}, from grup ${groupName}`,
-        mentions: [realParticipant],
-      });
-    } else {
-      let canvasBuffer = null;
-      try {
-        canvasBuffer = await _ourinwelcomecardjs.createGoodbyeCard.call(void 0, 
-          userName,
-          ppUrl,
-          groupName,
-          memberCount.toLocaleString(),
-        );
-      } catch (e) {
-        console.error("Goodbye Canvas Error:", e.message);
-      }
-      await sock.sendMessage(groupJid, {
-        image: canvasBuffer,
-        caption: text,
-        mentions: [realParticipant],
-        contextInfo: {
-          ..._ourincontextjs.saluranCtx.call(void 0, ),
-          mentionedJid: [realParticipant],
-          forwardedNewsletterMessageInfo: {
-            newsletterJid: saluranId,
-            newsletterName: saluranName,
-            serverMessageId: 127,
-          },
-        },
-      });
+        const text = buildGoodbyeMessage(
+            realParticipant,
+            groupMeta?.subject,
+            memberCount,
+            groupData?.goodbyeMsg
+        )
+
+        const saluranId = config.saluran?.id || 'https://whatsapp.com/channel/0029VbDytkmBqbrF0rFKr12w'
+        const saluranName = config.saluran?.name || config.bot?.name || 'Ourin-AI'
+
+        if (goodbyeType === 2) {
+            await sock.sendMessage(groupJid, {
+                text: `Mata ne, minna~ ☆`,
+                title: `★ Sayonara ${userName} ☆`,
+                subtitle: groupName,
+                footer: `Sisa ${memberCount} Bintang ☆`,
+                cards: [
+                    {
+                        image: { url: ppUrl },
+                        title: `★ Mata ne, ${userName}~`,
+                        body: `Makasih udah jadi bagian dari ${groupName} ☆`,
+                        footer: `いつき～なかの✨ akan selalu ingat kamu~ ★`,
+                        buttons: [
+                            {
+                                name: 'quick_reply',
+                                buttonParamsJson: JSON.stringify({
+                                    display_text: randomButtonText(),
+                                    id: 'bye'
+                                })
+                            },
+                            {
+                                name: 'cta_url',
+                                buttonParamsJson: JSON.stringify({
+                                    display_text: '☆ Website',
+                                    url: config.info?.website || 'https://sc.hsnai.my.id/'
+                                })
+                            }
+                        ]
+                    }
+                ]
+            })
+        } else if (goodbyeType === 3) {
+            const { generateWAMessageFromContent, prepareWAMessageMedia } = require('nakano')
+
+            let pushName = userName
+            try {
+                const resolved = await sock.getName?.(realParticipant, groupJid)
+                if (resolved) pushName = resolved
+            } catch {}
+
+            let groupLink = config.saluran?.link || config.info?.grupwa || 'https://whatsapp.com/channel/0029VbDytkmBqbrF0rFKr12w'
+            try {
+                const inviteCode = await sock.groupInviteCode(groupJid)
+                if (inviteCode) groupLink = `https://chat.whatsapp.com/${inviteCode}`
+            } catch {}
+
+            const extContent = {
+                text: `${groupLink}\n\n${text}`,
+                matchedText: groupLink,
+                previewType: 0,
+                renderLargerThumbnail: true,
+                title: `★ Sayonara ${pushName}~ ☆`,
+                description: `Sisa ${memberCount} Bintang di ${groupName}`,
+                contextInfo: {
+                    mentionedJid: [realParticipant],
+                    isForwarded: true,
+                    forwardingScore: 9,
+                    forwardedNewsletterMessageInfo: {
+                        newsletterJid: config.saluran?.id || 'https://whatsapp.com/channel/0029VbDytkmBqbrF0rFKr12w',
+                        newsletterName: config.saluran?.name || config.bot?.name || 'Itsuki',
+                        serverMessageId: Math.floor(Math.random() * 1000000)
+                    }
+                }
+            }
+
+            try {
+                let thumbSrc = null
+                try {
+                    const ppRes = await axios.get(ppUrl, { responseType: 'arraybuffer', timeout: 5000 })
+                    thumbSrc = Buffer.from(ppRes.data)
+                } catch {}
+                if (!thumbSrc) {
+
+                    if (hsAsset.has('images/nakano')) thumbSrc = (await hsAsset.buffer('images/nakano'))
+                }
+
+                if (thumbSrc) {
+                    const { imageMessage } = await prepareWAMessageMedia(
+                        { image: thumbSrc },
+                        { upload: sock.waUploadToServer, mediaTypeOverride: 'thumbnail-link' }
+                    )
+                    if (imageMessage) {
+                        extContent.jpegThumbnail = imageMessage.jpegThumbnail
+                        if (imageMessage.directPath) extContent.thumbnailDirectPath = imageMessage.directPath
+                        if (imageMessage.mediaKey) extContent.mediaKey = imageMessage.mediaKey
+                        if (imageMessage.mediaKeyTimestamp) extContent.mediaKeyTimestamp = imageMessage.mediaKeyTimestamp
+                        if (imageMessage.fileSha256) extContent.thumbnailSha256 = imageMessage.fileSha256
+                        if (imageMessage.fileEncSha256) extContent.thumbnailEncSha256 = imageMessage.fileEncSha256
+                        if (imageMessage.width) extContent.thumbnailWidth = imageMessage.width
+                        if (imageMessage.height) extContent.thumbnailHeight = imageMessage.height
+                    }
+                }
+            } catch {}
+
+            const memberNumber = realParticipant?.replace('@s.whatsapp.net', '').replace(/[^0-9]/g, '') || '0'
+            const fakeQuotedContact = {
+                key: { fromMe: false, participant: '0@s.whatsapp.net', remoteJid: 'status@broadcast' },
+                message: {
+                    contactMessage: {
+                        displayName: userName,
+                        vcard: `BEGIN:VCARD\nVERSION:3.0\nN:;${userName};;;\nFN:${userName}\nTEL;type=CELL;type=VOICE;waid=${memberNumber}:${memberNumber}\nEND:VCARD`
+                    }
+                }
+            }
+
+            const msgV3 = generateWAMessageFromContent(groupJid, {
+                extendedTextMessage: extContent
+            }, { quoted: fakeQuotedContact, userJid: sock.user?.id })
+            await sock.relayMessage(groupJid, msgV3.message, { messageId: msgV3.key.id })
+        } else if (goodbyeType === 4) {
+            const memberNumber = realParticipant?.replace('@s.whatsapp.net', '').replace(/[^0-9]/g, '') || '0'
+            const fakeQuotedContact = {
+                key: { fromMe: false, participant: '0@s.whatsapp.net', remoteJid: 'status@broadcast' },
+                message: {
+                    contactMessage: {
+                        displayName: userName,
+                        vcard: `BEGIN:VCARD\nVERSION:3.0\nN:;${userName};;;\nFN:${userName}\nTEL;type=CELL;type=VOICE;waid=${memberNumber}:${memberNumber}\nEND:VCARD`
+                    }
+                }
+            }
+
+
+            const gifBuf = hsAsset.has('video/nakano') ? (await hsAsset.buffer('video/nakano')) : null
+
+            if (gifBuf) {
+                await sock.sendMessage(groupJid, {
+                    video: gifBuf,
+                    caption: text,
+                    gifPlayback: true,
+                    mentions: [realParticipant]
+                }, { quoted: fakeQuotedContact })
+            } else {
+                await sock.sendMessage(groupJid, {
+                    text,
+                    mentions: [realParticipant]
+                }, { quoted: fakeQuotedContact })
+            }
+        } else if (goodbyeType === 5) {
+            const { generateWAMessageFromContent } = require('nakano')
+
+            let thumbSrc = null
+            try {
+                const ppRes = await axios.get(ppUrl, { responseType: 'arraybuffer', timeout: 5000 })
+                thumbSrc = Buffer.from(ppRes.data)
+            } catch {}
+            if (!thumbSrc) {
+
+                if (hsAsset.has('images/nakano')) thumbSrc = (await hsAsset.buffer('images/nakano'))
+            }
+
+            let thumbResized = thumbSrc
+
+            try {
+                if (thumbSrc) {
+                    thumbResized = await sharp(thumbSrc)
+                        .resize(300, 300, { fit: 'cover' })
+                        .jpeg({ quality: 70 })
+                        .toBuffer()
+                }
+            } catch {
+                thumbResized = thumbSrc
+            }
+
+            let displayName = userName
+
+            try {
+                const resolved = await sock.getName?.(realParticipant, groupJid)
+                if (resolved) displayName = resolved
+            } catch {}
+
+            const msgV5 = generateWAMessageFromContent(groupJid, {
+                viewOnceMessage: {
+                    message: {
+                        messageContextInfo: {},
+                        interactiveMessage: {
+                            header: {
+                                hasMediaAttachment: true,
+                                locationMessage: {
+                                    degreesLatitude: 0,
+                                    degreesLongitude: 0,
+                                    name: `★ Sayonara dari ${groupName} ☆`,
+                                    address: `Sisa ${memberCount} Bintang | ${displayName}`,
+                                    jpegThumbnail: thumbResized
+                                }
+                            },
+                            body: { text },
+                            footer: { text: config.bot?.name || 'Itsuki' },
+                            contextInfo: {
+                                mentionedJid: [realParticipant],
+                                isForwarded: true,
+                                forwardingScore: 9
+                            },
+                            nativeFlowMessage: { buttons: [] }
+                        }
+                    }
+                }
+            }, { userJid: sock.user?.id })
+            await sock.relayMessage(groupJid, msgV5.message, { messageId: msgV5.key.id })
+        } else if (goodbyeType === 6) {
+            const { generateWAMessageFromContent, proto, prepareWAMessageMedia } = require('nakano')
+
+            let headerMedia = null
+            try {
+                const thumbBuf = await axios.get(ppUrl, { responseType: 'arraybuffer' }).then(r => Buffer.from(r.data))
+                headerMedia = await prepareWAMessageMedia(
+                    { image: thumbBuf },
+                    { upload: sock.waUploadToServer }
+                )
+            } catch {}
+
+            const buttons = [
+                {
+                    name: 'quick_reply',
+                    buttonParamsJson: JSON.stringify({
+                        display_text: randomButtonText(),
+                        id: 'bye'
+                    })
+                },
+                {
+                    name: 'cta_url',
+                    buttonParamsJson: JSON.stringify({
+                        display_text: `✨ Ikuti ${saluranName}`,
+                        url: config.saluran?.link || saluranId,
+                        merchant_url: config.saluran?.link || saluranId
+                    })
+                }
+            ]
+
+            try {
+                const msg = generateWAMessageFromContent(groupJid, {
+                    viewOnceMessage: {
+                        message: {
+                            messageContextInfo: {
+                                deviceListMetadata: {},
+                                deviceListMetadataVersion: 2
+                            },
+                            interactiveMessage: proto.Message.InteractiveMessage.fromObject({
+                                body: proto.Message.InteractiveMessage.Body.fromObject({
+                                    text: text
+                                }),
+                                footer: proto.Message.InteractiveMessage.Footer.fromObject({
+                                    text: config.bot?.name || 'Itsuki'
+                                }),
+                                header: proto.Message.InteractiveMessage.Header.fromObject({
+                                    hasMediaAttachment: !!headerMedia,
+                                    ...(headerMedia || {})
+                                }),
+                                nativeFlowMessage: proto.Message.InteractiveMessage.NativeFlowMessage.fromObject({
+                                    messageParamsJson: JSON.stringify({
+                                        limited_time_offer: {
+                                            text: `★ Sayonara ${userName}~ ☆`,
+                                            copy_code: groupName,
+                                            expiration_time: Date.now() * 999
+                                        },
+                                        bottom_sheet: {
+                                            in_thread_buttons_limit: 2,
+                                            divider_indices: [1, 999],
+                                            list_title: `Sisa ${memberCount} Bintang`,
+                                            button_title: '🌙 Goodbye'
+                                        }
+                                    }),
+                                    buttons
+                                }),
+                                contextInfo: {
+                                    mentionedJid: [realParticipant],
+                                    forwardingScore: 9999,
+                                    isForwarded: true,
+                                    forwardedNewsletterMessageInfo: {
+                                        newsletterJid: saluranId,
+                                        newsletterName: saluranName,
+                                        serverMessageId: 127
+                                    }
+                                }
+                            })
+                        }
+                    }
+                }, { userJid: sock.user?.id })
+
+                await sock.relayMessage(groupJid, msg.message, { messageId: msg.key.id })
+            } catch {
+                await sock.sendMessage(groupJid, { text, mentions: [realParticipant] })
+            }
+        } else if (goodbyeType === 7) {
+            // Type 7: Canvas Image
+            let canvasBuffer = null
+            try {
+                canvasBuffer = await createGoodbyeCard(userName, ppUrl, groupName, memberCount.toLocaleString())
+            } catch (e) {
+                console.error('Goodbye Canvas Error:', e.message)
+            }
+
+            await sock.sendMessage(groupJid, {
+                image: canvasBuffer,
+                caption: text,
+                mentions: [realParticipant],
+                contextInfo: {
+                    mentionedJid: [realParticipant],
+                    forwardingScore: 999,
+                    isForwarded: true,
+                    forwardedNewsletterMessageInfo: {
+                        newsletterJid: saluranId,
+                        newsletterName: saluranName,
+                        serverMessageId: 127
+                    }
+                }
+            })
+        } else {
+            // Type 1: Text biasa (default)
+            await sock.sendMessage(groupJid, {
+                text,
+                mentions: [realParticipant]
+            })
+        }
+        
+        return true
+    } catch (error) {
+        console.error('Goodbye Error:', error)
+        return false
     }
-    return true;
-  } catch (error) {
-    console.error("Goodbye Error:", error);
-    return false;
-  }
 }
+
 async function handler(m, { sock }) {
-  const db = _ourindatabasejs.getDatabase.call(void 0, );
-  const args = m.args || [];
-  const sub = _optionalChain([args, 'access', _60 => _60[0], 'optionalAccess', _61 => _61.toLowerCase, 'call', _62 => _62()]);
-  const sub2 = _optionalChain([args, 'access', _63 => _63[1], 'optionalAccess', _64 => _64.toLowerCase, 'call', _65 => _65()]);
-  const groupData = db.getGroup(m.chat) || {};
-  const currentStatus = groupData.goodbye === true;
-  if (sub === "on" && sub2 === "all") {
-    if (!m.isOwner) {
-      return m.reply(`❌ Hanya owner yang bisa menggunakan fitur ini!`);
+    const db = getDatabase()
+    const args = m.args || []
+    const sub = args[0]?.toLowerCase()
+    const sub2 = args[1]?.toLowerCase()
+    const groupData = db.getGroup(m.chat) || {}
+    const currentStatus = groupData.goodbye === true
+    
+    if (sub === 'on' && sub2 === 'all') {
+        if (!m.isOwner) {
+            return m.reply(`❌ Nee, fitur ini khusus buat owner aja ya~ ☆`)
+        }
+        
+        m.react('🕕')
+        
+        try {
+            const groups = await sock.groupFetchAllParticipating()
+            const groupIds = Object.keys(groups)
+            let count = 0
+            
+            for (const groupId of groupIds) {
+                db.setGroup(groupId, { goodbye: true, leave: true })
+                count++
+            }
+            
+            m.react('✅')
+            return m.reply(
+                `★ *ɢᴏᴏᴅʙʏᴇ ɢʟᴏʙᴀʟ ᴏɴ* ☆\n\n` +
+                `> ✨ いつき～なかの✨ udah aktifkan Goodbye di *${count}* grup! ★\n` +
+                `> Semua perpisahan akan selalu berkesan~ 🌸`
+            )
+        } catch (err) {
+            m.react('❌')
+            return m.reply(`❌ Aduh, ada yang salah nih~ Error: ${err.message}`)
+        }
     }
-    m.react("🕕");
-    try {
-      const groups = await sock.groupFetchAllParticipating();
-      const groupIds = Object.keys(groups);
-      let count = 0;
-      for (const groupId of groupIds) {
-        db.setGroup(groupId, { goodbye: true, leave: true });
-        count++;
-      }
-      m.react("✅");
-      return m.reply(
-        `✅ *ɢᴏᴏᴅʙʏᴇ ɢʟᴏʙᴀʟ ᴏɴ*\n\n` +
-        `> Goodbye diaktifkan di *${count}* grup!`,
-      );
-    } catch (err) {
-      m.react("☢");
-      return m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
+    
+    if (sub === 'off' && sub2 === 'all') {
+        if (!m.isOwner) {
+            return m.reply(`❌ Nee, fitur ini khusus buat owner aja ya~ ☆`)
+        }
+        
+        m.react('🕕')
+        
+        try {
+            const groups = await sock.groupFetchAllParticipating()
+            const groupIds = Object.keys(groups)
+            let count = 0
+            
+            for (const groupId of groupIds) {
+                db.setGroup(groupId, { goodbye: false, leave: false })
+                count++
+            }
+            
+            m.react('✅')
+            return m.reply(
+                `★ *ɢᴏᴏᴅʙʏᴇ ɢʟᴏʙᴀʟ ᴏꜰꜰ* ☆\n\n` +
+                `> 🌙 いつき～なかの✨ udah nonaktifkan Goodbye di *${count}* grup~\n` +
+                `> Tapi kenangan tetap ada ya, minna 🤍`
+            )
+        } catch (err) {
+            m.react('❌')
+            return m.reply(`❌ Aduh, ada yang salah nih~ Error: ${err.message}`)
+        }
     }
-  }
-  if (sub === "off" && sub2 === "all") {
-    if (!m.isOwner) {
-      return m.reply(`❌ Hanya owner yang bisa menggunakan fitur ini!`);
+    
+    if (sub === 'on') {
+        if (currentStatus) {
+            return m.reply(
+                `☆ *ɢᴏᴏᴅʙʏᴇ ᴜᴅᴀʜ ᴀᴋᴛɪꜰ ʟʜᴏ~* ★\n\n` +
+                `> Status: *✅ ON* ☆\n` +
+                `> Nee, Goodbye udah menyala di grup ini~\n\n` +
+                `_Gunakan \`${m.prefix}goodbye off\` kalau mau dimatiin ya ☆_`
+            )
+        }
+        db.setGroup(m.chat, { goodbye: true, leave: true })
+        return m.reply(
+            `★ *ɢᴏᴏᴅʙʏᴇ ᴀᴋᴛɪꜰ~* ☆\n\n` +
+            `> ✨ Goodbye message udah hidup! ★\n` +
+            `> Setiap perpisahan akan penuh cinta dari いつき～なかの✨~ 🌸\n\n` +
+            `_Gunakan \`${m.prefix}setgoodbye\` untuk custom pesan ya!_`
+        )
     }
-    m.react("🕕");
-    try {
-      const groups = await sock.groupFetchAllParticipating();
-      const groupIds = Object.keys(groups);
-      let count = 0;
-      for (const groupId of groupIds) {
-        db.setGroup(groupId, { goodbye: false, leave: false });
-        count++;
-      }
-      m.react("✅");
-      return m.reply(
-        `❌ *ɢᴏᴏᴅʙʏᴇ ɢʟᴏʙᴀʟ ᴏꜰꜰ*\n\n` +
-        `> Goodbye dinonaktifkan di *${count}* grup!`,
-      );
-    } catch (err) {
-      m.react("☢");
-      return m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
+    
+    if (sub === 'off') {
+        if (!currentStatus) {
+            return m.reply(
+                `☆ *ɢᴏᴏᴅʙʏᴇ ᴜᴅᴀʜ ᴍᴀᴛɪ ʟʜᴏ~* ★\n\n` +
+                `> Status: *❌ OFF* ☆\n` +
+                `> Nee, Goodbye emang udah nonaktif di sini~\n\n` +
+                `_Gunakan \`${m.prefix}goodbye on\` kalau mau dihidupin lagi ya ☆_`
+            )
+        }
+        db.setGroup(m.chat, { goodbye: false, leave: false })
+        return m.reply(
+            `★ *ɢᴏᴏᴅʙʏᴇ ɴᴏɴᴀᴋᴛɪꜰ~* ☆\n\n` +
+            `> 🌙 Goodbye message udah いつき～なかの✨ matiin~\n` +
+            `> Member yang pergi nggak akan dapet pesan dulu ya 🤍`
+        )
     }
-  }
-  if (sub === "on") {
-    if (currentStatus) {
-      return m.reply(
-        `⚠️ *ɢᴏᴏᴅʙʏᴇ ᴀʟʀᴇᴀᴅʏ ᴀᴄᴛɪᴠᴇ*\n\n` +
-        `> Status: *✅ ON*\n` +
-        `> Goodbye sudah aktif di grup ini.\n\n` +
-        `_Gunakan \`${m.prefix}goodbye off\` untuk menonaktifkan._`,
-      );
-    }
-    db.setGroup(m.chat, { goodbye: true, leave: true });
-    return m.reply(
-      `✅ *ɢᴏᴏᴅʙʏᴇ ᴀᴋᴛɪꜰ*\n\n` +
-      `> Goodbye message berhasil diaktifkan!\n` +
-      `> Member yang keluar akan diberi pesan.\n\n` +
-      `_Gunakan \`${m.prefix}setgoodbye\` untuk custom pesan._`,
-    );
-  }
-  if (sub === "off") {
-    if (!currentStatus) {
-      return m.reply(
-        `⚠️ *ɢᴏᴏᴅʙʏᴇ ᴀʟʀᴇᴀᴅʏ ɪɴᴀᴄᴛɪᴠᴇ*\n\n` +
-        `> Status: *❌ OFF*\n` +
-        `> Goodbye sudah nonaktif di grup ini.\n\n` +
-        `_Gunakan \`${m.prefix}goodbye on\` untuk mengaktifkan._`,
-      );
-    }
-    db.setGroup(m.chat, { goodbye: false, leave: false });
-    return m.reply(
-      `❌ *ɢᴏᴏᴅʙʏᴇ ɴᴏɴᴀᴋᴛɪꜰ*\n\n` +
-      `> Goodbye message berhasil dinonaktifkan.\n` +
-      `> Member yang keluar tidak akan diberi pesan.`,
-    );
-  }
-  m.reply(
-    `👋 *ɢᴏᴏᴅʙʏᴇ sᴇᴛᴛɪɴɢs*\n\n` +
-    `> Status: *${currentStatus ? "✅ ON" : "❌ OFF"}*\n\n` +
-    `\`\`\`━━━ ᴘɪʟɪʜᴀɴ ━━━\`\`\`\n` +
-    `> \`${m.prefix}goodbye on\` → Aktifkan\n` +
-    `> \`${m.prefix}goodbye off\` → Nonaktifkan\n` +
-    `> \`${m.prefix}goodbye on all\` → Global ON (owner)\n` +
-    `> \`${m.prefix}goodbye off all\` → Global OFF (owner)\n` +
-    `> \`${m.prefix}setgoodbye\` → Custom pesan\n` +
-    `> \`${m.prefix}resetgoodbye\` → Reset default`,
-  );
+    
+    m.reply(
+        `★ *ɢᴏᴏᴅʙʏᴇ sᴇᴛᴛɪɴɢs* ☆\n\n` +
+        `> 💫 Nee minna, ini setting Goodbye-nya~ ★\n` +
+        `> Status: *${currentStatus ? '✅ ON ☆' : '❌ OFF'}*\n\n` +
+        `\`\`\`━━━ ᴘɪʟɪʜᴀɴ ━━━\`\`\`\n` +
+        `> \`${m.prefix}goodbye on\` → Aktifkan 🌸\n` +
+        `> \`${m.prefix}goodbye off\` → Nonaktifkan 🌙\n` +
+        `> \`${m.prefix}goodbye on all\` → Global ON (owner) ★\n` +
+        `> \`${m.prefix}goodbye off all\` → Global OFF (owner)\n` +
+        `> \`${m.prefix}setgoodbye\` → Custom pesan ✨\n` +
+        `> \`${m.prefix}resetgoodbye\` → Reset default`
+    )
 }
-exports.config = pluginConfig; exports.handler = handler; exports.sendGoodbyeMessage = sendGoodbyeMessage;
 
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler,
+    sendGoodbyeMessage
 }

@@ -1,5 +1,11 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _tiktoksearchjs = require('../../src/scraper/tiktoksearch.js');
+const axios = require("axios");
+const crypto = require("crypto");
+const {
+  generateWAMessage,
+  generateWAMessageFromContent,
+  jidNormalizedUser,
+} = require("nakano");
+const config = require("../../config");
 
 const pluginConfig = {
   name: "ptvsearch",
@@ -17,49 +23,74 @@ const pluginConfig = {
   isEnabled: true,
 };
 
+async function tiktokSearchVideo(query) {
+  try {
+    const res = await axios.get(
+      `https://labs.shannzx.xyz/api/v1/tiktok?query=${encodeURIComponent(query)}`,
+      {
+        timeout: 30000,
+      },
+    );
+
+    if (!res.data?.status || !res.data?.result) {
+      return null;
+    }
+
+    return res.data.result;
+  } catch (e) {
+    return null;
+  }
+}
+
 async function handler(m, { sock }) {
-  const query = _optionalChain([m, 'access', _ => _.args, 'access', _2 => _2.join, 'call', _3 => _3(" "), 'optionalAccess', _4 => _4.trim, 'call', _5 => _5()]);
+  const query = m.args.join(" ")?.trim();
 
   if (!query) {
     return m.reply(
       `╭┈┈⬡「 🎵 *ᴛɪᴋᴛᴏᴋ sᴇᴀʀᴄʜ* 」
 ┃
-┃ ㊗ ᴜsᴀɢᴇ: \`${m.prefix}ptvsearch <query>\`
+┃ ㊗ ᴜsᴀɢᴇ: \`${m.prefix}ttsearch <query>\`
 ┃
 ╰┈┈⬡
 
-> \`Contoh: ${m.prefix}ptvsearch anime\``,
+> \`Contoh: ${m.prefix}ttsearch anime\``,
     );
   }
 
   m.react("🔍");
 
   try {
-    const videos = await _tiktoksearchjs.tiktokSearchVideo.call(void 0, query);
+    const videos = await tiktokSearchVideo(query);
 
     if (!videos || videos.length === 0) {
       m.react("❌");
       return m.reply(`❌ Tidak ditemukan video untuk: ${query}`);
     }
 
-    const randomVideo = videos[Math.floor(Math.random() * videos.length)];
+    const saluranId = config.saluran?.id || "https://whatsapp.com/channel/0029VbDytkmBqbrF0rFKr12w";
+    const saluranName = config.saluran?.name || config.bot?.name || "Ourin-AI";
+
+    const formatDuration = (sec) => {
+      const min = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${min}:${s.toString().padStart(2, "0")}`;
+    };
 
     await sock.sendMessage(m.chat, {
-      video: { url: randomVideo.link },
+      video: { url: videos[Math.floor(Math.random() * videos.length)].video },
       mimetype: "video/mp4",
       ptv: true,
     });
 
     m.react("✅");
   } catch (error) {
-    m.react("☢");
-    m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
+    m.react("❌");
+    m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`);
   }
 }
 
-exports.config = pluginConfig; exports.handler = handler; exports.tiktokSearchVideo = _tiktoksearchjs.tiktokSearchVideo;
-
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = {
+  config: pluginConfig,
+  handler,
+  tiktokSearchVideo,
+};

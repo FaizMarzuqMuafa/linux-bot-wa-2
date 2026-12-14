@@ -1,13 +1,12 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
-var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
+const { vamxGet } = require('../../src/lib/vamx')
+const { f } = require('../../src/lib/undici')
 
 const pluginConfig = {
     name: 'matematika',
     alias: ['mathgpt', 'math', 'mathsolver'],
     category: 'ai',
     description: 'AI untuk menyelesaikan soal matematika',
-    usage: '.matematika <soal>',
+    usage: '.matematika <soal> atau reply gambar soal',
     example: '.matematika 2+2 berapa?',
     isOwner: false,
     isPremium: false,
@@ -24,37 +23,26 @@ async function handler(m, { sock }) {
     if (!text) {
         return m.reply(`📐 *ᴍᴀᴛʜ ɢᴘᴛ*\n\n> Masukkan soal matematika\n\n\`Contoh: ${m.prefix}matematika 2+2 berapa?\``)
     }
-
+    
     m.react('🕕')
-
+    
     try {
-        const url = `https://api.nexray.eu.cc/ai/mathgpt?text=${encodeURIComponent(text)}`
-        
-        const { data } = await _axios2.default.get(url, {
-            timeout: 30000,
-            headers: {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
-            }
+        const data = await vamxGet('/api/v1/ai/chat', {
+            prompt: `Kamu adalah tutor matematika. Selesaikan soal berikut langkah demi langkah dengan jelas.\n\nSoal: ${text || 'solve this'}`
         })
 
-        if (!data.status || !data.result) {
-            await m.react('❌')
-            return m.reply("⚠️ Gagal memproses soal matematika.")
-        }
-
-        const answer = data.result
-
+        const answer = data.message
+        
         m.react('✅')
         await m.reply(`${answer}`)
-
+        
     } catch (error) {
-        m.react('☢')
-        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(`❌ *ᴇʀʀᴏʀ*\n\n> ${error.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

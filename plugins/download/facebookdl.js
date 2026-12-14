@@ -1,9 +1,8 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _fbdownjs = require('../../src/scraper/fbdown.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { fbdown } = require('btch-downloader')
 
 const pluginConfig = {
     name: 'facebookdl',
-    alias: ['fbdown', 'fb', 'facebook', 'fbdl'],
+    alias: ['fbdown', 'fb', 'facebook'],
     category: 'download',
     description: 'Download video Facebook',
     usage: '.facebookdl <url>',
@@ -18,50 +17,39 @@ const pluginConfig = {
 }
 
 async function handler(m, { sock }) {
-    const url = _optionalChain([m, 'access', _ => _.text, 'optionalAccess', _2 => _2.trim, 'call', _3 => _3()])
+    const url = m.text?.trim()
     
     if (!url) {
         return m.reply(
-            `⚠️ *CARA PAKAI*\n\n` +
-            `- \`${m.prefix}facebookdl <url>\`\n\n` +
-            `*Contoh:*\n` +
-            `- \`${m.prefix}fbdown https://www.facebook.com/watch?v=xxx\``
+            `⚠️ *ᴄᴀʀᴀ ᴘᴀᴋᴀɪ*\n\n` +
+            `> \`${m.prefix}facebookdl <url>\`\n\n` +
+            `> Contoh:\n` +
+            `> \`${m.prefix}fbdown https://www.facebook.com/watch?v=xxx\``
         )
     }
     
-    if (!url.match(/facebook\.com|fb\.watch|fb\.com/i)) {
+    if (!url.match(/facebook\.com|fb\.watch/i)) {
         return m.reply(`❌ URL tidak valid. Gunakan link Facebook.`)
     }
     
     await m.react('🕕')
     
     try {
-        const data = await _fbdownjs.fbdown.call(void 0, url)
+        const data = await fbdown(url)
         
-        if (!_optionalChain([data, 'optionalAccess', _4 => _4.status]) || !data.result || !data.result.medias || data.result.medias.length === 0) {
-            await m.react('❌')
-            return m.reply(`❌ Gagal mengambil video. Coba link lain atau pastikan postingan bersifat publik.\n\n_Catatan: Sistem saat ini belum mendukung download foto Facebook, hanya video._`)
+        if (!data?.status) {
+            return m.reply(`❌ Gagal mengambil video. Coba link lain.`)
         }
         
-        // Find HD if available, else SD, else first item
-        let video = data.result.medias.find(m => m.quality === "hd") || 
-                    data.result.medias.find(m => m.quality === "sd") || 
-                    data.result.medias[0];
+        const videoUrl = data.HD || data.Normal_video
         
-        if (!video || !video.url) {
-            await m.react('❌')
-            return m.reply(`❌ Video tidak ditemukan di link tersebut.\n\n_Catatan: Sistem saat ini belum mendukung download foto Facebook, hanya video._`)
+        if (!videoUrl) {
+            return m.reply(`❌ Video tidak ditemukan.`)
         }
         
-        let caption = `🎥 *FACEBOOK DOWNLOADER*\n\n`
-        caption += `*Judul:* ${data.result.title || "Video Facebook"}\n`
-        caption += `*Kualitas:* ${video.quality ? video.quality.toUpperCase() : "Normal"}\n`
-        if (video.formattedSize) {
-            caption += `*Ukuran:* ${video.formattedSize}\n`
-        }
-        caption += `\n_Catatan: Fitur ini tidak mensupport postingan foto._`
-
-        await sock.sendMedia(m.chat, video.url, caption, m, {
+        const quality = data.HD ? 'HD' : 'SD'
+        
+        await sock.sendMedia(m.chat, videoUrl, null, m, {
             type: 'video',
             contextInfo: {
                 forwardingScore: 99,
@@ -69,15 +57,12 @@ async function handler(m, { sock }) {
             }
         })
         
-        await m.react('✅')
     } catch (err) {
-        await m.react('❌')
-        return m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
+        return m.reply(`❌ *ɢᴀɢᴀʟ ᴍᴇɴɢᴜɴᴅᴜʜ*\n\n> ${err.message}`)
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

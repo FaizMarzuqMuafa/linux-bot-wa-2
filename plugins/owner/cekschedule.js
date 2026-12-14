@@ -1,8 +1,8 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _ourinschedulerjs = require('../../src/lib/ourin-scheduler.js');
-var _ourinsholatschedulerjs = require('../../src/lib/ourin-sholat-scheduler.js');
-var _ourindatabasejs = require('../../src/lib/ourin-database.js');
-var _ourinsholatapijs = require('../../src/lib/ourin-sholat-api.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { getFullSchedulerStatus, formatTimeRemaining, getMsUntilTime } = require('../../src/lib/scheduler');
+const { initSholatScheduler, stopSholatScheduler } = require('../../src/lib/sholatScheduler');
+const { getDatabase } = require('../../src/lib/database');
+const { getTodaySchedule, extractPrayerTimes } = require('../../src/lib/sholatAPI');
+
 const pluginConfig = {
     name: 'cekschedule',
     alias: ['cekscheduler', 'schedulerstatus', 'schedstatus'],
@@ -21,8 +21,8 @@ const pluginConfig = {
 
 async function handler(m, { sock }) {
     try {
-        const status = _ourinschedulerjs.getFullSchedulerStatus.call(void 0, );
-        const db = _ourindatabasejs.getDatabase.call(void 0, );
+        const status = getFullSchedulerStatus();
+        const db = getDatabase();
         const sholatEnabled = db.setting('autoSholat') || false;
 
         let text = `📊 *sᴄʜᴇᴅᴜʟᴇʀ sᴛᴀᴛᴜs*\n\n`;
@@ -58,8 +58,8 @@ async function handler(m, { sock }) {
             text += `   └ Lokasi: ${kotaSetting.nama}\n`;
 
             try {
-                const { schedule } = await _ourinsholatapijs.getTodaySchedule.call(void 0, kotaSetting.id);
-                const times = _ourinsholatapijs.extractPrayerTimes.call(void 0, schedule);
+                const { schedule } = await getTodaySchedule(kotaSetting.id);
+                const times = extractPrayerTimes(schedule);
                 const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
                 const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
 
@@ -80,7 +80,7 @@ async function handler(m, { sock }) {
                 }
 
                 text += `   └ Next: ${nextSholat} (${nextTime} WIB)\n`;
-            } catch (e) {
+            } catch {
                 text += `   └ _Gagal memuat jadwal_\n`;
             }
         }
@@ -96,12 +96,11 @@ async function handler(m, { sock }) {
         await m.reply(text);
     } catch (error) {
         console.error('[CekSchedule Error]', error);
-        await m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
+        await m.reply(`❌ Error: ${error.message}`);
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = {
+    config: pluginConfig,
+    handler
+};

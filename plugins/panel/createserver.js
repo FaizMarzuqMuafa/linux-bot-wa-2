@@ -1,14 +1,18 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj; } else { var newObj = {}; if (obj != null) { for (var key in obj) { if (Object.prototype.hasOwnProperty.call(obj, key)) { newObj[key] = obj[key]; } } } newObj.default = obj; return newObj; } } function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinassetmanagerjs = require('../../src/lib/ourin-asset-manager.js');
-var _ourin = require('ourin');
-var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _crypto = require('crypto'); var _crypto2 = _interopRequireDefault(_crypto);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
-var _ourinlidjs = require('../../src/lib/ourin-lid.js');
-var _ourinpaneljedajs = require('../../src/lib/ourin-panel-jeda.js');
-var _ourinrolescpaneljs = require('../../src/lib/ourin-roles-cpanel.js');
-var _gcsellerjs = require('./gcseller.js');
-var _ourintimejs = require('../../src/lib/ourin-time.js'); var timeHelper = _interopRequireWildcard(_ourintimejs);
-var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
+const hsAsset = require('../../src/lib/assets')
+const axios = require("axios");
+const crypto = require("crypto");
+const config = require("../../config");
+const { isLid, lidToJid } = require("../../src/lib/lidHelper");
+const { checkPanelJeda, setPanelLastUsed } = require("../../src/lib/panelJeda");
+const {
+  hasAccessToServer,
+  getUserRole,
+  VALID_SERVERS,
+} = require("../../src/lib/cpanelRoles");
+const { isGcSeller } = require("./gcseller");
+const timeHelper = require("../../src/lib/timeHelper");
+const fs = require("fs");
+
 const RAM_OPTIONS = [
   "1gb",
   "2gb",
@@ -64,7 +68,7 @@ const RAM_SPECS = {
 
 function cleanJid(jid) {
   if (!jid) return null;
-  if (_ourinlidjs.isLid.call(void 0, jid)) jid = _ourinlidjs.lidToJid.call(void 0, jid);
+  if (isLid(jid)) jid = lidToJid(jid);
   return jid.includes("@") ? jid : jid + "@s.whatsapp.net";
 }
 
@@ -99,28 +103,28 @@ function getServerConfig(pteroConfig, serverKey) {
 
 function validateServerConfig(serverConfig) {
   const missing = [];
-  if (!_optionalChain([serverConfig, 'optionalAccess', _ => _.domain])) missing.push("domain");
-  if (!_optionalChain([serverConfig, 'optionalAccess', _2 => _2.apikey])) missing.push("apikey (PTLA)");
+  if (!serverConfig?.domain) missing.push("domain");
+  if (!serverConfig?.apikey) missing.push("apikey (PTLA)");
   return missing;
 }
 
 function getAvailableServers(pteroConfig) {
   const available = [];
-  if (_optionalChain([pteroConfig, 'access', _3 => _3.server1, 'optionalAccess', _4 => _4.domain]) && _optionalChain([pteroConfig, 'access', _5 => _5.server1, 'optionalAccess', _6 => _6.apikey]))
+  if (pteroConfig.server1?.domain && pteroConfig.server1?.apikey)
     available.push("v1");
-  if (_optionalChain([pteroConfig, 'access', _7 => _7.server2, 'optionalAccess', _8 => _8.domain]) && _optionalChain([pteroConfig, 'access', _9 => _9.server2, 'optionalAccess', _10 => _10.apikey]))
+  if (pteroConfig.server2?.domain && pteroConfig.server2?.apikey)
     available.push("v2");
-  if (_optionalChain([pteroConfig, 'access', _11 => _11.server3, 'optionalAccess', _12 => _12.domain]) && _optionalChain([pteroConfig, 'access', _13 => _13.server3, 'optionalAccess', _14 => _14.apikey]))
+  if (pteroConfig.server3?.domain && pteroConfig.server3?.apikey)
     available.push("v3");
-  if (_optionalChain([pteroConfig, 'access', _15 => _15.server4, 'optionalAccess', _16 => _16.domain]) && _optionalChain([pteroConfig, 'access', _17 => _17.server4, 'optionalAccess', _18 => _18.apikey]))
+  if (pteroConfig.server4?.domain && pteroConfig.server4?.apikey)
     available.push("v4");
-  if (_optionalChain([pteroConfig, 'access', _19 => _19.server5, 'optionalAccess', _20 => _20.domain]) && _optionalChain([pteroConfig, 'access', _21 => _21.server5, 'optionalAccess', _22 => _22.apikey]))
+  if (pteroConfig.server5?.domain && pteroConfig.server5?.apikey)
     available.push("v5");
   return available;
 }
 
 async function handler(m, { sock }) {
-  const pteroConfig = _configjs2.default.pterodactyl;
+  const pteroConfig = config.pterodactyl;
 
   const parsed = parseCommand(m.command);
   if (!parsed) {
@@ -129,18 +133,18 @@ async function handler(m, { sock }) {
 
   const { ram, server: serverVersion, serverKey } = parsed;
 
-  const gcSellerAccess = _gcsellerjs.isGcSeller.call(void 0, m.chat, serverVersion)
-  if (!gcSellerAccess && !_ourinrolescpaneljs.hasAccessToServer.call(void 0, m.sender, serverVersion, m.isOwner)) {
-    const userRole = _ourinrolescpaneljs.getUserRole.call(void 0, m.sender, serverVersion);
+  const gcSellerAccess = isGcSeller(m.chat, serverVersion)
+  if (!gcSellerAccess && !hasAccessToServer(m.sender, serverVersion, m.isOwner)) {
+    const userRole = getUserRole(m.sender, serverVersion);
     return m.reply(
       `❌ *ᴀᴋsᴇs ᴅɪᴛᴏʟᴀᴋ*\n\n` +
-      `> Kamu tidak punya akses ke *${serverVersion.toUpperCase()}*\n` +
-      `> Role kamu di ${serverVersion.toUpperCase()}: *${userRole || "Tidak ada"}*\n\n` +
-      `> Hubungi admin untuk mendapat akses.`,
+        `> Kamu tidak punya akses ke *${serverVersion.toUpperCase()}*\n` +
+        `> Role kamu di ${serverVersion.toUpperCase()}: *${userRole || "Tidak ada"}*\n\n` +
+        `> Hubungi admin untuk mendapat akses.`,
     );
   }
 
-  const jedaCheck = _ourinpaneljedajs.checkPanelJeda.call(void 0, m);
+  const jedaCheck = checkPanelJeda(m);
   if (!jedaCheck.allowed) {
     return m.reply(jedaCheck.message);
   }
@@ -162,12 +166,12 @@ async function handler(m, { sock }) {
 
   let targetUser = null;
   let username = null;
-  const argStr = _optionalChain([m, 'access', _23 => _23.text, 'optionalAccess', _24 => _24.trim, 'call', _25 => _25()]) || "";
+  const argStr = m.text?.trim() || "";
 
   if (argStr.includes(",")) {
     const parts = argStr.split(",");
-    username = _optionalChain([parts, 'access', _26 => _26[0], 'optionalAccess', _27 => _27.trim, 'call', _28 => _28(), 'access', _29 => _29.toLowerCase, 'call', _30 => _30()]);
-    let nomor = _optionalChain([parts, 'access', _31 => _31[1], 'optionalAccess', _32 => _32.trim, 'call', _33 => _33(), 'access', _34 => _34.replace, 'call', _35 => _35(/[^0-9]/g, "")]);
+    username = parts[0]?.trim().toLowerCase();
+    let nomor = parts[1]?.trim().replace(/[^0-9]/g, "");
     if (nomor) targetUser = nomor + "@s.whatsapp.net";
   } else if (argStr) {
     username = argStr.trim().toLowerCase();
@@ -175,15 +179,15 @@ async function handler(m, { sock }) {
 
   if (!username) {
     const available = getAvailableServers(pteroConfig);
-    const userRole = _ourinrolescpaneljs.getUserRole.call(void 0, m.sender, serverVersion) || "Guest";
+    const userRole = getUserRole(m.sender, serverVersion) || "Guest";
     return m.reply(
       `⚠️ *ᴄᴀʀᴀ ᴘᴀᴋᴀɪ*\n\n` +
-      `> \`${m.prefix}${m.command} username\`\n` +
-      `> \`${m.prefix}${m.command} username,628xxx\`\n` +
-      `> Reply/tag pesan user\n\n` +
-      `> Server: *${serverVersion.toUpperCase()}*\n` +
-      `> Role kamu: *${capitalize(userRole)}*\n` +
-      `> Server tersedia: *${available.join(", ") || "none"}*`,
+        `> \`${m.prefix}${m.command} username\`\n` +
+        `> \`${m.prefix}${m.command} username,628xxx\`\n` +
+        `> Reply/tag pesan user\n\n` +
+        `> Server: *${serverVersion.toUpperCase()}*\n` +
+        `> Role kamu: *${capitalize(userRole)}*\n` +
+        `> Server tersedia: *${available.join(", ") || "none"}*`,
     );
   }
 
@@ -194,9 +198,9 @@ async function handler(m, { sock }) {
   }
 
   if (!targetUser) {
-    if (_optionalChain([m, 'access', _36 => _36.quoted, 'optionalAccess', _37 => _37.sender])) {
+    if (m.quoted?.sender) {
       targetUser = cleanJid(m.quoted.sender);
-    } else if (_optionalChain([m, 'access', _38 => _38.mentionedJid, 'optionalAccess', _39 => _39.length]) > 0) {
+    } else if (m.mentionedJid?.length > 0) {
       targetUser = cleanJid(m.mentionedJid[0]);
     } else {
       targetUser = cleanJid(m.sender);
@@ -209,7 +213,7 @@ async function handler(m, { sock }) {
 
   try {
     const [onWa] = await sock.onWhatsApp(targetUser.split("@")[0]);
-    if (!_optionalChain([onWa, 'optionalAccess', _40 => _40.exists])) {
+    if (!onWa?.exists) {
       return m.reply(
         `❌ Nomor \`${targetUser.split("@")[0]}\` tidak terdaftar di WhatsApp!`,
       );
@@ -223,181 +227,162 @@ async function handler(m, { sock }) {
     return m.reply(`❌ Paket tidak ditemukan.`);
   }
 
-  const email = `${username}@ourin.md`;
+  const email = `${username}@nakano.md`;
   const name = capitalize(username) + " Server";
-  const password = username + _crypto2.default.randomBytes(3).toString("hex");
+  const password = username + crypto.randomBytes(3).toString("hex");
   const serverLabel = serverVersion.toUpperCase();
 
-  await m.reply(`🕕 Membuat panel *${serverLabel}* untuk \`${targetUser.split("@")[0]}\`...`);
+  await m.reply(
+    `🛠️ *ᴍᴇᴍʙᴜᴀᴛ ᴀᴋᴜɴ ᴘᴀɴᴇʟ...*\n\n> Server: *${serverLabel}*\n> Username: \`${username}\`\n> Target: \`${targetUser.split("@")[0]}\``,
+  );
 
   try {
-    let userRes;
-    try {
-      userRes = await _axios2.default.post(
-        `${serverConfig.domain}/api/application/users`,
-        {
-          email,
-          username,
-          first_name: name,
-          last_name: "Panel",
-          language: "en",
-          password,
+    const userRes = await axios.post(
+      `${serverConfig.domain}/api/application/users`,
+      {
+        email,
+        username,
+        first_name: name,
+        last_name: "Panel",
+        language: "en",
+        password,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${serverConfig.apikey}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
         },
-        {
-          headers: {
-            Authorization: `Bearer ${serverConfig.apikey}`,
-            "Content-Type": "application/json",
-            Accept: "Application/vnd.pterodactyl.v1+json",
-          },
-        },
-      );
-    } catch (e) { e._step = 'create_user'; throw e; }
+      },
+    );
 
     const user = userRes.data.attributes;
 
-    let eggRes;
-    try {
-      eggRes = await _axios2.default.get(
-        `${serverConfig.domain}/api/application/nests/${serverConfig.nestid}/eggs/${serverConfig.egg}`,
-        {
-          headers: {
-            Authorization: `Bearer ${serverConfig.apikey}`,
-            "Content-Type": "application/json",
-            Accept: "Application/vnd.pterodactyl.v1+json",
-          },
+    const eggRes = await axios.get(
+      `${serverConfig.domain}/api/application/nests/${serverConfig.nestid}/eggs/${serverConfig.egg}`,
+      {
+        headers: {
+          Authorization: `Bearer ${serverConfig.apikey}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
         },
-      );
-    } catch (e) { e._step = 'fetch_egg'; throw e; }
+      },
+    );
 
     const startupCmd = eggRes.data.attributes.startup;
 
-    let serverRes;
-    try {
-      serverRes = await _axios2.default.post(
-        `${serverConfig.domain}/api/application/servers`,
-        {
-          name,
-          description: `Created at ${formatDate()} [${serverLabel}]`,
-          user: user.id,
-          egg: parseInt(serverConfig.egg),
-          docker_image: "ghcr.io/parkervcp/yolks:nodejs_18",
-          startup: startupCmd,
-          environment: {
-            INST: "npm",
-            USER_UPLOAD: "0",
-            AUTO_UPDATE: "0",
-            CMD_RUN: "npm start",
-            JS_FILE: "index.js",
-          },
-          limits: {
-            memory: specs.ram,
-            swap: 0,
-            disk: specs.disk,
-            io: 500,
-            cpu: specs.cpu,
-          },
-          feature_limits: {
-            databases: 5,
-            backups: 5,
-            allocations: 5,
-          },
-          deploy: {
-            locations: [parseInt(serverConfig.location)],
-            dedicated_ip: false,
-            port_range: [],
-          },
+    const serverRes = await axios.post(
+      `${serverConfig.domain}/api/application/servers`,
+      {
+        name,
+        description: `Created at ${formatDate()} [${serverLabel}]`,
+        user: user.id,
+        egg: parseInt(serverConfig.egg),
+        docker_image: "ghcr.io/parkervcp/yolks:nodejs_18",
+        startup: startupCmd,
+        environment: {
+          INST: "npm",
+          USER_UPLOAD: "0",
+          AUTO_UPDATE: "0",
+          CMD_RUN: "npm start",
         },
-        {
-          headers: {
-            Authorization: `Bearer ${serverConfig.apikey}`,
-            "Content-Type": "application/json",
-            Accept: "Application/vnd.pterodactyl.v1+json",
-          },
+        limits: {
+          memory: specs.ram,
+          swap: 0,
+          disk: specs.disk,
+          io: 500,
+          cpu: specs.cpu,
         },
-      );
-    } catch (e) { e._step = 'create_server'; throw e; }
+        feature_limits: {
+          databases: 5,
+          backups: 5,
+          allocations: 5,
+        },
+        deploy: {
+          locations: [parseInt(serverConfig.location)],
+          dedicated_ip: false,
+          port_range: [],
+        },
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${serverConfig.apikey}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      },
+    );
 
     const server = serverRes.data.attributes;
 
     const ramLabel = specs.ram === 0 ? "Unlimited" : `${specs.ram / 1000} GB`;
+    const cpuLabel = specs.cpu === 0 ? "Unlimited" : `${specs.cpu}%`;
+    const diskLabel =
+      specs.disk === 0 ? "Unlimited" : `${specs.disk / 1000} GB`;
 
-    let detailTxt = `✅ *PANEL BERHASIL DIBUAT*\n\n`;
-    detailTxt += `🖥️ Server: *${serverLabel}*\n`;
-    detailTxt += `👤 Username: *${user.username}*\n`;
-    detailTxt += `🔐 Password: *${password}*\n`;
-    detailTxt += `💾 RAM: *${ramLabel}*\n`;
-    detailTxt += `🆔 Server ID: *${server.id}*\n`;
-    detailTxt += `🌐 Panel: ${serverConfig.domain}\n\n`;
-    detailTxt += `⚠️ Simpan data ini, jangan bagikan ke siapapun!`;
-
-    const headerMedia = await _ourin.prepareWAMessageMedia.call(void 0, 
-      { image: _ourinassetmanagerjs.getAssetBuffer.call(void 0, "ourin-v8") },
-      { upload: sock.waUploadToServer }
-    );
-
-    const msg = _ourin.generateWAMessageFromContent.call(void 0, 
-      targetUser,
-      {
-        viewOnceMessage: {
-          message: {
-            messageContextInfo: { deviceListMetadata: {}, deviceListMetadataVersion: 2 },
-            interactiveMessage: _ourin.proto.Message.InteractiveMessage.fromObject({
-              contextInfo: {
-                mentionedJid: [targetUser],
-                isForwarded: true,
-                forwardingScore: 999,
-              },
-              body: _ourin.proto.Message.InteractiveMessage.Body.fromObject({ text: detailTxt }),
-              footer: _ourin.proto.Message.InteractiveMessage.Footer.fromObject({ text: `Panel Pterodactyl - ${serverConfig.domain}` }),
-              header: _ourin.proto.Message.InteractiveMessage.Header.fromObject({
-                hasMediaAttachment: true,
-                imageMessage: headerMedia.imageMessage,
-              }),
-              nativeFlowMessage: _ourin.proto.Message.InteractiveMessage.NativeFlowMessage.fromObject({
-                buttons: [
-                  {
-                    name: "cta_copy",
-                    buttonParamsJson: JSON.stringify({ display_text: "📋 Copy Username", copy_code: username }),
-                  },
-                  {
-                    name: "cta_copy",
-                    buttonParamsJson: JSON.stringify({ display_text: "📋 Copy Password", copy_code: password }),
-                  },
-                  {
-                    name: "cta_url",
-                    buttonParamsJson: JSON.stringify({ display_text: "🌐 Buka Panel", url: serverConfig.domain }),
-                  },
-                ],
-              }),
+    let detailTxt = `✅ *ᴘᴀɴᴇʟ ʙᴇʀʜᴀsɪʟ ᴅɪʙᴜᴀᴛ*\n\n`;
+    detailTxt += `╭─「 📋 *ᴅᴇᴛᴀɪʟ ᴀᴋᴜɴ* 」\n`;
+    detailTxt += `┃ 🖥️ \`sᴇʀᴠᴇʀ\`: *${serverLabel}*\n`;
+    detailTxt += `┃ 👤 \`ᴜsᴇʀɴᴀᴍᴇ\`: *${user.username}*\n`;
+    detailTxt += `┃ 🔐 \`ᴘᴀssᴡᴏʀᴅ\`: *${password}*\n`;
+    detailTxt += `┃ 🆔 \`sᴇʀᴠᴇʀ ɪᴅ\`: *${server.id}*\n`;
+    detailTxt += `┃ 🗓️ \`ᴛᴀɴɢɢᴀʟ\`: *${formatDate()}*\n`;
+    detailTxt += `╰───────────────\n\n`;
+    detailTxt += `╭─「 🧠 *sᴘᴇsɪꜰɪᴋᴀsɪ* 」\n`;
+    detailTxt += `┃ 💾 \`ʀᴀᴍ\`: *${ramLabel}*\n`;
+    detailTxt += `┃ ⚡ \`ᴄᴘᴜ\`: *${cpuLabel}*\n`;
+    detailTxt += `┃ 📦 \`ᴅɪsᴋ\`: *${diskLabel}*\n`;
+    detailTxt += `╰───────────────\n\n`;
+    detailTxt += `🌐 *ʟᴏɢɪɴ ᴘᴀɴᴇʟ:* ${serverConfig.domain}\n\n`;
+    detailTxt += `⚠️ *Simpan data ini baik-baik!*\n`;
+    detailTxt += `⚠️ *Jangan bagikan ke siapapun!*\n`;
+    ((detailTxt += `⚠️ *Terima kasih udah order panel yak 👋*`),
+      await sock.sendMessage(targetUser, {
+        image: (await hsAsset.buffer('images/nakano-v8')),
+        caption: detailTxt,
+        contextInfo: {
+          mentionedJid: [targetUser],
+          isForwarded: true,
+          forwardingScore: 999,
+        },
+        interactiveButtons: [
+          {
+            name: "cta_copy",
+            buttonParamsJson: JSON.stringify({
+              display_text: "📋 Copy Username",
+              copy_code: username,
             }),
           },
-        },
-      },
-      {}
+          {
+            name: "cta_copy",
+            buttonParamsJson: JSON.stringify({
+              display_text: "📋 Copy Password",
+              copy_code: password,
+            }),
+          },
+          {
+            name: "cta_url",
+            buttonParamsJson: JSON.stringify({
+              display_text: "🌐 Buka Panel",
+              url: serverConfig.domain,
+            }),
+          },
+        ],
+        footer: `Panel Pterodactyl - ${serverConfig.domain}`,
+      }));
+
+    await setPanelLastUsed();
+
+    await m.reply(
+      `✅ *ᴘᴀɴᴇʟ ʙᴇʀʜᴀsɪʟ ᴅɪʙᴜᴀᴛ*\n\n> Server: *${serverLabel}*\n> Data telah dikirim ke \`${targetUser.split("@")[0]}\``,
     );
-
-    await sock.relayMessage(targetUser, msg.message, { messageId: msg.key.id });
-
-    await _ourinpaneljedajs.setPanelLastUsed.call(void 0, );
-
-    if (targetUser !== m.sender) {
-      await m.reply(`✅ Panel *${serverLabel}* berhasil dibuat untuk \`${targetUser.split("@")[0]}\``);
-    }
   } catch (err) {
-    const rawMsg = _optionalChain([err, 'optionalAccess', _41 => _41.response, 'optionalAccess', _42 => _42.data, 'optionalAccess', _43 => _43.errors, 'optionalAccess', _44 => _44[0], 'optionalAccess', _45 => _45.detail]) || _optionalChain([err, 'optionalAccess', _46 => _46.response, 'optionalAccess', _47 => _47.data, 'optionalAccess', _48 => _48.message]) || err.message;
-    const errorMap = {
-      'has already been taken': `Username/email *${username}* sudah dipakai, coba username lain`,
-      'could not find': 'Egg atau nest tidak ditemukan, cek config egg/nestid',
-      'No suitable allocation': 'Tidak ada port tersedia di server, hubungi admin panel',
-      'unauthorized': 'API key tidak punya permission, buat key baru dengan semua permissions',
-    };
-    const friendly = Object.entries(errorMap).find(([k]) => rawMsg.toLowerCase().includes(k));
-    return m.reply(`❌ *GAGAL MEMBUAT PANEL*\n\n${friendly ? friendly[1] : rawMsg}`);
+    const errMsg = err?.response?.data?.errors?.[0]?.detail || err.message;
+    return m.reply(`❌ *ɢᴀɢᴀʟ ᴍᴇᴍʙᴜᴀᴛ ᴘᴀɴᴇʟ*\n\n> ${errMsg}`);
   }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = {
+  config: pluginConfig,
+  handler,
+};

@@ -1,5 +1,7 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
+const { vamxGet } = require('../../src/lib/vamx')
+const axios = require('axios')
+const config = require('../../config')
+
 const pluginConfig = {
     name: 'islami',
     alias: [
@@ -19,7 +21,7 @@ const pluginConfig = {
 
 async function fetchJson(url) {
     try {
-        const response = await _axios2.default.get(url)
+        const response = await axios.get(url)
         return response.data
     } catch (e) {
         throw e
@@ -75,8 +77,8 @@ async function handler(m, { sock }) {
                 }
 
                 m.reply('🕕 Sedang memuat surah...')
-                let response = await fetchJson(`https://api.siputzx.my.id/api/s/surah?no=${text}`)
-                let data = response.data
+                const surahRes = await vamxGet('/api/v1/quran/surah', { surah: text })
+                let data = (surahRes.ayahs || []).map(a => ({ no: a.ayah_number, arab: a.arab, latin: '', indo: a.translation }))
                 if (data && data.length > 0) {
                     let surahText = data.map((ayat, index) =>
                         `۝ Ayat ${ayat.no}:\n` +
@@ -150,8 +152,7 @@ async function handler(m, { sock }) {
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

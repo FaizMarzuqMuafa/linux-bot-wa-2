@@ -1,25 +1,69 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const { vamxGet } = require('../../src/lib/vamx')
+const axios = require('axios')
 
-async function fetchLyrics(judul) {
-  try {
-    const res = await _axios2.default.get(`https://api.nexray.eu.cc/search/lyrics?q=${encodeURIComponent(judul)}`)
-    if (res.data && res.data.status && res.data.result) {
-      return res.data.result
+const AI = { warn: (...a) => console.error('[lirik]', ...a) }
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+
+// Request dengan retry untuk error 5xx / 429 / timeout
+async function req(url, opts = {}, tries = 3) {
+    let err
+    for (let i = 0; i < tries; i++) {
+        try {
+            return await axios.get(url, {
+                timeout: 15000,
+                headers: { 'User-Agent': 'ItsukiBot/1.0 (https://github.com/hsnai)' },
+                ...opts
+            })
+        } catch (e) {
+            err = e
+            const s = e.response?.status
+            // error 4xx (selain 429) tidak perlu diulang
+            if (s && s < 500 && s !== 429) break
+            await sleep(1000 * (i + 1))
+        }
     }
-    return null
-  } catch (error) {
-    return null
-  }
+    throw err
+}
+
+async function fromVamx(query) {
+    const p = query.split(/\s*[-–]\s*/)
+    const artis = p.length >= 2 ? p[0].trim() : ''
+    const judul = p.length >= 2 ? p.slice(1).join(' ').trim() : query.trim()
+
+    const r = await vamxGet('/api/v1/search/lyrics-lrc', artis ? { q: judul, artist: artis } : { q: judul })
+    const lirik = Array.isArray(r?.lines) && r.lines.length
+        ? r.lines.join('\n').trim()
+        : (r?.synced_lyrics || '').replace(/^\[[^\]]*\]\s?/gm, '').trim()
+    if (!lirik) return null
+
+    return { judul: r.track_name || judul, artis: r.artist_name || artis, lirik, sumber: 'VamxAPI' }
+}
+
+async function getLyrics(query) {
+    let lastErr
+    for (const sumber of [fromVamx]) {
+        try {
+            const r = await sumber(query)
+            if (r) return r
+        } catch (e) {
+            lastErr = e
+            AI.warn(sumber.name, e.message)
+        }
+    }
+    throw new Error(
+        lastErr
+            ? 'Server lirik lagi gangguan, coba lagi nanti ya'
+            : 'Lirik tidak ditemukan'
+    )
 }
 
 const pluginConfig = {
-    name: 'lirik',
-    alias: ['lyric', 'lyrics', 'liriklagu'],
+    name: 'lyrics',
+    alias: ['lyric', 'lirik', 'liriklagu'],
     category: 'search',
     description: 'Cari lirik lagu',
     usage: '.lirik <query>',
-    example: '.lirik sempurna',
+    example: '.lirik Somewhere only we know',
     isOwner: false,
     isPremium: false,
     isGroup: false,
@@ -30,56 +74,45 @@ const pluginConfig = {
 }
 
 async function handler(m, { sock }) {
-    const query = _optionalChain([m, 'access', _ => _.text, 'optionalAccess', _2 => _2.trim, 'call', _3 => _3()])
-    
+    const query = m.text?.trim()
+
     if (!query) {
         return m.reply(
-            `Hai kak! ✨ Lupa masukin judul lagunya ya? 😅\n\n` +
-            `Coba deh ketik perintahnya begini: *${m.prefix}lirik sempurna andra and the backbone* 🎶\n\n` +
-            `Yuk, masukin judulnya biar kita bisa nyanyi bareng! 🎤🔥`
+            `╭┈┈⬡「 ʟɪʀɪᴋ ʟᴀɢᴜ 」\n` +
+            `│ Masukkan kata kunci pencarian\n` +
+            `│\n` +
+            `│ Contoh: \`${m.prefix}lirik Somewhere only we know\`\n` +
+            `╰┈┈⬡`
         )
     }
-    
-    m.react('🔍')
-    
+
+    await m.react('🔍')
+
     try {
-        const data = await fetchLyrics(query)
-        
-        if (!data || !data.lyrics || !data.lyrics.plain_lyrics) {
-            m.react('❌')
-            return m.reply(`Waduh, maaf banget kak 🥺 lirik lagu *${query}* nggak ketemu nih di database. Coba pakai kata kunci atau judul yang lebih spesifik ya! 💔`)
-        }
-        
-        const title = data.title || query
-        const artist = data.artist || data.lyrics.artist_name || 'Tidak diketahui'
-        const lyricsText = data.lyrics.plain_lyrics
-        
-        const texts = `Ketemu nih liriknya! 🎉\n\n` +
-                      `🎵 *Judul:* ${title}\n` +
-                      `🎤 *Artis:* ${artist}\n\n` +
-                      `Ini dia lirik lengkapnya buat kamu:\n\n` +
-                      `${lyricsText}\n\n` +
-                      `Selamat bernyanyi ria, kak! 🎧💖`
-                      
-        if (data.thumbnail && data.thumbnail !== '-') {
-            await sock.sendMessage(m.chat, {
-                image: { url: data.thumbnail },
-                caption: texts
-            }, { quoted: m })
-        } else {
-            await m.reply(texts)
-        }
-        
-        m.react('✅')
-        
+        const hasil = await getLyrics(query)
+
+        let teks = `╭┈┈⬡「 🎶 ʟɪʀɪᴋ ʟᴀɢᴜ 」\n`
+        teks += `│ *${hasil.judul}*\n`
+        teks += `│ ${hasil.artis}\n`
+        teks += `╰┈┈⬡\n\n`
+        teks += `${hasil.lirik}\n\n`
+        teks += `> sumber: ${hasil.sumber}`
+
+        await m.reply(teks)
+        await m.react('💖')
     } catch (error) {
-        m.react('☢')
-        m.reply(`Yah, server liriknya lagi ngambek nih kak 😭 Coba lagi nanti ya! 🛠️✨`)
+        AI.warn(error)
+        await m.react('❌')
+        await m.reply(
+            `╭┈┈⬡「 ❌ ᴇʀʀᴏʀ 」\n` +
+            `│ いつき～なかの✨ gagal nemuin liriknya~ 🌸\n` +
+            `│ ${error.message}\n` +
+            `╰┈┈⬡`
+        )
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

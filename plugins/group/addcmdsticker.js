@@ -1,5 +1,6 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true});var _ourinstickercommandjs = require('../../src/lib/ourin-sticker-command.js');
-var _ourinpluginsjs = require('../../src/lib/ourin-plugins.js');
+const { getQuotedStickerHash, addStickerCommand, listStickerCommands } = require('../../src/lib/stickerCommand')
+const { getPlugin } = require('../../src/lib/plugins')
+
 const pluginConfig = {
     name: 'addcmdsticker',
     alias: ['addstickercmd', 'setsticker', 'stickeradd'],
@@ -23,7 +24,7 @@ async function handler(m, { sock }) {
     
     // Validasi command name
     if (!commandName) {
-        const existingCmds = _ourinstickercommandjs.listStickerCommands.call(void 0, )
+        const existingCmds = listStickerCommands()
         
         let txt = `🖼️ *sᴛɪᴄᴋᴇʀ ᴛᴏ ᴄᴏᴍᴍᴀɴᴅ*\n\n`
         txt += `> Reply sticker + ketik command yang ingin dijadikan shortcut.\n\n`
@@ -50,14 +51,14 @@ async function handler(m, { sock }) {
         return m.reply('⚠️ *Reply sticker* yang ingin dijadikan command!')
     }
     
-    const stickerHash = _ourinstickercommandjs.getQuotedStickerHash.call(void 0, m)
+    const stickerHash = getQuotedStickerHash(m)
     if (!stickerHash) {
         return m.reply('⚠️ Pesan yang di-reply bukan *sticker*!')
     }
     
     // Validasi command exists
     const cleanCmd = commandName.toLowerCase().replace(/^\./, '')
-    const plugin = _ourinpluginsjs.getPlugin.call(void 0, cleanCmd)
+    const plugin = getPlugin(cleanCmd)
     
     if (!plugin) {
         return m.reply(
@@ -67,7 +68,7 @@ async function handler(m, { sock }) {
     }
     
     // Add sticker command
-    const success = _ourinstickercommandjs.addStickerCommand.call(void 0, stickerHash, cleanCmd, m.sender)
+    const success = addStickerCommand(stickerHash, cleanCmd, m.sender)
     
     if (success) {
         await m.react('✅')
@@ -81,8 +82,7 @@ async function handler(m, { sock }) {
     }
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
+module.exports = {
+    config: pluginConfig,
+    handler
 }

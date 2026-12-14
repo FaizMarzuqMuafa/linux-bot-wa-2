@@ -1,94 +1,180 @@
-"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
-var _path = require('path'); var _path2 = _interopRequireDefault(_path);
-var _ourinpluginsjs = require('../../src/lib/ourin-plugins.js');
-var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
+const fs = require('fs')
+const path = require('path')
+const vm = require('vm')
+const { unloadPlugin } = require('../../src/lib/plugins')
+const { getConfig } = require('../../config')
+const { getDatabase } = require('../../src/lib/database')
 
 const pluginConfig = {
-  name: "delplugin",
-  alias: ["delpl", "hapusplugin", "removeplugin"],
-  category: "owner",
-  description: "Hapus plugin berdasarkan nama",
-  usage: ".delplugin <nama>",
-  example: ".delplugin bliblidl",
-  isOwner: true,
-  isPremium: false,
-  isGroup: false,
-  isPrivate: false,
-  cooldown: 5,
-  energi: 0,
-  isEnabled: true,
-};
+    name: 'delplugin',
+    alias: ['delpl', 'hapusplugin', 'removeplugin'],
+    category: 'owner',
+    description: 'Hapus plugin berdasarkan nama',
+    usage: '.delplugin <nama>',
+    example: '.delplugin bliblidl',
+    isOwner: true,
+    isPremium: false,
+    isGroup: false,
+    isPrivate: false,
+    cooldown: 5,
+    energi: 0,
+    isEnabled: true
+}
+
+function isNotifActive() {
+    try {
+        return getDatabase().setting('pluginNotif') ?? true
+    } catch { return true }
+}
+
+async function triggerInfoPlugin(action, pluginData, sock, actorJid) {
+    if (!isNotifActive()) return false
+    try {
+        const config = getConfig()
+        const db = getDatabase()
+        const setinfoModule = require('./setinfoplugin')
+        await setinfoModule.sendInfoPlugin(action, pluginData, sock, db, config, actorJid)
+        return true
+    } catch (e) { console.error('❌ Gagal kirim info plugin:', e); return false }
+}
 
 function findPluginFile(pluginsDir, name) {
-  const folders = _fs2.default
-    .readdirSync(pluginsDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => d.name);
-
-  for (const folder of folders) {
-    const folderPath = _path2.default.join(pluginsDir, folder);
-    const files = _fs2.default.readdirSync(folderPath).filter((f) => f.endsWith(".js"));
-
-    for (const file of files) {
-      const baseName = file.replace(".js", "");
-      if (baseName.toLowerCase() === name.toLowerCase()) {
-        return { folder, file, path: _path2.default.join(folderPath, file) };
-      }
+    const folders = fs.readdirSync(pluginsDir, { withFileTypes: true })
+        .filter(d => d.isDirectory()).map(d => d.name)
+    for (const folder of folders) {
+        const folderPath = path.join(pluginsDir, folder)
+        const files = fs.readdirSync(folderPath).filter(f => f.endsWith('.js'))
+        for (const file of files) {
+            if (file.replace('.js', '').toLowerCase() === name.toLowerCase()) {
+                return { folder, file, path: path.join(folderPath, file) }
+            }
+        }
     }
-  }
+    return null
+}
 
-  return null;
+function extractPluginInfo(code) {
+    const info = {
+        name: null,
+        category: null,
+        commands: [],
+        description: null,
+        isOwner: false,
+        isPremium: false,
+        isGroup: false,
+        isPrivate: false,
+        isEnabled: true,
+        cooldown: 0,
+        energi: 0,
+    }
+
+    const nameStr = code.match(/name:\s*['"`]([^'"`]+)['"`]/)
+    if (nameStr) { info.name = nameStr[1]; info.commands = [nameStr[1]] }
+
+    const aliasArr = code.match(/alias:\s*\[([^\]]*)\]/)
+    if (aliasArr) {
+        const items = aliasArr[1].match(/['"`]([^'"`]+)['"`]/g)
+        if (items) info.commands.push(...items.map(s => s.replace(/['"`]/g, '')))
+    }
+
+    const categoryMatch = code.match(/category:\s*['"`]([^'"`]+)['"`]/i)
+    if (categoryMatch) info.category = categoryMatch[1]
+
+    const descMatch = code.match(/description:\s*['"`]([^'"`]+)['"`]/i)
+    if (descMatch) info.description = descMatch[1]
+
+    const boolField = (key) => {
+        const m = code.match(new RegExp(`${key}:\\s*(true|false)`))
+        return m ? m[1] === 'true' : null
+    }
+    const numField = (key) => {
+        const m = code.match(new RegExp(`${key}:\\s*(\\d+)`))
+        return m ? parseInt(m[1]) : null
+    }
+
+    info.isOwner   = boolField('isOwner')   ?? false
+    info.isPremium = boolField('isPremium') ?? false
+    info.isGroup   = boolField('isGroup')   ?? false
+    info.isPrivate = boolField('isPrivate') ?? false
+    info.isEnabled = boolField('isEnabled') ?? true
+    info.cooldown  = numField('cooldown')   ?? 0
+    info.energi    = numField('energi')     ?? 0
+
+    return info
 }
 
 async function handler(m, { sock }) {
-  const name = _optionalChain([m, 'access', _ => _.fullArgs, 'optionalAccess', _2 => _2.trim, 'call', _3 => _3()]) || _optionalChain([m, 'access', _4 => _4.args, 'optionalAccess', _5 => _5[0]]);
+    const name = m.text?.trim()
+    if (!name) return m.reply(`🗑️ Gunakan: \`${m.prefix}delplugin <nama>\``)
 
-  if (!name) {
-    return m.reply(
-      `Halo *${m.pushName}*, sepertinya kamu lupa memasukkan nama plugin yang ingin dihapus.\n\n` +
-      `Silakan gunakan format perintah berikut:\n` +
-      `- .delplugin <nama plugin>\n\n` +
-      `Contoh penggunaan:\n` +
-      `- .delplugin bliblidl`
-    );
-  }
+    const pluginsDir = path.join(process.cwd(), 'plugins')
+    const found = findPluginFile(pluginsDir, name)
+    if (!found) return m.reply(`❌ Plugin \`${name}\` tidak ditemukan`)
 
-  await m.react("🕕");
+    const fileSize = fs.existsSync(found.path) ? fs.statSync(found.path).size : 0
 
-  try {
-    const pluginsDir = _path2.default.join(process.cwd(), "plugins");
-    const found = findPluginFile(pluginsDir, name);
+    let extracted = { name, category: found.folder, commands: [name], description: '-', isOwner: false, isPremium: false, isGroup: false, isPrivate: false, isEnabled: true, cooldown: 0, energi: 0 }
+    try {
+        const code = fs.readFileSync(found.path, 'utf-8')
+        extracted = extractPluginInfo(code)
+    } catch {}
 
-    if (!found) {
-      await m.react("❌");
-      return m.reply(`Maaf *${m.pushName}*, plugin dengan nama ${name} tidak dapat ditemukan.`);
+    // ── Unload dulu ───────────────────────────────────────────────────────────
+    const unloadResult = unloadPlugin(name)
+
+    // ── Hapus file — kalau gagal, jangan kirim notif ──────────────────────────
+    try {
+        fs.unlinkSync(found.path)
+    } catch (e) {
+        m.react('❌')
+        return m.reply(
+            `❌ *ᴅᴇʟ ᴘʟᴜɢɪɴ*\n\n` +
+            `> Gagal menghapus file:\n` +
+            `> \`${e.message}\``
+        )
     }
 
-    let unloadResult = { success: false };
-    try {
-      unloadResult = _ourinpluginsjs.unloadPlugin.call(void 0, found.path) || { success: true };
-    } catch (e) {}
+    const pluginData = {
+        name,
+        folder:      found.folder,
+        category:    extracted.category    || found.folder,
+        description: extracted.description || '-',
+        commands:    extracted.commands    || [name],
+        isOwner:     extracted.isOwner,
+        isPremium:   extracted.isPremium,
+        isGroup:     extracted.isGroup,
+        isPrivate:   extracted.isPrivate,
+        isEnabled:   extracted.isEnabled,
+        cooldown:    extracted.cooldown,
+        energi:      extracted.energi,
+        size:        fileSize,
+        reload:      unloadResult.success
+    }
 
-    _fs2.default.unlinkSync(found.path);
+    // ── Filter notif — sama persis kayak addplugin ────────────────────────────
+    const shouldNotify =
+        unloadResult.success &&
+        !['owner'].includes((pluginData.category || '').toLowerCase())
 
-    await m.react("✅");
-    let replyText =
-      `Proses selesai! Plugin berhasil dihapus dari sistem.\n\n` +
-      `- File: ${found.file}\n` +
-      `- Folder: ${found.folder}\n` +
-      `- Status Unload: ${unloadResult.success ? "Berhasil" : "Pending"}\n\n` +
-      `Plugin tersebut sudah dihapus dan tidak aktif lagi.`;
+    if (shouldNotify) {
+        await triggerInfoPlugin('DELETE', pluginData, sock, m.sender)
+    }
 
-    return m.reply(replyText);
-  } catch (error) {
-    await m.react("☢");
-    await m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
-  }
+    const aliasOnly = extracted.commands.slice(1)
+
+    m.react('✅')
+    return m.reply(
+        `✅ *ᴘʟᴜɢɪɴ ᴅɪʜᴀᴘᴜs*\n\n` +
+        `╭┈┈⬡「 📋 *ᴅᴇᴛᴀɪʟ* 」\n` +
+        `┃ 📝 File      : \`${found.file}\`\n` +
+        `┃ 📂 Path      : \`plugins/${found.folder}/${found.file}\`\n` +
+        `┃ 🏷️ Kategori  : ${extracted.category || found.folder}\n` +
+        `┃ ⌨️ Command   : \`${extracted.commands[0] || name}\`\n` +
+        (aliasOnly.length > 0 ? `┃ 🔗 Alias     : \`${aliasOnly.join(', ')}\`\n` : '') +
+        `┃ 📊 Size      : ${fileSize} bytes\n` +
+        `┃ 🔄 Unload    : ${unloadResult.success ? '✅ Sukses' : '⚠️ Pending'}\n` +
+        `╰┈┈⬡`
+    )
 }
 
-exports.config = pluginConfig; exports.handler = handler;
-
-if (exports.default && typeof exports.default === 'object') {
-  module.exports = exports.default;
-  module.exports.default = exports.default;
-}
+module.exports = { config: pluginConfig, handler }
