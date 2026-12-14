@@ -108,7 +108,7 @@
   },
   "registered": true,
   "pairingCode": "PAISTZYY",
-  "lastPropHash": "11ZQQU",
+  "lastPropHash": "38DdyO",
   "serverProps": {
     "212": "1",
     "247": "1",
@@ -1963,6 +1963,7 @@
     "44269": "0",
     "44567": "1",
     "45024": "1",
+    "45208": "0",
     "45336": "1"
   },
   "routingInfo": {
