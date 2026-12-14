@@ -1,260 +1,5 @@
 [
   {
-    "timestamp": "2026-12-06T10:29:51.628Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3EB02EE001786459E1D7A3\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"AC230833301A1D2669FDE296DA08D534\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:29:59.589Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363405535409650@g.us\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"ACF8826CAD3B173C031672342CB694C5\",\"participant\":\"97379961303094@lid\",\"sts\":\"1796552999288970\",\"notify\":\"(Cupz)\",\"addressing_mode\":\"lid\",\"participant_pn\":\"6289529082368@s.whatsapp.net\",\"t\":\"1796552999\"},\"content\":[{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"pkmsg\"},\"content\":\"<buf 279>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:29:59.602Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"ACF8826CAD3B173C031672342CB694C5\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796552999,\n  \"pushName\": \"(Cupz)\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363405535409650@g.us\",\n        \"fromMe\": false,\n        \"id\": \"3EB0FFC3135F0DF45B0C92\",\n        \"participant\": \"196452408098862@lid\"\n      },\n      \"type\": \"REVOKE\"\n    },\n    \"messageContextInfo\": {\n      \"deviceListMetadata\": {\n        \"senderKeyHash\": \"etuPreaqamrJRA==\",\n        \"senderTimestamp\": \"1796175308\",\n        \"receiverAccountType\": \"HOSTED\",\n        \"recipientKeyHash\": \"V/m7AX9IwJ6Vvg==\",\n        \"recipientTimestamp\": \"1796543890\",\n        \"recipientKeyIndexes\": [\n          0,\n          3,\n          4,\n          5\n        ]\n      },\n      \"deviceListMetadataVersion\": 2\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:29:59.605Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3EB0FFC3135F0DF45B0C92\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"ACF8826CAD3B173C031672342CB694C5\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:30:11.587Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3393924037\",\n    \"participant\": \"97379961303094@lid\"\n  },\n  \"messageTimestamp\": \"1796553011\",\n  \"participant\": \"97379961303094@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_REMOVE\",\n  \"messageStubParameters\": [\n    \"81948764549278@lid\"\n  ]\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:30:12.096Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363190706746474@g.us\",\n    \"fromMe\": false,\n    \"id\": \"2294263897\",\n    \"participant\": \"148525019099207@lid\"\n  },\n  \"messageTimestamp\": \"1796553011\",\n  \"participant\": \"148525019099207@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_LEAVE\",\n  \"messageStubParameters\": [\n    \"148525019099207@lid\"\n  ]\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:30:12.190Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363429998041572@g.us\",\n    \"fromMe\": false,\n    \"id\": \"2296663855\",\n    \"participant\": \"148525019099207@lid\"\n  },\n  \"messageTimestamp\": \"1796553011\",\n  \"participant\": \"148525019099207@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_LEAVE\",\n  \"messageStubParameters\": [\n    \"148525019099207@lid\"\n  ]\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:30:42.476Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363431775252125@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC0962B42E1D33275D68E6D472904FA7\",\n    \"participant\": \"177468216492117@lid\"\n  },\n  \"messageTimestamp\": 1796553042,\n  \"pushName\": \"Hanifudin  R\",\n  \"broadcast\": false,\n  \"messageStubType\": 2,\n  \"messageStubParameters\": [\n    \"No session found to decrypt message\"\n  ]\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:32:51.854Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363405535409650@g.us\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"AC995E8575B7FFBD85D7FD559E07F5A2\",\"participant\":\"97379961303094@lid\",\"sts\":\"1796553171548732\",\"notify\":\"(Cupz)\",\"addressing_mode\":\"lid\",\"participant_pn\":\"6289529082368@s.whatsapp.net\",\"t\":\"1796553171\"},\"content\":[{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\"},\"content\":\"<buf 171>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:32:51.886Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC995E8575B7FFBD85D7FD559E07F5A2\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553171,\n  \"pushName\": \"(Cupz)\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363405535409650@g.us\",\n        \"fromMe\": false,\n        \"id\": \"3EB0088039DB112F44936E\",\n        \"participant\": \"196452408098862@lid\"\n      },\n      \"type\": \"REVOKE\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:32:51.888Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3EB0088039DB112F44936E\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"AC995E8575B7FFBD85D7FD559E07F5A2\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:32:57.380Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363405535409650@g.us\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"AC38E71C443BAF310A7B2CCE159751CD\",\"participant\":\"97379961303094@lid\",\"sts\":\"1796553177097271\",\"notify\":\"(Cupz)\",\"addressing_mode\":\"lid\",\"participant_pn\":\"6289529082368@s.whatsapp.net\",\"t\":\"1796553176\"},\"content\":[{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\"},\"content\":\"<buf 171>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:32:57.406Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC38E71C443BAF310A7B2CCE159751CD\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553176,\n  \"pushName\": \"(Cupz)\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363405535409650@g.us\",\n        \"fromMe\": false,\n        \"id\": \"70183B9DFB359791C414A77CDB05ECF1\",\n        \"participant\": \"81948764549278@lid\"\n      },\n      \"type\": \"REVOKE\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:32:57.409Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"70183B9DFB359791C414A77CDB05ECF1\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"AC38E71C443BAF310A7B2CCE159751CD\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:06.428Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363405535409650@g.us\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"AC4FEEA05DC46ADF7C3AA8390759D6E7\",\"participant\":\"97379961303094@lid\",\"sts\":\"1796553186142880\",\"notify\":\"(Cupz)\",\"addressing_mode\":\"lid\",\"participant_pn\":\"6289529082368@s.whatsapp.net\",\"t\":\"1796553185\"},\"content\":[{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\"},\"content\":\"<buf 171>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:06.454Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC4FEEA05DC46ADF7C3AA8390759D6E7\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553185,\n  \"pushName\": \"(Cupz)\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363405535409650@g.us\",\n        \"fromMe\": false,\n        \"id\": \"3E49B89718FE253E37DD0D646CC387BD\",\n        \"participant\": \"81948764549278@lid\"\n      },\n      \"type\": \"REVOKE\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:06.456Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3E49B89718FE253E37DD0D646CC387BD\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"AC4FEEA05DC46ADF7C3AA8390759D6E7\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:13.656Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363405535409650@g.us\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"AC60ED16AB504097639EB6252A9BC8B6\",\"participant\":\"97379961303094@lid\",\"sts\":\"1796553193375732\",\"notify\":\"(Cupz)\",\"addressing_mode\":\"lid\",\"participant_pn\":\"6289529082368@s.whatsapp.net\",\"t\":\"1796553193\"},\"content\":[{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\"},\"content\":\"<buf 187>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:13.683Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC60ED16AB504097639EB6252A9BC8B6\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553193,\n  \"pushName\": \"(Cupz)\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363405535409650@g.us\",\n        \"fromMe\": false,\n        \"id\": \"147F4033FA14B68AC2036B7D3870ED91\",\n        \"participant\": \"81948764549278@lid\"\n      },\n      \"type\": \"REVOKE\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:13.687Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"147F4033FA14B68AC2036B7D3870ED91\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"AC60ED16AB504097639EB6252A9BC8B6\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:35.171Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363427156927552@g.us\",\"type\":\"text\",\"edit\":\"1\",\"id\":\"3EB0B64605STARFALL83A597939DBB\",\"participant\":\"92200817967291:9@lid\",\"sts\":\"1796553214967586\",\"verified_name\":\"2185390811288164858\",\"verified_level\":\"unknown\",\"notify\":\"Narendra Satyadarma\",\"expiration\":\"86400\",\"addressing_mode\":\"lid\",\"participant_pn\":\"18733632118@s.whatsapp.net\",\"t\":\"1796553214\"},\"content\":[{\"tag\":\"reporting\",\"attrs\":{},\"content\":[{\"tag\":\"reporting_tag\",\"attrs\":{},\"content\":\"<buf 16>\"}]},{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\",\"decrypt-fail\":\"hide\"},\"content\":\"<buf 269>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:35.204Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363427156927552@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3EB0B64605STARFALL83A597939DBB\",\n    \"participant\": \"18733632118@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553214,\n  \"pushName\": \"Narendra Satyadarma\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363427156927552@g.us\",\n        \"fromMe\": true,\n        \"id\": \"3EB05F1BBFA6CFFD4E2STARFALL4ED\"\n      },\n      \"type\": \"MESSAGE_EDIT\",\n      \"editedMessage\": {\n        \"extendedTextMessage\": {\n          \"text\": \"*Running read :* `{\\\"path\\\":\\\"/root/LlamalysAgent-main/package.json\\\"}`\"\n        }\n      },\n      \"timestampMs\": \"1796553214159\"\n    },\n    \"messageContextInfo\": {\n      \"messageSecret\": \"GWWTfxPwjpG4WiwqhC29tH6YCDFP2saz0ZA7PJklH70=\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:37.413Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363427156927552@g.us\",\"type\":\"text\",\"edit\":\"1\",\"id\":\"3EB00BED174D91CSTARFALLC52887A\",\"participant\":\"92200817967291:9@lid\",\"sts\":\"1796553217211021\",\"verified_name\":\"2185390811288164858\",\"verified_level\":\"unknown\",\"notify\":\"Narendra Satyadarma\",\"expiration\":\"86400\",\"addressing_mode\":\"lid\",\"participant_pn\":\"18733632118@s.whatsapp.net\",\"t\":\"1796553217\"},\"content\":[{\"tag\":\"reporting\",\"attrs\":{},\"content\":[{\"tag\":\"reporting_tag\",\"attrs\":{},\"content\":\"<buf 16>\"}]},{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\",\"decrypt-fail\":\"hide\"},\"content\":\"<buf 253>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:37.439Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363427156927552@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3EB00BED174D91CSTARFALLC52887A\",\n    \"participant\": \"18733632118@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553217,\n  \"pushName\": \"Narendra Satyadarma\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363427156927552@g.us\",\n        \"fromMe\": true,\n        \"id\": \"3EB05F1BBFA6CFFD4E2STARFALL4ED\"\n      },\n      \"type\": \"MESSAGE_EDIT\",\n      \"editedMessage\": {\n        \"extendedTextMessage\": {\n          \"text\": \"*Success read :* `signature is not defined`\"\n        }\n      },\n      \"timestampMs\": \"1796553216367\"\n    },\n    \"messageContextInfo\": {\n      \"messageSecret\": \"hx5AxrOpeb8IYI5yymc0d1BcbGZbfiaLi0V5kxi9KS4=\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:39.880Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363427156927552@g.us\",\"type\":\"text\",\"edit\":\"1\",\"id\":\"3EB09STARFALL1B6F743871B083439\",\"participant\":\"92200817967291:9@lid\",\"sts\":\"1796553219674329\",\"verified_name\":\"2185390811288164858\",\"verified_level\":\"unknown\",\"notify\":\"Narendra Satyadarma\",\"expiration\":\"86400\",\"addressing_mode\":\"lid\",\"participant_pn\":\"18733632118@s.whatsapp.net\",\"t\":\"1796553219\"},\"content\":[{\"tag\":\"reporting\",\"attrs\":{},\"content\":[{\"tag\":\"reporting_tag\",\"attrs\":{},\"content\":\"<buf 16>\"}]},{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\",\"decrypt-fail\":\"hide\"},\"content\":\"<buf 269>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:39.913Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363427156927552@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3EB09STARFALL1B6F743871B083439\",\n    \"participant\": \"18733632118@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553219,\n  \"pushName\": \"Narendra Satyadarma\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363427156927552@g.us\",\n        \"fromMe\": true,\n        \"id\": \"3EB05F1BBFA6CFFD4E2STARFALL4ED\"\n      },\n      \"type\": \"MESSAGE_EDIT\",\n      \"editedMessage\": {\n        \"extendedTextMessage\": {\n          \"text\": \"*Running ls :* `{\\\"path\\\":\\\"/root/LlamalysAgent-main/llama-agent\\\"}`\"\n        }\n      },\n      \"timestampMs\": \"1796553218861\"\n    },\n    \"messageContextInfo\": {\n      \"messageSecret\": \"pnZ8n0diZdsBGbvKAJMiQm6dQoJExC0ngNm3qxWRssc=\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:40.958Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363427156927552@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3EB09STARFALL1B6F743871B083439\",\n    \"participant\": \"18733632118@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553220,\n  \"pushName\": \"Narendra Satyadarma\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363427156927552@g.us\",\n        \"fromMe\": true,\n        \"id\": \"3EB05F1BBFA6CFFD4E2STARFALL4ED\"\n      },\n      \"type\": \"MESSAGE_EDIT\",\n      \"editedMessage\": {\n        \"extendedTextMessage\": {\n          \"text\": \"*Running ls :* `{\\\"path\\\":\\\"/root/LlamalysAgent-main/llama-agent\\\"}`\"\n        }\n      },\n      \"timestampMs\": \"1796553218861\"\n    },\n    \"messageContextInfo\": {\n      \"messageSecret\": \"pnZ8n0diZdsBGbvKAJMiQm6dQoJExC0ngNm3qxWRssc=\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:42.091Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363427156927552@g.us\",\"type\":\"text\",\"edit\":\"1\",\"id\":\"3EB0DA8E140F23STARFALL9FD7E2A4\",\"participant\":\"92200817967291:9@lid\",\"sts\":\"1796553221888606\",\"verified_name\":\"2185390811288164858\",\"verified_level\":\"unknown\",\"notify\":\"Narendra Satyadarma\",\"expiration\":\"86400\",\"addressing_mode\":\"lid\",\"participant_pn\":\"18733632118@s.whatsapp.net\",\"t\":\"1796553221\"},\"content\":[{\"tag\":\"reporting\",\"attrs\":{},\"content\":[{\"tag\":\"reporting_tag\",\"attrs\":{},\"content\":\"<buf 16>\"}]},{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\",\"decrypt-fail\":\"hide\"},\"content\":\"<buf 253>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:42.115Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363427156927552@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3EB0DA8E140F23STARFALL9FD7E2A4\",\n    \"participant\": \"18733632118@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553221,\n  \"pushName\": \"Narendra Satyadarma\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363427156927552@g.us\",\n        \"fromMe\": true,\n        \"id\": \"3EB05F1BBFA6CFFD4E2STARFALL4ED\"\n      },\n      \"type\": \"MESSAGE_EDIT\",\n      \"editedMessage\": {\n        \"extendedTextMessage\": {\n          \"text\": \"*Success ls :* `signature is not defined`\"\n        }\n      },\n      \"timestampMs\": \"1796553221078\"\n    },\n    \"messageContextInfo\": {\n      \"messageSecret\": \"d0TIaS5NA7+t8jL30XDKQ9JkGB3I7q8mlD9yGDfUMa4=\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:44.302Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363427156927552@g.us\",\"type\":\"text\",\"edit\":\"1\",\"id\":\"3EB00BC9625C2FASTARFALLFFC659E\",\"participant\":\"92200817967291:9@lid\",\"sts\":\"1796553224099384\",\"verified_name\":\"2185390811288164858\",\"verified_level\":\"unknown\",\"notify\":\"Narendra Satyadarma\",\"expiration\":\"86400\",\"addressing_mode\":\"lid\",\"participant_pn\":\"18733632118@s.whatsapp.net\",\"t\":\"1796553224\"},\"content\":[{\"tag\":\"reporting\",\"attrs\":{},\"content\":[{\"tag\":\"reporting_tag\",\"attrs\":{},\"content\":\"<buf 16>\"}]},{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\",\"decrypt-fail\":\"hide\"},\"content\":\"<buf 253>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:44.326Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363427156927552@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3EB00BC9625C2FASTARFALLFFC659E\",\n    \"participant\": \"18733632118@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553224,\n  \"pushName\": \"Narendra Satyadarma\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363427156927552@g.us\",\n        \"fromMe\": true,\n        \"id\": \"3EB05F1BBFA6CFFD4E2STARFALL4ED\"\n      },\n      \"type\": \"MESSAGE_EDIT\",\n      \"editedMessage\": {\n        \"extendedTextMessage\": {\n          \"text\": \"> *_Llama was thinking of the best solution....._*\"\n        }\n      },\n      \"timestampMs\": \"1796553223290\"\n    },\n    \"messageContextInfo\": {\n      \"messageSecret\": \"N1CFFPF5++EYPElD+BCSQBcmjfXXFQk/ZLhPVWZfPaM=\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:55.091Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363427156927552@g.us\",\"type\":\"text\",\"edit\":\"1\",\"id\":\"3EB048853D39STARFALL12FF5E27ED\",\"participant\":\"92200817967291:9@lid\",\"sts\":\"1796553234885469\",\"verified_name\":\"2185390811288164858\",\"verified_level\":\"unknown\",\"notify\":\"Narendra Satyadarma\",\"expiration\":\"86400\",\"addressing_mode\":\"lid\",\"participant_pn\":\"18733632118@s.whatsapp.net\",\"t\":\"1796553234\"},\"content\":[{\"tag\":\"reporting\",\"attrs\":{},\"content\":[{\"tag\":\"reporting_tag\",\"attrs\":{},\"content\":\"<buf 16>\"}]},{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\",\"decrypt-fail\":\"hide\"},\"content\":\"<buf 1917>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:33:55.121Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363427156927552@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3EB048853D39STARFALL12FF5E27ED\",\n    \"participant\": \"18733632118@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553234,\n  \"pushName\": \"Narendra Satyadarma\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363427156927552@g.us\",\n        \"fromMe\": true,\n        \"id\": \"3EB05F1BBFA6CFFD4E2STARFALL4ED\"\n      },\n      \"type\": \"MESSAGE_EDIT\",\n      \"editedMessage\": {\n        \"extendedTextMessage\": {\n          \"text\": \"Nih, aku pisahin biar jelas — karena \\\"harness\\\" dan \\\"model API\\\" itu dua barang beda.\\n\\n*HARNESS (yang bikin model bisa ngerjain, kayak aku)*\\n\\nYang aku pakai sekarang: *FreePi / pi coding agent* (`free-pi-cli` di npm, paket `@earendil-works/pi-coding-agent`) — agent harness buat CLI, punya system prompt, skills, tools baca/tulis file, MCP, dll.\\n\\nAlternatif open source yang konsepnya sama:\\n- `github"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:22.855Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363405535409650@g.us\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"AC15BB637F34DEAC06F2E67606EA4779\",\"participant\":\"97379961303094@lid\",\"sts\":\"1796553442561563\",\"notify\":\"(Cupz)\",\"addressing_mode\":\"lid\",\"participant_pn\":\"6289529082368@s.whatsapp.net\",\"t\":\"1796553442\"},\"content\":[{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\"},\"content\":\"<buf 171>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:22.878Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC15BB637F34DEAC06F2E67606EA4779\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553442,\n  \"pushName\": \"(Cupz)\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363405535409650@g.us\",\n        \"fromMe\": false,\n        \"id\": \"A58FB84BB312B6CC7A54A6FE21053BBC\",\n        \"participant\": \"8255698923548@lid\"\n      },\n      \"type\": \"REVOKE\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:22.881Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"A58FB84BB312B6CC7A54A6FE21053BBC\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"AC15BB637F34DEAC06F2E67606EA4779\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:23.363Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363405535409650@g.us\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"AC9D473BF012F9FC4ABE2B8063B9BBBF\",\"participant\":\"97379961303094@lid\",\"sts\":\"1796553443065687\",\"notify\":\"(Cupz)\",\"addressing_mode\":\"lid\",\"participant_pn\":\"6289529082368@s.whatsapp.net\",\"t\":\"1796553442\"},\"content\":[{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\"},\"content\":\"<buf 187>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:23.389Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC9D473BF012F9FC4ABE2B8063B9BBBF\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553442,\n  \"pushName\": \"(Cupz)\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363405535409650@g.us\",\n        \"fromMe\": false,\n        \"id\": \"A5A47820E3EB56238690C851EEAA21FF\",\n        \"participant\": \"8255698923548@lid\"\n      },\n      \"type\": \"REVOKE\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:23.394Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"A5A47820E3EB56238690C851EEAA21FF\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"AC9D473BF012F9FC4ABE2B8063B9BBBF\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:23.894Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363405535409650@g.us\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"AC96C7117D5F8D7F60BCC17378830394\",\"participant\":\"97379961303094@lid\",\"sts\":\"1796553443599134\",\"notify\":\"(Cupz)\",\"addressing_mode\":\"lid\",\"participant_pn\":\"6289529082368@s.whatsapp.net\",\"t\":\"1796553443\"},\"content\":[{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\"},\"content\":\"<buf 187>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:23.919Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC96C7117D5F8D7F60BCC17378830394\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553443,\n  \"pushName\": \"(Cupz)\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363405535409650@g.us\",\n        \"fromMe\": false,\n        \"id\": \"A5F4D7C12B5E17B1A04DAFF78130D728\",\n        \"participant\": \"8255698923548@lid\"\n      },\n      \"type\": \"REVOKE\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:23.921Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"A5F4D7C12B5E17B1A04DAFF78130D728\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"AC96C7117D5F8D7F60BCC17378830394\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:24.449Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363405535409650@g.us\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"AC1E9D19464FD2BCED9831B0158265F5\",\"participant\":\"97379961303094@lid\",\"sts\":\"1796553444101604\",\"notify\":\"(Cupz)\",\"addressing_mode\":\"lid\",\"participant_pn\":\"6289529082368@s.whatsapp.net\",\"t\":\"1796553443\"},\"content\":[{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\"},\"content\":\"<buf 187>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:24.494Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC1E9D19464FD2BCED9831B0158265F5\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553443,\n  \"pushName\": \"(Cupz)\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363405535409650@g.us\",\n        \"fromMe\": false,\n        \"id\": \"A5C89254462FD26057057212575C824D\",\n        \"participant\": \"8255698923548@lid\"\n      },\n      \"type\": \"REVOKE\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:24.497Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"A5C89254462FD26057057212575C824D\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"AC1E9D19464FD2BCED9831B0158265F5\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:24.901Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363405535409650@g.us\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"AC4F83C3A501FB569834E58D10634594\",\"participant\":\"97379961303094@lid\",\"sts\":\"1796553444604537\",\"notify\":\"(Cupz)\",\"addressing_mode\":\"lid\",\"participant_pn\":\"6289529082368@s.whatsapp.net\",\"t\":\"1796553444\"},\"content\":[{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\"},\"content\":\"<buf 187>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:24.926Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC4F83C3A501FB569834E58D10634594\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553444,\n  \"pushName\": \"(Cupz)\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363405535409650@g.us\",\n        \"fromMe\": false,\n        \"id\": \"A544F46E8E3D94FDF50A4C69817D380E\",\n        \"participant\": \"8255698923548@lid\"\n      },\n      \"type\": \"REVOKE\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:37:24.929Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"A544F46E8E3D94FDF50A4C69817D380E\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"AC4F83C3A501FB569834E58D10634594\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:38:45.892Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363427156927552@g.us\",\"type\":\"text\",\"edit\":\"1\",\"id\":\"3EB09A9083F398STARFALL2819865C\",\"participant\":\"92200817967291:9@lid\",\"sts\":\"1796553525681483\",\"verified_name\":\"2185390811288164858\",\"verified_level\":\"unknown\",\"notify\":\"Narendra Satyadarma\",\"expiration\":\"86400\",\"addressing_mode\":\"lid\",\"participant_pn\":\"18733632118@s.whatsapp.net\",\"t\":\"1796553525\"},\"content\":[{\"tag\":\"reporting\",\"attrs\":{},\"content\":[{\"tag\":\"reporting_tag\",\"attrs\":{},\"content\":\"<buf 16>\"}]},{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\",\"decrypt-fail\":\"hide\"},\"content\":\"<buf 365>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:38:45.921Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363427156927552@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3EB09A9083F398STARFALL2819865C\",\n    \"participant\": \"18733632118@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796553525,\n  \"pushName\": \"Narendra Satyadarma\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363427156927552@g.us\",\n        \"fromMe\": true,\n        \"id\": \"3EB03EDB1C081E941DSTARFALL180E\"\n      },\n      \"type\": \"MESSAGE_EDIT\",\n      \"editedMessage\": {\n        \"extendedTextMessage\": {\n          \"text\": \"[LLAMA ERROR] Terjadi kendala saat memproses: Kuota FreePi habis atau terkena rate limit. Cek `.llama freepi usage` untuk sisa kuota dan waktu refill.\"\n        }\n      },\n      \"timestampMs\": \"1796553524621\"\n    },\n    \"messageContextInfo\": {\n      \"messageSecret\": \"OjW7hBAhG/dKZM/tQFGzPKV3drfaaeeRfpbHrSm056s=\"\n    }\n  }\n}"
-  },
-  {
-    "timestamp": "2026-12-06T10:39:16.404Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"233586728919183@lid\",\n    \"id\": \"A561F6347FB53184CB8F30C0FF0B1128\",\n    \"fromMe\": true\n  },\n  \"update\": {\n    \"status\": 3\n  }\n}"
-  },
-  {
     "timestamp": "2026-12-06T10:39:58.986Z",
     "file": "openvo.js",
     "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363355745748208@g.us\",\n    \"fromMe\": false,\n    \"id\": \"231500722\",\n    \"participant\": \"209250857013452@lid\"\n  },\n  \"messageTimestamp\": \"1796553598\",\n  \"participant\": \"209250857013452@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_LEAVE\",\n  \"messageStubParameters\": [\n    \"209250857013452@lid\"\n  ]\n}"
@@ -2498,5 +2243,260 @@
     "timestamp": "2026-12-14T11:04:13.936Z",
     "file": "openvo.js",
     "message": "  › whatsapp     Sebentar ya~ aku coba nyambung lagi~ percobaan 1/10 🌸"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:20.100Z",
+    "file": "fakeml.js",
+    "message": "INI COMMAND"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:20.989Z",
+    "file": "openvo.js",
+    "message": "  ! system       ExperimentalWarning: SQLite is an experimental feature and might change at any time"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.414Z",
+    "file": "openvo.js",
+    "message": "  › bot          JUSTFRIEND MANIA (6285187343572) · WA v2.3000.1056616254"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.416Z",
+    "file": "openvo.js",
+    "message": "  ✓ watchdog     aktif, batas waktu 10 menit"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.417Z",
+    "file": "openvo.js",
+    "message": "  ✓ whatsapp     siap menerima pesan"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.418Z",
+    "file": "openvo.js",
+    "message": "[AutoBackup] Auto backup dinonaktifkan"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.429Z",
+    "file": "autosholat.js",
+    "message": "[AutoSholat] Scheduler started"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.431Z",
+    "file": "openvo.js",
+    "message": ""
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.432Z",
+    "file": "openvo.js",
+    "message": "╭──── ✦ ITSUKI NETWORK ✦ ────╮"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.433Z",
+    "file": "openvo.js",
+    "message": "│ 🌟 Stage Opened"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.434Z",
+    "file": "openvo.js",
+    "message": "│ idk"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.435Z",
+    "file": "openvo.js",
+    "message": "│ 18:04:22"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.436Z",
+    "file": "openvo.js",
+    "message": "╰────────────────────────────────╯"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.437Z",
+    "file": "openvo.js",
+    "message": "[AutoBackup] Auto backup dinonaktifkan"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.438Z",
+    "file": "openvo.js",
+    "message": "  › scheduler    Loaded 0 scheduled messages"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.439Z",
+    "file": "openvo.js",
+    "message": "  › scheduler    Group schedule checker started"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.440Z",
+    "file": "openvo.js",
+    "message": "  › scheduler    Sewa checker enabled (every 10 minutes)"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.441Z",
+    "file": "openvo.js",
+    "message": "  › scheduler    Daily limit reset enabled at 00:00"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.442Z",
+    "file": "openvo.js",
+    "message": "  › scheduler    Loaded 0 scheduled messages"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.443Z",
+    "file": "openvo.js",
+    "message": "  ✓ scheduler    Scheduler initialized"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.444Z",
+    "file": "openvo.js",
+    "message": "  › broadcastscheduler Loaded 0 scheduled broadcast"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.445Z",
+    "file": "openvo.js",
+    "message": "  › sholatscheduler Prayer time scheduler started (real-time API)"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.446Z",
+    "file": "openvo.js",
+    "message": "  ✓ memory       monitoring active, limit 5120.0MB, check every 5m"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.447Z",
+    "file": "openvo.js",
+    "message": "  ✓ temp         auto-clean every 30m"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.448Z",
+    "file": "openvo.js",
+    "message": "  ✓ pruner       auto-prune >14d inactive, every 6h"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.449Z",
+    "file": "openvo.js",
+    "message": "[mediafire-cleaner] aktif, cek tiap 10 menit"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.449Z",
+    "file": "openvo.js",
+    "message": "  ✓ siap         semua sistem aktif • dev"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.450Z",
+    "file": "openvo.js",
+    "message": "────────────────────────────────────────────"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.708Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"\",\n    \"fromMe\": true,\n    \"id\": \"A56BB5DEF78D40D75DCDCA125EE677D3\"\n  },\n  \"messageTimestamp\": 1797246262,\n  \"broadcast\": false,\n  \"status\": 2,\n  \"verifiedBizName\": \"idk\",\n  \"message\": {\n    \"protocolMessage\": {\n      \"type\": \"INITIAL_SECURITY_NOTIFICATION_SETTING_SYNC\",\n      \"initialSecurityNotificationSettingSync\": {\n        \"securityNotificationEnabled\": false\n      }\n    }\n  }\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:22.748Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"\",\n    \"fromMe\": true,\n    \"id\": \"A59A7897A5DD1E63FD9CA60E2A920F51\"\n  },\n  \"messageTimestamp\": 1797246262,\n  \"broadcast\": false,\n  \"status\": 2,\n  \"verifiedBizName\": \"idk\",\n  \"message\": {\n    \"protocolMessage\": {\n      \"type\": \"APP_STATE_SYNC_KEY_SHARE\",\n      \"appStateSyncKeyShare\": {\n        \"keys\": [\n          {\n            \"keyId\": {\n              \"keyId\": \"AAAAAJOY\"\n            },\n            \"keyData\": {\n              \"keyData\": \"g1nr49Fm8C24n7dosr5IqNf4e9gbG1a1rTV4VYdiSMk=\",\n              \"fingerprint\": {\n                \"rawId\": 1352285397,\n                \"currentIndex\": 1,\n                \"deviceIndexes\": [\n                  0,\n                  1\n                ]\n              },\n              \"timestamp\": \"1795535544225\"\n            }\n          },\n          {\n            \"keyId\": {\n              \"keyId\": \"AAAAAJOZ\"\n            },\n            \"keyData\": {\n              \"keyData\": \"xdYdK9TCsegxNpr6S8ulxTWWuupYk8n"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:23.186Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"\",\n    \"fromMe\": true,\n    \"id\": \"A55C7F79D470F1E1222EF341963323B0\"\n  },\n  \"messageTimestamp\": 1797246263,\n  \"broadcast\": false,\n  \"status\": 2,\n  \"verifiedBizName\": \"idk\",\n  \"message\": {\n    \"protocolMessage\": {\n      \"type\": \"PEER_DATA_OPERATION_REQUEST_RESPONSE_MESSAGE\",\n      \"peerDataOperationRequestResponseMessage\": {\n        \"peerDataOperationRequestType\": \"COMPANION_CANONICAL_USER_NONCE_FETCH\",\n        \"peerDataOperationResult\": [\n          {\n            \"companionCanonicalUserNonceFetchRequestResponse\": {\n              \"nonce\": \"kvvx8IB2B0Z0nzX5mfa0W2FkVtH9QDIVJRFAWPIwprejNwwekwFHf6WNqBcRfQEr\",\n              \"waFbid\": \"1242179878981731\",\n              \"forceRefresh\": false\n            }\n          }\n        ]\n      }\n    }\n  }\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:24.869Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"\",\n    \"fromMe\": true,\n    \"id\": \"A51E2B5DFE26B081CD241260689A3651\"\n  },\n  \"messageTimestamp\": 1797246264,\n  \"broadcast\": false,\n  \"status\": 2,\n  \"verifiedBizName\": \"idk\",\n  \"message\": {\n    \"protocolMessage\": {\n      \"type\": \"HISTORY_SYNC_NOTIFICATION\",\n      \"historySyncNotification\": {\n        \"fileLength\": \"0\",\n        \"syncType\": \"INITIAL_STATUS_V3\",\n        \"initialHistBootstrapInlinePayload\": \"eAHsXQk8lFv/f2xJypYoxShbyL4LY9eQhGRPDNmXjCVZprRos02KFLInW7aESiWUUpGtspN9yc4wM/+je9v+b/e+dd/ee7vvfZ75pDPP8nt+5/yW8/t9zzIrydhu3CJfJbOKAeNl7eWNUbbxdLe2RVtjvBggts1iYjJyEuKyUlKSUnKyMpJS4rLSYqKysrKS4JyslJykFNObYnLthmJyJhofR1s7dxFXD0k2zm1kXmsqobldqmYJpjWjaTcMV68oZGqZPUFotj3c0y5/jrMxr4ZsK6U4Z+HaKw+4Ernp2wJsHPMuDCN2Zx9xG1wZQCEvGnSMjYZF2oxzafWN6bPlrT6RDSnVMccMC9hlN4r5rBDc6OVDZDmfsBAcTIYrIie1kDohBm1NlCZERg5BZOADkbrJj6DU1Kx2G+hponZqQGTgHLmHirqqBiUnBLm6eXkaaKlympiacVJ3QRQQJcQKCUAi1miMB/TbB6Ax27RMHYJeCi3T2s9xCcPfG4EQeGqO8k9eN/Xbj76/strWDoMG"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:25.268Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"\",\n    \"fromMe\": true,\n    \"id\": \"A54EFFB973C430F3FF54577820D2EAA8\"\n  },\n  \"messageTimestamp\": 1797246265,\n  \"broadcast\": false,\n  \"status\": 2,\n  \"verifiedBizName\": \"idk\",\n  \"message\": {\n    \"protocolMessage\": {\n      \"type\": \"HISTORY_SYNC_NOTIFICATION\",\n      \"historySyncNotification\": {\n        \"fileSha256\": \"26mcJD//tR0m0Y2mYFMEnZD9boOqKgj4ECTxLGm6RQY=\",\n        \"fileLength\": \"210125\",\n        \"mediaKey\": \"WbAcQXBKE8dDWHm4IHS7l0mpoY502R4GNX02/PvIPSY=\",\n        \"fileEncSha256\": \"WlWJOCODHSRIrTb8qex7NYV8/cb3zuQqBSM0wdAE+cI=\",\n        \"directPath\": \"/v/t62.31111-24/961515966_1471814441151302_941184150512311233_n.enc?ccb=11-4&oh=01_Q5Aa6QFl712dbLg7YUe95HLZVM7oWBmKI8WrBs-qUZRhaLFB-Q&oe=6B474AB8&_nc_sid=5e03e0\",\n        \"syncType\": \"INITIAL_BOOTSTRAP\",\n        \"encHandle\": \"AQMM9VgsI46olgT2c7VU5dCDiFXffiEmkO90wSgdJOmhKmfYRxBUy3LpduhUxU9PK0ViTcmyMe4iIIqyjTyOTLg7WGEHodjaEXnfJMxFmM_OeC7sNgHY7PZcI-SoJw_W_oQ\"\n      }\n    }\n  }\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:29.148Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"\",\n    \"fromMe\": true,\n    \"id\": \"A52EA6C0B13AB002BDFEB6D9A2B0948C\"\n  },\n  \"messageTimestamp\": 1797246269,\n  \"broadcast\": false,\n  \"status\": 2,\n  \"verifiedBizName\": \"idk\",\n  \"message\": {\n    \"protocolMessage\": {\n      \"type\": \"HISTORY_SYNC_NOTIFICATION\",\n      \"historySyncNotification\": {\n        \"fileLength\": \"0\",\n        \"syncType\": \"PUSH_NAME\",\n        \"chunkOrder\": 1,\n        \"initialHistBootstrapInlinePayload\": \"eAGMvdtzXPd151sUGiAIkqLYsGI5yeRs5zK2E4luNO44dUanSUAkBBDkAKQkIpWyN4Am0QTQDTfQJIFyqTQeXzJObEuJHZmKPXR8j+PJ2IkyY+cyqbJrHuKpycO8zEydlyP54VTNS/gnnM93/36/xu7f2jh1ZLdlUfvyu6zLd33X+q09WJr5taFfnqhOjVRHKyMjlcnK1P+5d+H+Zrq/l+7uXmjW98t99e3tmV/PLqpy1dTUxMj4WHxR6fGjL39h5p8P/TMeNT0+OjE+NjkxXqnGl/XPNvYPD2eeC9dNjY+Pjk5NV+LrzoxUKsmlxp20ne7X/QinePv02HRlejy+uq+xsfX/76JKNo2p6sToyPjk9KiZxlMHncaH9xp7CZNPdtv1nZmP+NWp8vaRiREzo+cff/X13+f3SX6/9wH+5w8S/ucNfp/XP/DTv/mS//ub+pf/ip/+5R8m937y45nfdEOanqpMV9kGM6ShWvvwMNnbb7XrM+/3uzA5NVoZHRmbiBf"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:29.656Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"\",\n    \"fromMe\": true,\n    \"id\": \"A5C895CD37E5CD79985C354B3EB83CC0\"\n  },\n  \"messageTimestamp\": 1797246269,\n  \"broadcast\": false,\n  \"status\": 2,\n  \"verifiedBizName\": \"idk\",\n  \"message\": {\n    \"protocolMessage\": {\n      \"type\": \"HISTORY_SYNC_NOTIFICATION\",\n      \"historySyncNotification\": {\n        \"fileSha256\": \"qJYQHiGBl68/Bv3G0h52ix8PiGtSrjrU3+MLftPm8is=\",\n        \"fileLength\": \"33063\",\n        \"mediaKey\": \"j5nVX9s+ep8M/0wtxMQ4EuTt1znEYsQtQjxAjmYNfMM=\",\n        \"fileEncSha256\": \"hQ8G4v7XwSa6E963zDmmKY3qd4fTiE1Qj9k1IQAafUE=\",\n        \"directPath\": \"/v/t62.31111-24/961075388_1485148493774390_6303151557793055751_n.enc?ccb=11-4&oh=01_Q5Aa6QEuE34Q-7PJHVq3_zxAVcYsWijEkuF6I1FsTv9E6Anwxw&oe=6B472EEC&_nc_sid=5e03e0\",\n        \"syncType\": \"NON_BLOCKING_DATA\",\n        \"encHandle\": \"AQOnlaPnXr-D7db5rFxNauF8LEGnfR8HYDm1MVaZvFsHSgwnBYbq3BPVVGAHzuXOfONxMO8-I6VI6_7satE1zXHwEAjmIY_jAtBBL5sKCA6BfIn-Iet95QotnLkuerOYYow\"\n      }\n    }\n  }\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:34.794Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"\",\n    \"fromMe\": true,\n    \"id\": \"A5E0D422C573FEA5C76C17A6BEE14DAD\"\n  },\n  \"messageTimestamp\": 1797246274,\n  \"broadcast\": false,\n  \"status\": 2,\n  \"verifiedBizName\": \"idk\",\n  \"message\": {\n    \"protocolMessage\": {\n      \"type\": \"APP_STATE_SYNC_KEY_SHARE\",\n      \"appStateSyncKeyShare\": {\n        \"keys\": [\n          {\n            \"keyId\": {\n              \"keyId\": \"AAAAAJOn\"\n            },\n            \"keyData\": {\n              \"keyData\": \"3/887MZJxVY01ajOzSrFyOG85X85Znd/8tE8qJvqguA=\",\n              \"fingerprint\": {\n                \"rawId\": 1352285397,\n                \"currentIndex\": 18,\n                \"deviceIndexes\": [\n                  16,\n                  0,\n                  1,\n                  18\n                ]\n              },\n              \"timestamp\": \"1797246274572\"\n            }\n          }\n        ]\n      }\n    }\n  }\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:04:39.091Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"\",\n    \"fromMe\": true,\n    \"id\": \"A52BE3B60E9F5BBACD9400A461CBE4AB\"\n  },\n  \"messageTimestamp\": 1797246279,\n  \"broadcast\": false,\n  \"status\": 2,\n  \"verifiedBizName\": \"idk\",\n  \"message\": {\n    \"protocolMessage\": {\n      \"type\": \"APP_STATE_SYNC_KEY_SHARE\",\n      \"appStateSyncKeyShare\": {\n        \"keys\": [\n          {\n            \"keyId\": {\n              \"keyId\": \"AAAAAJOo\"\n            },\n            \"keyData\": {\n              \"keyData\": \"OqwUG57wvyJEVaWTLtH/JDW5EIRlQIn5jtpM5j4kjiE=\",\n              \"fingerprint\": {\n                \"rawId\": 1352285397,\n                \"currentIndex\": 18,\n                \"deviceIndexes\": [\n                  0,\n                  1,\n                  18\n                ]\n              },\n              \"timestamp\": \"1797246278894\"\n            }\n          }\n        ]\n      }\n    }\n  }\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:05:23.126Z",
+    "file": "autosholat.js",
+    "message": "[AutoSholat] Pengingat maghrib terkirim ke 0 grup (dari 14 total)"
+  },
+  {
+    "timestamp": "2026-12-14T11:08:14.247Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A5ED2927444CED27DFD544DD9A3B6D9E\",\"sts\":\"1797246494092583\",\"server_id\":\"903\",\"t\":\"1797246491\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797245776\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
+  },
+  {
+    "timestamp": "2026-12-14T11:20:02.425Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363430661251179@g.us\",\n    \"fromMe\": false,\n    \"id\": \"3EB022263D4E9FD46DA6A3\",\n    \"participant\": \"223991956549876@lid\"\n  },\n  \"messageTimestamp\": 1797247202,\n  \"broadcast\": false,\n  \"messageStubType\": 2,\n  \"messageStubParameters\": [\n    \"No session found to decrypt message\"\n  ]\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:20:07.632Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"6285187343572@s.whatsapp.net\",\n    \"fromMe\": true,\n    \"id\": \"Z4PH-5D6DF234FC64\"\n  },\n  \"update\": {\n    \"status\": 0,\n    \"messageStubParameters\": [\n      \"479\"\n    ]\n  }\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:20:27.420Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"6288212949095@s.whatsapp.net\",\n    \"fromMe\": false,\n    \"id\": \"AC730F8D4E3AFE1F180C6CAEAC6DD9F5\"\n  },\n  \"messageTimestamp\": 1797247227,\n  \"pushName\": \"idk\",\n  \"broadcast\": false,\n  \"message\": {\n    \"protocolMessage\": {\n      \"type\": \"REQUEST_WELCOME_MESSAGE\"\n    },\n    \"messageContextInfo\": {\n      \"deviceListMetadata\": {\n        \"receiverAccountType\": \"HOSTED\",\n        \"recipientKeyHash\": \"53nkuFPWU1yH3g==\",\n        \"recipientTimestamp\": \"1797246274\"\n      },\n      \"deviceListMetadataVersion\": 2,\n      \"messageSecret\": \"iS9cWgaghXqzaxzdLoXloC/Lk9hOSUFVDw6iCslRlPM=\"\n    }\n  }\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:20:31.212Z",
+    "file": "ratelimitlog.js",
+    "message": "[ratelimit-debug] {\"sender\":\"6288212949095@s.whatsapp.net\",\"isOwner\":true,\"isPartner\":true,\"isCommand\":true,\"chat\":\"6288212949095@s.whatsapp.net\",\"isGroup\":false}"
+  },
+  {
+    "timestamp": "2026-12-14T11:21:28.308Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363426582415231@g.us\",\n    \"fromMe\": false,\n    \"id\": \"554397227\",\n    \"participant\": \"3715884908720@lid\"\n  },\n  \"messageTimestamp\": \"1797247288\",\n  \"participant\": \"3715884908720@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_LEAVE\",\n  \"messageStubParameters\": [\n    \"3715884908720@lid\"\n  ]\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:21:43.163Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A5EA2B13E050231D1830EFF6951BC1C8\",\"sts\":\"1797247302994937\",\"server_id\":\"904\",\"t\":\"1797247300\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797246492\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
+  },
+  {
+    "timestamp": "2026-12-14T11:21:43.344Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363426582415231@g.us\",\n    \"fromMe\": false,\n    \"id\": \"4117934738\"\n  },\n  \"messageTimestamp\": \"1797247303\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_ADD\",\n  \"messageStubParameters\": [\n    \"76197803364420@lid\"\n  ]\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:22:29.335Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363426582415231@g.us\",\n    \"fromMe\": false,\n    \"id\": \"A53BB39842F647668F5E8A01B7EF7457\",\n    \"participant\": \"6283171253918@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1797247348,\n  \"pushName\": \"ppp\",\n  \"broadcast\": false,\n  \"message\": {\n    \"senderKeyDistributionMessage\": {\n      \"groupId\": \"120363426582415231@g.us\",\n      \"axolotlSenderKeyDistributionMessage\": \"Mwiqy/hxEAAaIG2rhi3K4DDgJy+L2KhOYZdBfVmBS9Ff0B0R3U5C9pBlIiEFUhVuUPOADDTP52ZUPdE2KPWwiuJGqJC8SnbBXA4kelo=\"\n    },\n    \"protocolMessage\": {\n      \"type\": \"GROUP_MEMBER_LABEL_CHANGE\",\n      \"memberLabel\": {\n        \"label\": \"\",\n        \"labelTimestamp\": \"1797247319\"\n      }\n    },\n    \"messageContextInfo\": {\n      \"deviceListMetadata\": {\n        \"receiverAccountType\": \"HOSTED\",\n        \"recipientKeyHash\": \"thHXuMtVok8eMw==\",\n        \"recipientTimestamp\": \"1797246894\",\n        \"recipientKeyIndexes\": [\n          0,\n          18\n        ]\n      },\n      \"deviceListMet"
+  },
+  {
+    "timestamp": "2026-12-14T11:24:29.688Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=append: {\n  \"key\": {\n    \"remoteJid\": \"120363426582415231@g.us\",\n    \"fromMe\": false,\n    \"id\": \"2452458080\",\n    \"participant\": \"76197803364420@lid\"\n  },\n  \"messageTimestamp\": \"1797247469\",\n  \"participant\": \"76197803364420@lid\",\n  \"messageStubType\": \"GROUP_PARTICIPANT_LEAVE\",\n  \"messageStubParameters\": [\n    \"76197803364420@lid\"\n  ]\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:26:09.468Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363430661251179@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC47BABFF8DFCF81FDD6917F191547D8\",\n    \"participant\": \"127179065163892@lid\"\n  },\n  \"messageTimestamp\": 1797247569,\n  \"pushName\": \"dhikzzky back\",\n  \"broadcast\": false,\n  \"messageStubType\": 2,\n  \"messageStubParameters\": [\n    \"No session found to decrypt message\"\n  ]\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:26:14.542Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"6285187343572@s.whatsapp.net\",\n    \"fromMe\": true,\n    \"id\": \"Z4PH-DC148CE8AA33\"\n  },\n  \"update\": {\n    \"status\": 0,\n    \"messageStubParameters\": [\n      \"479\"\n    ]\n  }\n}"
+  },
+  {
+    "timestamp": "2026-12-14T11:29:26.769Z",
+    "file": "openvo.js",
+    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A52DF7A2BEC3D99B1438AA6EE5BC89F3\",\"sts\":\"1797247766611584\",\"server_id\":\"905\",\"t\":\"1797247764\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797247301\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
   }
 ]
