@@ -1,15 +1,5 @@
 [
   {
-    "timestamp": "2026-12-06T10:53:20.144Z",
-    "file": "openvo.js",
-    "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363405535409650@g.us\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"AC25826002F51AE7894989464929F124\",\"participant\":\"97379961303094@lid\",\"sts\":\"1796554399931219\",\"notify\":\"(Cupz)\",\"addressing_mode\":\"lid\",\"participant_pn\":\"6289529082368@s.whatsapp.net\",\"t\":\"1796554399\"},\"content\":[{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"pkmsg\"},\"content\":\"<buf 311>\"},{\"tag\":\"enc\",\"attrs\":{\"v\":\"2\",\"type\":\"skmsg\"},\"content\":\"<buf 170>\"}]}"
-  },
-  {
-    "timestamp": "2026-12-06T10:53:20.178Z",
-    "file": "openvo.js",
-    "message": "[revoke-spy] upsert type=notify: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"AC25826002F51AE7894989464929F124\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"messageTimestamp\": 1796554399,\n  \"pushName\": \"(Cupz)\",\n  \"broadcast\": false,\n  \"message\": {\n    \"senderKeyDistributionMessage\": {\n      \"groupId\": \"120363405535409650@g.us\",\n      \"axolotlSenderKeyDistributionMessage\": \"Mwjj2u4HEAAaIKeYZMYY/VGV8QP87YkQAoKy1ydjYis2CvP42vCU5zyxIiEFnTbbvLwaJ4aLJpz7I8rLkmu+oMkZMW4tJ3TMQRt2Kyg=\"\n    },\n    \"protocolMessage\": {\n      \"key\": {\n        \"remoteJid\": \"120363405535409650@g.us\",\n        \"fromMe\": false,\n        \"id\": \"A5188D007665EC974513A910EEBEE688\",\n        \"participant\": \"198222119231732@lid\"\n      },\n      \"type\": \"REVOKE\"\n    },\n    \"messageContextInfo\": {\n      \"deviceListMetadata\": {\n        \"senderKeyHash\": \"etuPreaqamrJRA==\",\n        \"senderTimestamp\": \"1796175308\",\n        \"receiverAccountType\": \"HOSTED\",\n        \"recipientK"
-  },
-  {
     "timestamp": "2026-12-06T10:53:20.180Z",
     "file": "openvo.js",
     "message": "[revoke-spy] update: {\n  \"key\": {\n    \"remoteJid\": \"120363405535409650@g.us\",\n    \"fromMe\": false,\n    \"id\": \"A5188D007665EC974513A910EEBEE688\",\n    \"participant\": \"6289529082368@s.whatsapp.net\"\n  },\n  \"update\": {\n    \"message\": null,\n    \"messageStubType\": 1,\n    \"key\": {\n      \"remoteJid\": \"120363405535409650@g.us\",\n      \"fromMe\": false,\n      \"id\": \"AC25826002F51AE7894989464929F124\",\n      \"participant\": \"6289529082368@s.whatsapp.net\"\n    }\n  }\n}"
@@ -2498,5 +2488,15 @@
     "timestamp": "2026-12-14T12:04:07.449Z",
     "file": "openvo.js",
     "message": "[spy] NODE: {\"tag\":\"message\",\"attrs\":{\"from\":\"120363388739599619@newsletter\",\"type\":\"text\",\"edit\":\"8\",\"id\":\"A59755E9AEDA247C3454AD28E5FB516B\",\"sts\":\"1797249847231682\",\"server_id\":\"885\",\"t\":\"1797249844\"},\"content\":[{\"tag\":\"meta\",\"attrs\":{\"original_msg_t\":\"1797230361\"}},{\"tag\":\"plaintext\",\"attrs\":{}}]}"
+  },
+  {
+    "timestamp": "2026-12-14T12:06:06.607Z",
+    "file": "ratelimitlog.js",
+    "message": "[ratelimit-debug] {\"sender\":\"6285187343572@s.whatsapp.net\",\"isOwner\":true,\"isPartner\":true,\"isCommand\":true,\"chat\":\"6285187343572@s.whatsapp.net\",\"isGroup\":false}"
+  },
+  {
+    "timestamp": "2026-12-14T12:06:07.079Z",
+    "file": "openvo.js",
+    "message": "[revoke-spy] update: {\n  \"key\": {\n    \"id\": \"A576CC040D22407ED0F566B6783763F7\",\n    \"fromMe\": true\n  },\n  \"update\": {\n    \"status\": 3\n  }\n}"
   }
 ]
