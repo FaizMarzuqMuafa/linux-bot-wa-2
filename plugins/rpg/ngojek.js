@@ -1,105 +1,119 @@
-import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
+/**
 
-export const legacySource = `
- switch (String(command || '').toLowerCase()) {
-case "ngojek":
-{
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
 
-      if (!global.db.erpg[m.sender].rpg) return replyV1(\`*Join RPG Terlebih Dahulu*\\n\\nketik _.joinrpg_\`)
-      if (!text) return replyV1(\`Contoh: \${command} lampung|Jakarta\\n\\n*PENJELASAN*\\n\${command} [dari]|[tujuan] / Lampung ke Jakarta\`)
-      if (global.db.erpg[m.sender].stamina < 1) return replyV1(\`Kamu Lemah, stamina kamu \${global.db.erpg[m.sender].stamina}%\\n\\nKetik _.heal_\`)
-      const arg1 = args.join(" ")
-      const arg2 = arg1.split("|")[0];
-      const arg3 = arg1.split("|")[1];
-      if (!arg2) return !0
-      if (!arg3) return !0
-      let hah = ["Udin", "Yono", "Agus", "Asep", "Yanto", "Ahmad", "Riski", "Ridho", "Egy", "Pegi", "Rehan", "Yanti", "Putri", "Rahma", "Ica", "Caca", "Ayu", "Rini", "Lani", "Cika", "Nisa", "Alya", "Fikri", "Edo", "Angga", "Putra", "Yahya", "Fahri", "Fadil", "Aldo", "Resky", "Bela", "Kiki", "Zaki", "Reza", "Kak gem", "Uni bakwan"]
-      let orgnya = hah[Math.floor(Math.random() * hah.length)]
-      let tk1 = \`\${arg3}
-⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
-⬛⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬛
-⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
-▫️▫️▫️▫️▫️▫️▫️▫️▫️▫️⬛⬜⬜⬛
-⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
-⬛⬜👤⬜⬜⬜⬜⬜⬅️🏍️⬜⬜⬜⬛
-⬛🌳🏠⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
-\${arg2}
+**/
 
-*INFORMASI*
-Lokasi awal: \${arg2}
-Lokasi tujuan: \${arg3}
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+import { rpgPlugin } from '../../lib/features/games/rpg/rpg-system.js'
+import { getDatabase } from '../../lib/features/games/rpg/rpg-system.js';
+import { addExpWithLevelCheck } from '../../lib/features/games/rpg/rpg-system.js';
 
-\${orgnya}: 👤 (penumpang)
-Ojek: 🏍️ \${db.users[m.sender].nama}
-Status: Ojek sedang diperjalanan\`
-      let tk2 = \`\${arg3}
-⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
-⬛⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬛
-⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
-▫️▫️▫️▫️▫️▫️▫️▫️▫️▫️⬛⬜⬜⬛
-⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
-⬛⬜⬜⬜⬜🏍️➡️⬜⬜⬜⬜⬜⬜⬛
-⬛🌳🏠⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
-\${arg2}
+const feature = async ({ rbG, rbLib }) => {
+  const pluginConfig = {
+    name: 'ngojek',
+    alias: [],
+    category: "rpg",
+    description: "Ngojek untuk mendapat uang",
+    usage: ".ngojek",
+    example: ".ngojek",
+    isOwner: false,
+    isPremium: false,
+    isGroup: false,
+    isPrivate: false,
+    cooldown: 120,
+    energi: 1,
+    isEnabled: true,
+  };
 
-*INFORMASI*
-Lokasi awal: \${arg2}
-Lokasi tujuan: \${arg3}
+  async function handler(m, { sock }) {
+    const db = getDatabase();
+    const user = db.getUser(m.sender);
 
-\${orgnya}: 👤 (penumpang)
-Ojek: 🏍️ \${db.users[m.sender].nama}
-Status: Mau ke lokasi tujuan (\${randomNomor(17, 22)}%)\`
-      let tk3 = \`\${arg3}
-⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
-⬛⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬛
-⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
-▫️▫️▫️▫️▫️▫️▫️▫️▫️▫️⬛⬆️⬜⬛
-⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛🏍️⬜⬛
-⬛⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬛
-⬛🌳🏠⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
-\${arg2}
+    if (!user.rpg) user.rpg = {};
 
-*INFORMASI*
-Lokasi awal: \${arg2}
-Lokasi tujuan: \${arg3}
+    const staminaCost = 15;
+    user.rpg.stamina = user.rpg.stamina ?? 100;
 
-\${orgnya}: 👤 (penumpang)
-Ojek: 🏍️ \${db.users[m.sender].nama}
-Status: Mau ke lokasi tujuan (\${randomNomor(50, 57)}%)\`
-      let tk4 = \`\${arg3}
-⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
-⬛⬜👤🏍️⬜⬜⬜⬜⬜⬜⬜⬜⬜⬛
-⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
-▫️▫️▫️▫️▫️▫️▫️▫️▫️▫️⬛⬜⬜⬛
-⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬜⬜⬛
-⬛⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬛
-⬛🌳🏠⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛⬛
-\${arg2}
-
-*INFORMASI*
-Lokasi awal: \${arg2}
-Lokasi tujuan: \${arg3}
-Status: Sampai ke tujuan\`
-      let ong = randomNomor(500, 1000)
-      let tk5 = \`*BERHASIL NGOJEK*
-
-Informasi penumpang
-Nama: \${orgnya}
-Ongkos: \${toRupiah(ong)}
-
-Pendapatan Ngojek
-Nama: \${db.users[m.sender].nama}
-Money: \${toRupiah(ong)}\`
-      db.users[m.sender].saldo += ong
-      edit5(tk1, tk2, tk3, tk4, tk5)
+    if (user.rpg.stamina < staminaCost) {
+      return m.reply(`Mesin motornya udah panas banget kak, mending istirahat dulu! 🥵🏍️💨\n\nNgojek butuh *${staminaCost} Stamina*, sisa stamina kamu *${user.rpg.stamina}* doang. Ngopi dulu gih! ☕`);
     }
-break
-}`;
 
-export default createLegacyCommandPlugin({
-  name: "command:ngojek",
-  commands: ["ngojek"],
-  delegates: [],
-  source: legacySource,
-  fallbackIfUnmatched: false
-});
+    user.rpg.stamina -= staminaCost;
+
+    await m.react("🏍️");
+
+    const orders = [
+      { type: "🍔 GoFood", distance: "2km", min: 5000, max: 15000 },
+      { type: "👤 GoRide", distance: "5km", min: 10000, max: 25000 },
+      { type: "📦 GoSend", distance: "3km", min: 8000, max: 20000 },
+      { type: "🛒 GoMart", distance: "4km", min: 12000, max: 30000 },
+      { type: "👥 GoRide Plus", distance: "10km", min: 20000, max: 50000 },
+    ];
+
+    const order = orders[Math.floor(Math.random() * orders.length)];
+    const earning = Math.floor(Math.random() * (order.max - order.min + 1)) + order.min;
+    const tips = Math.random() > 0.7 ? Math.floor(Math.random() * 5000) + 1000 : 0;
+    const totalEarning = earning + tips;
+
+    await m.reply(`Nyalain motor, tarik gas! Mencari penumpang... 🏍️💨\nAda orderan *${order.type}* sejauh *${order.distance}* nih, Gasss! 🗺️`);
+    await new Promise((r) => setTimeout(r, 3000));
+
+    user.koin = (user.koin || 0) + totalEarning;
+
+    const expGain = Math.floor(totalEarning / 20);
+    const levelResult = await addExpWithLevelCheck(sock, m, db, user, expGain);
+
+    db.save();
+
+    await m.react("✅");
+
+    let txt = `ALHAMDULILLAH ORDERAN KELAR! 🏍️\n\n`;
+    txt += `Rincian narik ojol hari ini:\n`;
+    txt += `📱 Tipe: *${order.type}*\n`;
+    txt += `💵 Tarif: *+Rp ${earning.toLocaleString("id-ID")}*\n`;
+    if (tips > 0) {
+      txt += `🎁 Tips Customer: *+Rp ${tips.toLocaleString("id-ID")}*\n`;
+    }
+    txt += `📈 EXP: *+${expGain}*\n`;
+    txt += `⚡ Stamina: *-${staminaCost}*\n\n`;
+    txt += `Lumayan buat nambah-nambahin jajan kak! Semangat narik lagi nanti! 🔥💪`;
+
+    m.reply(txt);
+  }
+
+  const rbPlugin = rpgPlugin(pluginConfig, handler)
+  rbPlugin.native = true
+  return rbPlugin
+}
+
+rbRegister("rpg/ngojek", feature)
+
+let handler = (m, ctx) => rbRun("rpg/ngojek", m, ctx)
+
+handler.command = ['ngojek']
+handler.help = ['.ngojek']
+handler.tags = ['rpg']
+handler.description = 'Ngojek untuk mendapat uang'
+handler.example = '.ngojek'
+
+export default handler

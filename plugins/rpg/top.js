@@ -1,28 +1,92 @@
-import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
+/**
 
-export const legacySource = `
- switch (String(command || '').toLowerCase()) {
-case "top":
-{
-    const targetJid = m.mentionedJid?.[0] || m.quoted?.sender || m.quoted?.participant || ''
-    const cleanInput = String(text || '').replace(/@[1-9]\\d{4,15}/g, '').replace(/\\s+/g, ' ').trim()
-    const subject = targetJid
-      ? await getXeryuuMentionLabel(conn, targetJid, 'Anggota')
-      : (cleanInput || pushname || 'Kamu')
-    const result = funMenu.scoreCheck(command, subject)
-    if (targetJid) {
-      const taggedResult = withXeryuuTargetMention(result, targetJid)
-      return replyV1(taggedResult.text, { mentions: taggedResult.mentions, includeSenderMention: false })
-    }
-    return replyV1(result)
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
+
+**/
+
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+import { adapt, rpgStore } from '../../lib/core/plugin-engine.js'
+import { fiturFmt as fmt } from '../../lib/core/global-features.js'
+
+const feature = async ({ rbG, rbLib }) => {
+  const KAT = {
+      level: { emoji: '🍓', nama: 'LEVEL', sub: 'exp' },
+      money: { emoji: '💹', nama: 'MONEY' },
+      limit: { emoji: '🎫', nama: 'LIMIT' },
+      exp: { emoji: '✨', nama: 'EXP' },
+      bank: { emoji: '🏦', nama: 'BANK' }
+  }
+  const MEDAL = ['🥇', '🥈', '🥉']
+  const angka = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0)
+
+  let handler = async (m, { conn, command, args, usedPrefix }) => {
+      let kat = command.startsWith('top') && command !== 'top' ? command.slice(3) : (args[0] || '').toLowerCase()
+      if (!kat) {
+          const daftar = Object.entries(KAT).map(([k, v]) => `${v.emoji} ${usedPrefix}top ${k}`).join('\n')
+          return m.reply(`*PAPAN PERINGKAT*\n\nPilih kategori:\n${daftar}\n\n Contoh: ${usedPrefix}top level`)
+      }
+      const def = KAT[kat]
+      if (!def) return m.reply(`Kategori *${kat}* tidak ada.\n Pilihan: ${Object.keys(KAT).join(', ')}`)
+
+      const users = Object.entries(rpgStore().users)
+          .filter(([, u]) => u && !u.banned)
+          .map(([jid, u]) => ({ jid, nama: u.registered && u.name ? u.name : u.name || jid.split('@')[0], nilai: angka(u[kat]), exp: angka(u.exp) }))
+          .filter((u) => u.nilai > 0)
+          .sort((a, b) => b.nilai - a.nilai || b.exp - a.exp)
+
+      if (!users.length) return m.reply('Belum ada yang masuk peringkat.')
+
+      const top = users.slice(0, 10)
+      const baris = top.map((u, i) => {
+          const nomor = MEDAL[i] || `${String(i + 1).padStart(2, ' ')}.`
+          const nama = String(u.nama).replace(/[\r\n]+/g, ' ').slice(0, 18)
+          const nilai = kat === 'level' ? `Lv ${fmt(u.nilai)} • ${fmt(u.exp)} exp` : fmt(u.nilai)
+          return `${nomor} ${nama}${i === 0 ? ' 👑' : ''}\n      ${def.emoji} ${nilai}`
+      })
+
+      const saya = users.findIndex((u) => u.jid === m.sender)
+      const posisi = saya >= 0 ? `Peringkatmu: *#${saya + 1}* dari ${fmt(users.length)} user` : 'Kamu belum masuk peringkat, ayo semangat!'
+
+      await conn.sendMessage(m.chat, {
+          text: `${def.emoji} *TOP 10 ${def.nama}* ${def.emoji}\n\n${baris.join('\n')}\n\n${posisi}`
+      }, { quoted: m })
+  }
+
+  handler.help = ['top level', 'top money', 'top limit', 'top exp', 'top bank']
+  handler.tags = ['rpg']
+  handler.command = ['top', 'toplevel', 'topmoney', 'toplimit', 'topexp', 'topbank']
+  handler.exp = 0
+
+  const rbPlugin = adapt(handler, { category: 'rpg' })
+  rbPlugin.native = true
+  return rbPlugin
 }
-break
-}`;
 
-export default createLegacyCommandPlugin({
-  name: "command:top",
-  commands: ["top"],
-  delegates: [],
-  source: legacySource,
-  fallbackIfUnmatched: false
-});
+rbRegister("rpg/top", feature)
+
+let handler = (m, ctx) => rbRun("rpg/top", m, ctx)
+
+handler.command = ['top', 'toplevel', 'topmoney', 'toplimit', 'topexp', 'topbank']
+handler.help = ['top level', 'top money', 'top limit', 'top exp', 'top bank']
+handler.tags = ['rpg']
+
+export default handler

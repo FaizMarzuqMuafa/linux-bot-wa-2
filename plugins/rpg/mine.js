@@ -1,58 +1,60 @@
-import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
+/**
 
-export const legacySource = `
- switch (String(command || '').toLowerCase()) {
-case "mine":
-{
-    const result =
-        economy.mining(
-            m.sender
-        )
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
 
-    if (!result.ok) {
-        if (result.error === 'COOLDOWN') {
-            return replyV1(
-                \`⏳ Tunggu \${economy.msToText(result.remaining)}.\`
-            )
-        }
+**/
 
-        if (result.error === 'TOOL') {
-            return replyV1(
-                \`⛏️ Kamu membutuhkan Pickaxe.\\n\` +
-                \`Beli: \${prefix}buy pickaxe 1\`
-            )
-        }
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+import { rpgCmd } from '../../lib/features/games/rpg/rpg-system.js'
+import { oneCommand } from '../../lib/core/plugin-engine.js'
 
-        if (result.error === 'ENERGY') {
-            return replyV1(
-                '⚡ Energy tidak cukup.'
-            )
-        }
-    }
+const feature = async ({ rbG, rbLib }) => {
+  const cmdMine = rpgCmd(["mine"], async (A) => {
+      const { initRpgUser, sender, pushname, rpgDb, saveRpg, reply } = A
+      switch (0) {
+          default:
+              {
+                initRpgUser(sender, pushname)
+                let item = Math.random() < 0.5 ? 'batu' : 'emas'
+                rpgDb[sender].inv.push(item)
+                saveRpg()
+                reply(`⛏️ Kamu menambang dan mendapatkan *${item}*!`)
+                break
+              }
+      }
+  }, { tags: 'rpg' })
 
-    let text =
-        \`⛏️ *MINING*\\n\\n\`
 
-    for (
-        const item
-        of result.loot
-    ) {
-        text +=
-            \`⛏️ \${item.item}: \${item.amount}\\n\`
-    }
-
-    text +=
-        \`\\n🔧 Pickaxe tersisa: \${result.toolLeft}\`
-
-    return replyV1(text)
+  const rbPlugin = oneCommand(cmdMine, 'mine')
+  rbPlugin.native = true
+  return rbPlugin
 }
-break
-}`;
 
-export default createLegacyCommandPlugin({
-  name: "command:mine",
-  commands: ["mine"],
-  delegates: [],
-  source: legacySource,
-  fallbackIfUnmatched: false
-});
+rbRegister("rpg/mine", feature)
+
+let handler = (m, ctx) => rbRun("rpg/mine", m, ctx)
+
+handler.command = ['mine']
+handler.help = ['mine']
+handler.tags = ['rpg']
+
+export default handler

@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("group/group-sider", {"command": ["ceksider", "kicksider", "resetsider"], "category": "group", "owner": false, "group": true, "admin": true, "botAdmin": true, "desc": "Fitur ceksider (dari vanXone Anya-pack)"})

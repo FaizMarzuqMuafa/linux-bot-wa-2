@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("tools/hd2", {"command": ["hdv"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur hdv (dari vanXone Anya-pack)"})

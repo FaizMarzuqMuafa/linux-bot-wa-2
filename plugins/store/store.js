@@ -1,45 +1,58 @@
-import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
+/**
 
-export const legacySource = `
- switch (String(command || '').toLowerCase()) {
-case "store":
-{
-    const menuText =
-        \`🛍️ XERYUU DIGITAL STORE\\n\\n\` +
-        \`Pilih kategori dari menu pilihan di bawah untuk membuka katalog.\\n\\n\` +
-        \`📱 NOKOS • Nomor virtual & OTP\\n\` +
-        \`🎮 TOP UP • Free Fire, Mobile Legends, Roblox\\n\` +
-        \`🖥️ PANEL • Paket server Pterodactyl\\n\` +
-        \`🤖 JADIBOT • Bot WhatsApp pribadi\\n\` +
-        \`👥 SEWA BOT • Pilihan sewa bot\\n\` +
-        \`📦 KATALOG • Semua produk dan stok\\n\` +
-        \`💳 DEPOSIT • Isi saldo wallet\\n\\n\` +
-        \`Harga dan stok mengikuti katalog/provider. Invoice baru dianggap lunas setelah pembayaran terverifikasi.\`
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
 
-    return sendWaListMenu({
-        text: menuText,
-        title: 'Pilih layanan',
-        artworkKey: 'store',
-        footer: 'Xeryuu Store • Digital services',
-        sections: [{ title: 'Layanan tersedia', rows: [
-            { title: '📱 NOKOS / OTP', description: 'Nomor virtual dan layanan SMS', id: \`\${prefix}nokos\` },
-            { title: '🎮 Top Up Game', description: 'Lihat harga dan pilih nominal', id: \`\${prefix}topup\` },
-            { title: '🖥️ Panel Pterodactyl', description: 'RAM, paket, harga, dan stok', id: \`\${prefix}panelmenu\` },
-            { title: '🤖 JadiBot', description: 'Pilih durasi paket Jadibot', id: \`\${prefix}jadibotmenu\` },
-            { title: '👥 Sewa Bot', description: 'Pilih masa aktif sewa bot', id: \`\${prefix}sewabomenu\` },
-            { title: '📦 Semua produk', description: 'Buka katalog dan stok produk', id: \`\${prefix}listproduk\` },
-            { title: '💳 Deposit saldo', description: 'Isi saldo untuk transaksi', id: \`\${prefix}deposit\` }
-        ] }],
-        fallbackText: \`\${menuText}\\n\\n\${prefix}nokos • \${prefix}topup • \${prefix}panelmenu • \${prefix}jadibotmenu • \${prefix}sewabomenu • \${prefix}listproduk • \${prefix}deposit\`
-    })
+**/
+
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+import { storeReply, sendBtn, storeDB } from '../../lib/features/store/merchant/merchant.js'
+import { autoSeed } from '../../lib/features/store/shop/catalog.js'
+import { menuView } from '../../lib/features/store/shop/store-menu.js'
+
+const feature = async ({ rbG, rbLib }) => {
+  let handler = async (m, { sock, text, command, prefix, isOwner, reply: baseReply }) => {
+      const reply = storeReply(sock, m, baseReply)
+      const p = prefix || '.'
+      const body = (text || '').trim()
+      const d = storeDB()
+      const send = (o) => sendBtn(sock, m.chat, o, m)
+      autoSeed()
+      return send(menuView(p, isOwner))
+  }
+
+  handler.command = ['store']
+  handler.tags = ['store']
+  handler.help = ['store']
+
+  handler.native = true
+  return handler
 }
-break
-}`;
 
-export default createLegacyCommandPlugin({
-  name: "command:store",
-  commands: ["store"],
-  delegates: [],
-  source: legacySource,
-  fallbackIfUnmatched: false
-});
+rbRegister("store/store", feature)
+
+let handler = (m, ctx) => rbRun("store/store", m, ctx)
+
+handler.command = ['store']
+handler.help = ['store']
+handler.tags = ['store']
+
+export default handler

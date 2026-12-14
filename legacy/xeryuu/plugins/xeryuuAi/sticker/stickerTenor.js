@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("sticker/sticker-tenor", {"command": ["tenor"], "category": "sticker", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur tenor (dari vanXone Anya-pack)"})

@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("tools/tools-togif", {"command": ["sticker2mp4", "stickertomp4", "webp2mp4"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur webp2mp4 (dari vanXone Anya-pack)"})

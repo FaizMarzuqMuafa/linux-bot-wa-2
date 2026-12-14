@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("owner/owner-clearead", {"command": ["clearead"], "category": "owner", "owner": true, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur clearead (dari vanXone Anya-pack)"})

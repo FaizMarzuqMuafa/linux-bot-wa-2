@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("group/group-delsw", {"command": ["delswgc"], "category": "group", "owner": false, "group": false, "admin": true, "botAdmin": false, "desc": "Fitur delswgc (dari vanXone Anya-pack)"})

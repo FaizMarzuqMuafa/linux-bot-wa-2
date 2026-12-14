@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("tools/toptv", {"command": ["toptv"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur toptv (dari vanXone Anya-pack)"})

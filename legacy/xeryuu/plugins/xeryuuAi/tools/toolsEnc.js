@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("tools/tools-enc", {"command": ["enc"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur enc (dari vanXone Anya-pack)"})

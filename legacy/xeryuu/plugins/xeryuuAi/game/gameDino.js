@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("game/game-dino", {"command": ["dinogame", "dinorunner"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur dinogame (dari vanXone Anya-pack)"})

@@ -1,28 +1,51 @@
-import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
+/**
 
-export const legacySource = `
- switch (String(command || '').toLowerCase()) {
-case "pinpesan":
-{
-    if (!m.isGroup) return replyV1(mess.group)
-    if (!isAdmins && !isCreator) return replyV1(mess.admin)
-    if (!isBotAdmins) return replyV1(mess.botAdmin)
-    if (!m.quoted?.key?.id || !m.quoted?.key?.remoteJid) return replyV1(\`❌ Reply pesan yang mau dipin.\\nContoh: \${prefix}pinpesan\`)
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
+
+**/
+
+import { waError } from '../../lib/platform/whatsapp/client.js'
+
+const DURATION = { '24h': 86400, '1d': 86400, '7d': 604800, '30d': 2592000 }
+
+let handler = async (m, { sock, text, prefix, jid, reply }) => {
+    if (!m.quoted?.id) return reply('Reply pesan yang mau disematkan.')
+
     try {
-        await relayPinInChatMessage(conn, m.chat, m.quoted.key, PIN_IN_CHAT_TYPE.PIN_FOR_ALL, 86400)
-        return replyV1('📌 Permintaan pin pesan sudah dikirim ke WhatsApp untuk durasi 24 jam. Cek status di chat setelah tersinkron.')
-    } catch (err) {
-        console.error('[PIN ERROR]', err)
-        return replyV1(\`❌ Gagal pin pesan: \${err.message || err}\`)
+        const key = String(text || '').trim().toLowerCase() || '7d'
+        const time = DURATION[key]
+        if (!time) return reply(`Durasi pilihan: 24h, 7d, atau 30d.\nContoh: ${prefix}pinpesan 7d`)
+
+        await sock.sendMessage(jid, { pin: m.quoted.fakeKey, type: 1, time })
+        return reply(`📌 Pesan disematkan selama *${key === '1d' ? '24h' : key}*.`)
+    } catch (e) {
+        return reply(`[ ! ] ${waError(e)}`)
     }
 }
-break
-}`;
 
-export default createLegacyCommandPlugin({
-  name: "command:pinpesan",
-  commands: ["pinpesan"],
-  delegates: [],
-  source: legacySource,
-  fallbackIfUnmatched: false
-});
+handler.command = ['pinpesan']
+handler.help = ['pinpesan [24h/7d/30d]']
+handler.tags = ['group']
+handler.group = true
+handler.admin = true
+
+export default handler

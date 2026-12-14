@@ -1,0 +1,109 @@
+/**
+
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
+
+**/
+
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+import { adapt, clockString } from '../../lib/core/plugin-engine.js'
+
+const feature = async ({ rbG, rbLib }) => {
+  let handler = async (m, { conn, usedPrefix }) => {
+      let user = global.db.data.users[m.sender];
+      let pemancing = await conn.getName(m.sender);
+
+      try {
+          let now = Date.now();
+          let cooldown = 240000;
+          let diff = now - user.lastfishing;
+          let timers = clockString(cooldown - diff);
+          if (user.fishingrod <= 0) return m.reply(`*Kamu Tidak Punya Kail Pancingan Dan Umpan 100*`);
+
+          if (user.stamina < 20) return m.reply(`Stamina Kamu Tidak Cukup\nHarap Isi Stamina Kamu Dengan *${usedPrefix}eat*`);
+
+          if (diff < cooldown) return m.reply(`Kamu Masih Kelelahan\nHarap Tunggu *${timers}* Lagi`);
+
+          let nila = Math.floor(Math.random() * 10);
+          let bawal = Math.floor(Math.random() * 10);
+          let lele = Math.floor(Math.random() * 15);
+          let ikan = Math.floor(Math.random() * 30);
+          let udang = Math.floor(Math.random() * 39);
+          let paus = Math.floor(Math.random() * 2);
+          let kepiting = Math.floor(Math.random() * 27);
+
+          setTimeout(() => conn.reply(m.chat, `${pemancing} Sedang Memancing...`, m), 0);
+          setTimeout(() => conn.reply(m.chat, `${pemancing} Menunggu..`, m), 8000);
+          setTimeout(() => conn.reply(m.chat, `${pemancing} Sepertinya Dapat Sesuatu..`, m), 28000);
+
+          setTimeout(() => {
+              let mcng = `
+*Hasil Mancing ${pemancing}!*
+
+Nila : ${nila}
+Bawal : ${bawal}
+Lele : ${lele}
+Ikan : ${ikan}
+Udang : ${udang}
+Paus : ${paus}
+Kepiting : ${kepiting}
+
+Kamu Bisa Memasak Ini, Dan Memakannya
+_Contoh:_
+${usedPrefix}cook
+`.trim();
+
+              conn.reply(m.chat, mcng);
+          }, 38000);
+
+          user.nila += nila;
+          user.ikan += ikan;
+          user.lele += lele;
+          user.bawal += bawal;
+          user.udang += udang;
+          user.paus += paus;
+          user.kepiting += kepiting;
+
+          user.lastfishing = now;
+      } catch (e) {
+          conn.reply(m.chat, 'Error', m);
+          console.log(e);
+      }
+  };
+
+  handler.help = ['rpg-mancing']
+  handler.tags = ['rpg']
+  handler.command = ['rpg-mancing']
+
+  const rbPlugin = adapt(handler, { category: 'rpg' })
+  rbPlugin.native = true
+  return rbPlugin
+}
+
+rbRegister("rpg/rpg-mancing", feature)
+
+let handler = (m, ctx) => rbRun("rpg/rpg-mancing", m, ctx)
+
+handler.command = ['rpg-mancing']
+handler.help = ['rpg-mancing']
+handler.tags = ['rpg']
+
+export default handler

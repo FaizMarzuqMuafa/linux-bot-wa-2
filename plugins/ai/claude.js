@@ -1,40 +1,117 @@
-import { withAIImageSupport } from '../../library/aiPluginWrapper.js';
-import { ClaudeHaiku } from '../../legacy/lib/scrape/claude.js';
-import { askXeryuuTextAI } from '../../library/aiChatService.js';
-import { askRinTextAI } from '../../library/rinAiClient.js';
+/**
 
-export default withAIImageSupport({
-  name: "claude",
-  commands: ['claude'],
-  async execute(context = {}) {
-    const prompt = String(context.text || '').trim();
-    const reply = context.replyV1 || context.reply;
-    if (!prompt) {
-      if (typeof reply === 'function') await reply(`Masukkan pertanyaan.\nContoh: ${context.prefix || '.'}claude jelaskan apa itu JavaScript`);
-      return true;
-    }
-    if (typeof reply === 'function') await reply('⏳ Claude sedang memproses pertanyaanmu...');
-    try {
-      let answer = '';
-      try {
-        const result = await ClaudeHaiku(prompt);
-        if (!result?.status || !String(result.answer || '').trim()) throw new Error(result?.error || `HTTP ${result?.code || 'unknown'}`);
-        answer = String(result.answer).trim();
-      } catch (primaryError) {
-        console.warn('[XERYUU CLAUDE] provider utama gagal, mencoba Rin API lalu Groq:', primaryError?.message || primaryError);
-        try {
-          answer = await askRinTextAI(prompt, { providerName: 'claude', systemPrompt: 'Jawab dengan jelas dan akurat dalam bahasa yang digunakan pengguna.' }) || '';
-        } catch (rinError) {
-          console.warn('[XERYUU CLAUDE] Rin API fallback gagal, mencoba Groq:', rinError?.message || rinError);
-        }
-        if (!answer) answer = await askXeryuuTextAI(prompt, { systemPrompt: 'Jawab dengan jelas dan akurat dalam bahasa yang digunakan pengguna.', skipRinFallback: true });
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
+
+**/
+
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+
+
+const feature = async ({ rbG, rbLib }) => {
+
+  const BASE_URL = 'https://v2.api-varhad.my.id/ai/claude'
+  const TIMEOUT = 20_000
+
+  async function askClaude(prompt = 'gw gnteng gk') {
+      if (!prompt || typeof prompt !== 'string' || !prompt.trim()) {
+          throw new Error('Prompt tidak boleh kosong!')
       }
-      if (!answer) throw new Error('Claude dan fallback AI tidak menghasilkan jawaban.');
-      if (typeof reply === 'function') await reply(answer);
-    } catch (error) {
-      console.error('[XERYUU CLAUDE]', error?.stack || error);
-      if (typeof reply === 'function') await reply(`❌ Claude dan fallback AI gagal: ${error?.message || error}`);
-    }
-    return true;
+
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), TIMEOUT)
+
+      try {
+          const url = `${BASE_URL}?prompt=${encodeURIComponent(prompt.trim())}`
+        const res = await fetch(url, {
+              method: 'GET',
+              headers: {
+                  'Accept': 'application/json',
+                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36'
+              },
+              signal: controller.signal
+          })
+
+          const rawText = await res.text()
+          let data = null
+          try { data = JSON.parse(rawText) } catch (_) {}
+
+          if (!res.ok) {
+              throw new Error(`HTTP ${res.status}: ${data?.message || data?.error || rawText.slice(0, 200)}`)
+        }
+
+          return data || { result: rawText }
+      } finally {
+          clearTimeout(timer)
+      }
   }
-});
+
+  function pickAnswer(data) {
+      if (data == null) return ''
+      if (typeof data === 'string') return data
+      for (const key of ['result', 'answer', 'response', 'data', 'message', 'text', 'content']) {
+          const v = data[key]
+          if (typeof v === 'string' && v.trim()) return v
+          if (v && typeof v === 'object') {
+              const inner = pickAnswer(v)
+              if (inner) return inner
+          }
+      }
+      return ''
+  }
+
+  let handler = async (m, { text, prefix, command, reply }) => {
+      const query = String(text || m.quoted?.text || '').trim()
+      if (!query) return reply(`*Contoh:*\n${prefix || '.'}${command} jelaskan cara kerja blockchain`)
+
+      try {
+          await m.react?.('⏳')
+          const data = await askClaude(query)
+          const answer = pickAnswer(data).trim()
+          if (!answer) throw new Error('API tidak mengembalikan jawaban.')
+          await m.react?.('✅')
+          return reply(answer)
+      } catch (e) {
+          console.error('[CLAUDEAI]', e)
+          await m.react?.('❌')
+          return reply(`❌ Gagal: ${e?.name === 'AbortError' ? 'Timeout, coba lagi.' : (e?.message || e)}`)
+      }
+  }
+
+  handler.command = ['claude']
+  handler.help = ['claude <pertanyaan>']
+  handler.tags = ['ai']
+  handler.limit = true
+
+  handler.native = true
+  return handler
+}
+
+rbRegister("ai/claude", feature)
+
+let handler = (m, ctx) => rbRun("ai/claude", m, ctx)
+
+handler.command = ['claude']
+handler.help = ['claude <pertanyaan>']
+handler.tags = ['ai']
+handler.limit = true
+
+export default handler

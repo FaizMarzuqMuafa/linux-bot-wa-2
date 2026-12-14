@@ -1,0 +1,50 @@
+/**
+
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
+
+**/
+
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+import { blackjackRun } from '../../lib/features/group/group-social.js'
+
+const feature = async ({ rbG, rbLib }) => {
+  let handler = (m, ctx) => blackjackRun(m, ctx, 'join')
+
+  handler.command = ['bj-join']
+  handler.help = ['bj-join']
+  handler.tags = ['boardgame']
+  handler.group = true
+
+  handler.native = true
+  return handler
+}
+
+rbRegister("boardgame/bj-join", feature)
+
+let handler = (m, ctx) => rbRun("boardgame/bj-join", m, ctx)
+
+handler.command = ['bj-join']
+handler.help = ['bj-join']
+handler.tags = ['boardgame']
+handler.group = true
+
+export default handler

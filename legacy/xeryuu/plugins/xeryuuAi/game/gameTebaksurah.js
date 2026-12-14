@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("game/game-tebaksurah", {"command": ["tebaksurah", "whosurah"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur tebaksurah (dari vanXone Anya-pack)"})

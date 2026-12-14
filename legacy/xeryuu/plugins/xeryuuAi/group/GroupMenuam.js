@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("group/Group-menuam", {"command": ["ammenu", "menuam", "groupammenu"], "category": "group", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur ammenu (dari vanXone Anya-pack)"})

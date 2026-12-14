@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("game/game-hangman", {"command": ["hangman"], "category": "game", "owner": false, "group": true, "admin": false, "botAdmin": false, "desc": "Fitur hangman (dari vanXone Anya-pack)"})

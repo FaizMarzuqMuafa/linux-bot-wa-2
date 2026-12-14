@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("tools/tools-upvidey", {"command": ["upvidey"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur upvidey (dari vanXone Anya-pack)"})

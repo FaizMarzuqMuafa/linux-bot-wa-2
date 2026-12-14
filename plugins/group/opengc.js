@@ -1,45 +1,36 @@
-import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
+/**
 
-export const legacySource = `
- switch (String(command || '').toLowerCase()) {
-case "opengc":
-{
-    if (!m.isGroup) return replyV1(mess.group)
-    if (!isAdmins && !isCreator) return replyV1(mess.admin)
-    if (!isBotAdmins) return replyV1(mess.botAdmin)
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
 
-    const shouldOpen = /^(open|opengc)$/i.test(command)
-    const announce = Boolean((groupMetadata || m.metadata)?.announce)
+**/
 
-    if (shouldOpen) {
-        if (!announce) return replyV1('ℹ️ Grup sudah dalam mode semua member bisa chat.')
-        try {
-            await conn.groupSettingUpdate(m.chat, 'not_announcement')
-            return replyV1('✅ Grup dibuka. Semua member dapat mengirim pesan.')
-        } catch (err) {
-            console.error('[OPEN GROUP ERROR]', err)
-            return replyV1(\`❌ Gagal membuka grup.
-\${err?.message || err}\`)
-        }
-    }
+import { setGroupChat } from '../../lib/features/group/commands/gc-timer.js'
 
-    if (announce) return replyV1('ℹ️ Grup sudah dalam mode admin only.')
-    try {
-        await conn.groupSettingUpdate(m.chat, 'announcement')
-        return replyV1('🔒 Grup ditutup. Hanya admin yang dapat mengirim pesan.')
-    } catch (err) {
-        console.error('[CLOSE GROUP ERROR]', err)
-        return replyV1(\`❌ Gagal menutup grup.
-\${err?.message || err}\`)
-    }
-}
-break
-}`;
+let handler = (m, ctx) => setGroupChat(true, m, ctx)
 
-export default createLegacyCommandPlugin({
-  name: "command:opengc",
-  commands: ["opengc"],
-  delegates: [],
-  source: legacySource,
-  fallbackIfUnmatched: false
-});
+handler.command = ['opengc', 'lock']
+handler.help = ['opengc [durasi]']
+handler.tags = ['group']
+handler.group = true
+handler.admin = true
+
+export default handler

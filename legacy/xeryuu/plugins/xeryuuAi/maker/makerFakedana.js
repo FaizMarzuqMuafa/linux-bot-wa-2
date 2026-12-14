@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("maker/maker-fakedana", {"command": ["fakedan"], "category": "maker", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur fakedan (dari vanXone Anya-pack)"})

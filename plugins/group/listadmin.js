@@ -1,49 +1,55 @@
-import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
+/**
 
-export const legacySource = `
- switch (String(command || '').toLowerCase()) {
-case "listadmin":
-{
-if (!isCreator && !isAdmins) return replyV1(mess.owner)
-let cek = await fetch(domain + "/api/application/users?page=1", {
-"method": "GET",
-"headers": {
-"Accept": "application/json",
-"Content-Type": "application/json",
-"Authorization": "Bearer " + apikey
-}
-})
-let res2 = await cek.json();
-let users = res2.data;
-if (users.length < 1 ) return replyV1("Tidak ada admin panel")
-var teks = " *乂 List admin panel pterodactyl*\\n"
-await users.forEach((i) => {
-if (i.attributes.root_admin !== true) return
-teks += \`\\n* ID : *\${i.attributes.id}*
-* Nama : *\${i.attributes.first_name}*
-* Created : \${i.attributes.created_at.split("T")[0]}\\n\`
-})
-await conn.sendMessage(m.chat, {
-  buttons: [
-{ buttonId: \`.deladmin\`, buttonText: { displayText: 'Hapus Admin Panel' }, type: 1 }
-  ],
-  footer: \`© 2025 \${botname}\`,
-  headerType: 1,
-  viewOnce: true,
-  text: teks,
-  contextInfo: {
-   isForwarded: true,
-   mentionedJid: [m.sender, global.owner+"@s.whatsapp.net"],
-  },
-}, {quoted: m})
-}
-break
-}`;
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
 
-export default createLegacyCommandPlugin({
-  name: "command:listadmin",
-  commands: ["listadmin"],
-  delegates: [],
-  source: legacySource,
-  fallbackIfUnmatched: false
-});
+**/
+
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+import { getMeta, memberId } from '../../lib/platform/whatsapp/client.js'
+
+const feature = async ({ rbG, rbLib }) => {
+
+  let handler = async (m, { sock, jid, reply }) => {
+      const meta = await getMeta(sock, jid, true)
+
+      const admins = meta.participants.filter(p => p.admin)
+      const lines = admins.map(p => `-▢ @${memberId(p.id)}${p.admin === 'superadmin' ? ' 👑' : ''}`)
+      return reply(`*▢ ADMIN GRUP* (${admins.length})\n${lines.join('\n')}`, { mentions: admins.map(p => p.id) })
+  }
+
+  handler.command = ['listadmin']
+  handler.tags = ['group']
+  handler.group = true
+
+  handler.native = true
+  return handler
+}
+
+rbRegister("group/listadmin", feature)
+
+let handler = (m, ctx) => rbRun("group/listadmin", m, ctx)
+
+handler.command = ['listadmin']
+handler.tags = ['group']
+handler.group = true
+
+export default handler

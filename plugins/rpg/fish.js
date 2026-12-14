@@ -1,62 +1,61 @@
-import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
+/**
 
-export const legacySource = `
- switch (String(command || '').toLowerCase()) {
-case "fish":
-{
-    const result =
-        economy.fishing(
-            m.sender
-        )
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
 
-    if (!result.ok) {
-        if (result.error === 'COOLDOWN') {
-            return replyV1(
-                \`⏳ Tunggu \${economy.msToText(result.remaining)}.\`
-            )
-        }
+**/
 
-        if (result.error === 'TOOL') {
-            return replyV1(
-                \`🎣 Kamu membutuhkan Fishing Rod.\\n\` +
-                \`Beli: \${prefix}buy fishingrod 1\`
-            )
-        }
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+import { rpgCmd } from '../../lib/features/games/rpg/rpg-system.js'
+import { oneCommand } from '../../lib/core/plugin-engine.js'
 
-        if (result.error === 'ENERGY') {
-            return replyV1(
-                '⚡ Energy tidak cukup.'
-            )
-        }
-    }
+const feature = async ({ rbG, rbLib }) => {
+  const cmdFish = rpgCmd(["fish"], async (A) => {
+      const { initRpgUser, sender, pushname, rpgDb, saveRpg, reply } = A
+      switch (0) {
+          default:
+              {
+                initRpgUser(sender, pushname)
+                let hasil = ['ikan biasa', 'ikan langka', 'ikan emas']
+                let tangkapan = hasil[Math.floor(Math.random() * hasil.length)]
+                rpgDb[sender].inv.push(tangkapan)
+                saveRpg()
+                reply(`🎣 Kamu memancing dan mendapatkan *${tangkapan}*!`)
+                break
+              }
+      }
+  }, { tags: 'rpg' })
 
-    let text =
-        \`🎣 *FISHING*\\n\\n\`
 
-    if (!result.loot.length) {
-        text += '❌ Tidak mendapatkan apa-apa.'
-    } else {
-        for (
-            const item
-            of result.loot
-        ) {
-            text +=
-                \`🐟 \${item.item}: \${item.amount}\\n\`
-        }
-    }
-
-    text +=
-        \`\\n🔧 Rod tersisa: \${result.toolLeft} penggunaan\`
-
-    return replyV1(text)
+  const rbPlugin = oneCommand(cmdFish, 'fish')
+  rbPlugin.native = true
+  return rbPlugin
 }
-break
-}`;
 
-export default createLegacyCommandPlugin({
-  name: "command:fish",
-  commands: ["fish"],
-  delegates: [],
-  source: legacySource,
-  fallbackIfUnmatched: false
-});
+rbRegister("rpg/fish", feature)
+
+let handler = (m, ctx) => rbRun("rpg/fish", m, ctx)
+
+handler.command = ['fish']
+handler.help = ['fish']
+handler.tags = ['rpg']
+
+export default handler

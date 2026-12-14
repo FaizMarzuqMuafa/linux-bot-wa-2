@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("owner/encjs", {"command": ["encjs"], "category": "owner", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur encjs (dari vanXone Anya-pack)"})

@@ -1,57 +1,48 @@
-import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
+/**
 
-export const legacySource = `
- switch (String(command || '').toLowerCase()) {
-case "idgrup":
-{
-if (!m.isGroup) return replyV1("Fitur ini hanya untuk grup")
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
 
-let id = m.chat
+**/
 
-let msg = generateWAMessageFromContent(m.chat, {
-viewOnceMessage: {
-message: {
-interactiveMessage: {
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
 
-header: {
-title: "ID GROUP",
-hasMediaAttachment: false
-},
 
-body: {
-text: \`ID Grup : \${id}\`
-},
+const feature = async ({ rbG, rbLib }) => {  let handler = async (m, { sock }) => {
+      await sock.sendMessage(m.chat, { text: m.chat }, { quoted: m })
+  }
+  handler.command = ['idgrup']
+  handler.tags = ['group']
+  handler.owner = true
 
-footer: {
-text: "\`created by: XNALZNOTDEV\`"
-},
-
-nativeFlowMessage: {
-buttons: [
-{
-name: "cta_copy",
-buttonParamsJson: JSON.stringify({
-display_text: "Copy ID",
-copy_code: id
-})
+  handler.native = true
+  return handler
 }
-]
-}
 
-}
-}
-}
-}, { quoted: m })
-await conn.relayMessage(msg.key.remoteJid, msg.message, { messageId: msg.key.id })
+rbRegister("group/idgrup", feature)
 
-}
-break
-}`;
+let handler = (m, ctx) => rbRun("group/idgrup", m, ctx)
 
-export default createLegacyCommandPlugin({
-  name: "command:idgrup",
-  commands: ["idgrup"],
-  delegates: [],
-  source: legacySource,
-  fallbackIfUnmatched: false
-});
+handler.command = ['idgrup']
+handler.tags = ['group']
+handler.owner = true
+
+export default handler

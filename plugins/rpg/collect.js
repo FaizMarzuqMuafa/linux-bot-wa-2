@@ -1,0 +1,74 @@
+/**
+
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
+
+**/
+
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+import { adapt } from '../../lib/core/plugin-engine.js'
+
+const feature = async ({ rbG, rbLib }) => {
+  let handler = async (m, { conn }) => {
+      let __timers = (new Date - global.db.data.users[m.sender].lastclaim)
+      let _timers = (43200000 - __timers)
+      let timers = clockString(_timers)
+      let user = global.db.data.users[m.sender]
+      if (new Date - global.db.data.users[m.sender].lastclaim > 43200000) {
+          conn.reply(m.chat, `Kamu sudah mengclaim dan mendapatkan *${toRupiah(1000)} Money* ${global.rpg.emoticon("money")} dan *1 Potion* ${global.rpg.emoticon("potion")}`, m)
+          user.money += 1000
+          user.potion += 1
+          user.lastclaim = new Date * 1
+      } else conn.reply(m.chat, `silahkan tunggu *${timers}* lagi untuk bisa mengclaim lagi`, m)
+  }
+  handler.help = ['collect']
+  handler.tags = ['rpg']
+  handler.command = /^(collect)$/i
+
+  handler.register = true
+  handler.group = true
+  handler.rpg = true
+
+  function clockString(ms) {
+    let h = Math.floor(ms / 3600000)
+    let m = Math.floor(ms / 60000) % 60
+    let s = Math.floor(ms / 1000) % 60
+    console.log({ms,h,m,s})
+    return [h, m, s].map(v => v.toString().padStart(2, 0) ).join(':')
+  }
+
+  const toRupiah = number => parseInt(number).toLocaleString().replace(/,/gi, ".")
+
+  const rbPlugin = adapt(handler, { category: 'rpg' })
+  rbPlugin.native = true
+  return rbPlugin
+}
+
+rbRegister("rpg/collect", feature)
+
+let handler = (m, ctx) => rbRun("rpg/collect", m, ctx)
+
+handler.command = ['collect']
+handler.help = ['collect']
+handler.tags = ['rpg']
+handler.group = true
+
+export default handler

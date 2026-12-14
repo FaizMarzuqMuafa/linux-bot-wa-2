@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("fun/bahlil", {"command": ["bahlil"], "category": "fun", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur bahlil (dari vanXone Anya-pack)"})

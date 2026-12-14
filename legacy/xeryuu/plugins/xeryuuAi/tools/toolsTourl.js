@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("tools/tools-tourl", {"command": ["tolink"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur tolink (dari vanXone Anya-pack)"})

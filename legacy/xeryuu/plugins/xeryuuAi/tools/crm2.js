@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("tools/crm2", {"command": ["crm-snipp", "crm2"], "category": "tools", "owner": true, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur crm2 (dari vanXone Anya-pack)"})

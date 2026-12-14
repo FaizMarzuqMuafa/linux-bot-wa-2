@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("fun/fun-ceksial", {"command": ["sialcheck"], "category": "fun", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur sialcheck (dari vanXone Anya-pack)"})

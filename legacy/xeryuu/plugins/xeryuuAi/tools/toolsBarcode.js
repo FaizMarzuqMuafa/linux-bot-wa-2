@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("tools/tools-barcode", {"command": ["barcode"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur barcode (dari vanXone Anya-pack)"})

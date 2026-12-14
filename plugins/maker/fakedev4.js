@@ -1,0 +1,163 @@
+/**
+
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
+
+**/
+
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+import { wrapPlugin } from '../../lib/core/plugin-engine.js'
+
+import { createCanvas, loadImage } from "@napi-rs/canvas";
+import { downloadMediaMessage, getContentType } from '@whiskeysockets/baileys';
+import { te } from '../../lib/core/plugin-engine.js'
+import axios from "axios";
+
+const feature = async ({ rbG, rbLib }) => {
+  const pluginConfig = {
+    name: "fakedev4",
+    alias: [],
+    category: "canvas",
+    description: "Bikin gambar fakedev 4 dari fotomu",
+    usage: ".fakedev4 <teks> (reply/kirim foto)",
+    example: ".fakedev4 developer",
+    isOwner: false,
+    isPremium: false,
+    isGroup: false,
+    isPrivate: false,
+    cooldown: 5,
+    energi: 2,
+    isEnabled: true,
+  };
+
+  async function handler(m, { sock }) {
+    const text = m.text?.trim();
+    if (!text) {
+      return m.reply(`⚠️ Harap masukkan teksnya!\nContoh: \`${m.prefix}${m.command} Halo\``);
+    }
+
+    let media = null;
+    const msgObj = m.quoted?.message ? m.quoted : m;
+    const type = getContentType(msgObj.message);
+
+    if (!type || type !== "imageMessage") {
+      return m.reply(`⚠️ Harap kirim atau reply foto dengan perintah \`${m.prefix}${m.command} <teks>\``);
+    }
+    
+    await m.react("🕕");
+    
+    try {
+      media = await downloadMediaMessage(msgObj, "buffer", {});
+      if (!media) throw new Error("Gagal membaca media");
+
+      const bgURL = "https://raw.githubusercontent.com/kayzzaoshi-code/Uploader/main/file_1772226320613.jpeg";
+
+      const bgRes = await axios.get(bgURL, { responseType: "arraybuffer" }).then(r => r.data);
+      const userImage = await loadImage(media);
+      const bgImg = await loadImage(Buffer.from(bgRes));
+
+      const canvas = createCanvas(1080, 1080);
+      const ctx = canvas.getContext("2d");
+
+      ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = 263;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      
+      const minSide = Math.min(userImage.width, userImage.height);
+      const cropX = (userImage.width - minSide) / 2;
+      const cropY = (userImage.height - minSide) / 2;
+      
+      ctx.drawImage(userImage, cropX, cropY, minSide, minSide, centerX - radius, centerY - radius, radius * 2, radius * 2);
+      ctx.restore();
+
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.font = "bold 72px 'Segoe UI', 'Arial Black', Arial";
+      ctx.fillStyle = "#fff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const arcSpan = Math.PI * 0.55;
+      const textRadius = radius + 75;
+      const chars = text.toUpperCase().split("");
+      const n = chars.length;
+      const angleIncrement = n > 1 ? arcSpan / (n - 1) : 0;
+      const start = Math.PI / 2 + arcSpan / 2;
+
+      for (let i = 0; i < n; i++) {
+          const angle = start - i * angleIncrement;
+          const x = centerX + Math.cos(angle) * textRadius;
+          const y = centerY + Math.sin(angle) * textRadius;
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle - Math.PI / 2);
+          ctx.strokeStyle = "#ff0000";
+          ctx.lineWidth = 3;
+          ctx.strokeText(chars[i], 0, 0);
+          ctx.fillText(chars[i], 0, 0);
+          ctx.restore();
+      }
+
+      ctx.restore();
+
+      const buffer = await canvas.encode("png");
+      await sock.sendMessage(m.chat, { image: buffer, caption: "👨‍💻 *Fake Dev v4*" }, { quoted: m });
+      await m.react("✅");
+
+    } catch (err) { await m.react("☢");
+      m.reply(te(m.prefix, m.command, m.pushName));
+    }
+  }
+
+  pluginConfig.category = 'maker'
+  const __plugin = wrapPlugin(pluginConfig, handler)
+  __plugin.limit = true
+
+  __plugin.native = true
+  return __plugin
+}
+
+rbRegister("maker/fakedev4", feature)
+
+let handler = (m, ctx) => rbRun("maker/fakedev4", m, ctx)
+
+handler.command = ['fakedev4']
+handler.help = ['.fakedev4 <teks> (reply/kirim foto)']
+handler.tags = ['maker']
+handler.description = 'Bikin gambar fakedev 4 dari fotomu'
+handler.example = '.fakedev4 developer'
+handler.limit = true
+
+export default handler

@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("owner/owner-premium", {"command": ["addp", "delp", "hapusp", "hapusprem", "tambahp"], "category": "owner", "owner": true, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur addp (dari vanXone Anya-pack)"})

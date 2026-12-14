@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("game/game-sonic", {"command": ["sonic"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur sonic (dari vanXone Anya-pack)"})

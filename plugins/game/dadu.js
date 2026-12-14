@@ -1,58 +1,46 @@
-import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
+/**
 
-export const legacySource = `
- switch (String(command || '').toLowerCase()) {
-case "dadu":
-{
-    const normalizedGameCommand = command === 'rank' ? 'gamerank' : command === 'cepat' ? 'cepattepat' : command === 'f100' ? 'family100' : command === 'tebakbenderav2' ? 'tebakbendera' : command
-    let handled
-    const legacyNames = new Set(['asahotak','tebakkata','tebakemoji','siapaaku','cepattepat','susunkata','tebakgambar','tebakbendera','tebakkimia','family100'])
-    const commonCtx = {
-        conn,
-        m,
-        args,
-        text,
-        prefix,
-        reply: async (message, extra = {}) => {
-            const options = extra && typeof extra === 'object' && !Array.isArray(extra) ? { ...extra } : {}
-            const allowedReplyOptions = new Set(['mentions', 'contextInfo', 'noAdReply', 'includeSenderMention', 'quoted', 'fallbackQuoted', 'chatOverride'])
-            const textOnlyReply = Object.keys(options).every(key => allowedReplyOptions.has(key))
-            if (textOnlyReply) {
-                const mentionList = Array.isArray(options.mentions) ? options.mentions : []
-                if (mentionList.length) {
-                    options.contextInfo = {
-                        ...(options.contextInfo && typeof options.contextInfo === 'object' ? options.contextInfo : {}),
-                        mentionedJid: mentionList
-                    }
-                }
-                return replyV1(message, options)
-            }
-            const payload = { text: String(message ?? ''), ...options }
-            if (!payload.contextInfo && Array.isArray(payload.mentions) && payload.mentions.length) {
-                payload.contextInfo = { mentionedJid: payload.mentions }
-            }
-            try {
-                return await conn.sendMessage(m.chat, payload, { quoted: m })
-            } catch (sendError) {
-                console.error('[GAME REPLY SEND]', sendError?.stack || sendError)
-                throw sendError
-            }
-        }
-    }
-    if (legacyNames.has(normalizedGameCommand)) {
-        handled = await gameHub.startLegacyGameForCase(normalizedGameCommand, commonCtx)
-    } else {
-        handled = await gameHub.handle(normalizedGameCommand, commonCtx)
-    }
-    if (handled !== false) return
-    break
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
+
+**/
+
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+import { runDadu } from '../../lib/core/plugin-engine.js'
+
+const feature = async ({ rbG, rbLib }) => {
+  const handler = (m, ctx) => runDadu(m, ctx)
+
+  handler.tags = ['game']
+  handler.command = ['dadu']
+
+  handler.native = true
+  return handler
 }
-}`;
 
-export default createLegacyCommandPlugin({
-  name: "command:dadu",
-  commands: ["dadu"],
-  delegates: [],
-  source: legacySource,
-  fallbackIfUnmatched: false
-});
+rbRegister("game/dadu", feature)
+
+let handler = (m, ctx) => rbRun("game/dadu", m, ctx)
+
+handler.command = ['dadu']
+handler.tags = ['game']
+
+export default handler

@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("fun/fun-cekharam", {"command": ["cekharam"], "category": "fun", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur cekharam (dari vanXone Anya-pack)"})

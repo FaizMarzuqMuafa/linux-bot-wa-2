@@ -1,46 +1,64 @@
-import { createLegacyCommandPlugin } from '../../library/commandPluginRuntime.js';
+/**
 
-export const legacySource = `
- switch (String(command || '').toLowerCase()) {
-case "hunt":
-{
-    const result =
-        economy.hunting(
-            m.sender
-        )
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
 
-    if (!result.ok) {
-        if (result.error === 'COOLDOWN') {
-            return replyV1(
-                \`⏳ Tunggu \${economy.msToText(result.remaining)}.\`
-            )
-        }
+**/
 
-        if (result.error === 'ENERGY') {
-            return replyV1(
-                '⚡ Energy tidak cukup.'
-            )
-        }
-    }
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+import { rpgCmd } from '../../lib/features/games/rpg/rpg-system.js'
+import { oneCommand } from '../../lib/core/plugin-engine.js'
 
-    if (result.success) {
-        return replyV1(
-            \`🏹 *BERBURU BERHASIL!*\\n\\n\` +
-            \`🥩 Daging: \${result.amount}\`
-        )
-    }
+const feature = async ({ rbG, rbLib }) => {
+  const cmd = rpgCmd(["hunt"], async (A) => {
+      const { initRpgUser, sender, pushname, rpgDb, reply, saveRpg, msToTime, giveExp } = A
+      initRpgUser(sender, pushname)
+      const u = rpgDb[sender]
+      const now = Date.now()
+      const cooldown = 1000 * 60 * 60
+      const remaining = cooldown - (now - (u.huntCooldown || 0))
+      if (remaining > 0) return reply(`🕒 Kamu butuh istirahat.\nTunggu *${msToTime(remaining)}* lagi.`)
 
-    return replyV1(
-        '🏹 Kamu pulang tanpa hasil.'
-    )
+      const drops = ['daging', 'kulit', 'tulang']
+      const drop = drops[Math.floor(Math.random() * drops.length)]
+      u.inv.push(drop)
+      u.huntCooldown = now
+      saveRpg()
+      await giveExp(50)
+      return reply(`🏹 Kamu berburu dan mendapat:\n+🎒 ${drop}\n+⭐ 50 exp`)
+  }, { tags: 'rpg', desc: 'Berburu, dapat drop + exp' })
+
+
+  const rbPlugin = oneCommand(cmd, 'hunt')
+  rbPlugin.native = true
+  return rbPlugin
 }
-break
-}`;
 
-export default createLegacyCommandPlugin({
-  name: "command:hunt",
-  commands: ["hunt"],
-  delegates: [],
-  source: legacySource,
-  fallbackIfUnmatched: false
-});
+rbRegister("rpg/hunt", feature)
+
+let handler = (m, ctx) => rbRun("rpg/hunt", m, ctx)
+
+handler.command = ['hunt']
+handler.help = ['hunt']
+handler.tags = ['rpg']
+handler.description = 'Berburu, dapat drop + exp'
+
+export default handler

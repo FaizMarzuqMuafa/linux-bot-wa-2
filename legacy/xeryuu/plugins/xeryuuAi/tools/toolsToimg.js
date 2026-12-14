@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("tools/tools-toimg", {"command": ["sticker2img", "stikertoimg"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur sticker2img (dari vanXone Anya-pack)"})

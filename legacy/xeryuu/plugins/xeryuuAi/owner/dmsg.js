@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("owner/dmsg", {"command": ["dmsg"], "category": "owner", "owner": true, "group": true, "admin": false, "botAdmin": false, "desc": "Fitur dmsg (dari vanXone Anya-pack)"})

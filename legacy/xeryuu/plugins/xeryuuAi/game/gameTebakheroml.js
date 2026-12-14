@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("game/game-tebakheroml", {"command": ["tebakheroml", "whohero"], "category": "game", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur tebakheroml (dari vanXone Anya-pack)"})

@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("owner/owner-listgc", {"command": ["list", "listgrup"], "category": "owner", "owner": true, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur list (dari vanXone Anya-pack)"})

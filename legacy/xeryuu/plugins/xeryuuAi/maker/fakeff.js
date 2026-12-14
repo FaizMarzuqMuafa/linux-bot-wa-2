@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("maker/fakeff", {"command": ["fflobby"], "category": "maker", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur fflobby (dari vanXone Anya-pack)"})

@@ -1,0 +1,47 @@
+/**
+
+* Kaguya Multi Device — WhatsApp & Tele Bot
+* 
+* Library      : whiskeysockets baileys
+* Type         : Plugins | ESM Modules
+* Creator      : YannRzy Tech
+* Owner        : ImYanXian
+* Recode       : (Your Name)
+* 
+* Developer Channels:
+* • https://whatsapp.com/channel/0029VaoMGuLA89MbfGh62V16
+*
+* Info Update Kaguya Channels:
+* • https://whatsapp.com/channel/0029VabymHd4CrfnqPLPzk3n
+* 
+* License      : Proprietary (lihat LICENSE)
+* Copyright © YannRzy Tech 2026
+* All Rights Reserved.
+*
+* Dilarang menghapus credit, menjual ulang, atau menyebarkan
+* script ini tanpa izin tertulis dari YannRzy Tech.
+
+**/
+
+import { rbRun, rbRegister } from '../../lib/core/plugin-engine.js'
+import { rpgCmd, caturRun } from '../../lib/features/games/rpg/rpg-system.js'
+import { oneCommand } from '../../lib/core/plugin-engine.js'
+
+const feature = async ({ rbG, rbLib }) => {
+  const cmd = rpgCmd(["catur-tolak"], (A) => caturRun(A, 'tolak'), { tags: 'boardgame' })
+
+
+  const rbPlugin = oneCommand(cmd, 'catur-tolak')
+  rbPlugin.native = true
+  return rbPlugin
+}
+
+rbRegister("boardgame/catur-tolak", feature)
+
+let handler = (m, ctx) => rbRun("boardgame/catur-tolak", m, ctx)
+
+handler.command = ['catur-tolak']
+handler.help = ['catur-tolak']
+handler.tags = ['boardgame']
+
+export default handler

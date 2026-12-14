@@ -1,1 +1,0 @@
-module.exports = require('../../../lib/xeryuuAi').plugin("tools/tools-getpp", {"command": ["ppwa"], "category": "tools", "owner": false, "group": false, "admin": false, "botAdmin": false, "desc": "Fitur ppwa (dari vanXone Anya-pack)"})
