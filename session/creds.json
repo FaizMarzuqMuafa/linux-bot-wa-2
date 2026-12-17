@@ -108,7 +108,7 @@
   },
   "registered": true,
   "pairingCode": "PAISTZYY",
-  "lastPropHash": "4DxKY7",
+  "lastPropHash": "2f7YKI",
   "serverProps": {
     "212": "1",
     "247": "1",
@@ -1958,6 +1958,7 @@
     "40437": "1",
     "40535": "1",
     "40644": "1",
+    "40735": "1",
     "40762": "WA_StatusMusic,WA_StatusMusicReporting,WA_ChannelsMusic,WA_ChannelsForwardCounter",
     "40773": "1",
     "41056": "1",
