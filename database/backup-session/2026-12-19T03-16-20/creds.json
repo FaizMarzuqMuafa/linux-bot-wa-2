@@ -108,7 +108,7 @@
   },
   "registered": true,
   "pairingCode": "PAISTZYY",
-  "lastPropHash": "1BvRLv",
+  "lastPropHash": "8vNEL",
   "serverProps": {
     "212": "1",
     "247": "1",
@@ -1677,6 +1677,7 @@
     "30138": "{\"config_name\": \"prod\"}",
     "30140": "1",
     "30155": "1",
+    "30176": "{\"timers\": [0, 3600, 43200]}",
     "30212": "1",
     "30266": "1",
     "30270": "1",
