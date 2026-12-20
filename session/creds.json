@@ -108,7 +108,7 @@
   },
   "registered": true,
   "pairingCode": "PAISTZYY",
-  "lastPropHash": "BUJd1",
+  "lastPropHash": "sy4Hu",
   "serverProps": {
     "212": "1",
     "247": "1",
@@ -2010,6 +2010,6 @@
     }
   ],
   "platform": "smba",
-  "lastAccountSyncTimestamp": 1797523411,
+  "lastAccountSyncTimestamp": 1797795068,
   "myAppStateKeyId": "AAAAAMOL"
 }
