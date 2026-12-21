@@ -100,15 +100,15 @@
       "messageTimestamp": 1797251913
     }
   ],
-  "nextPreKeyId": 813,
-  "firstUnuploadedPreKeyId": 813,
+  "nextPreKeyId": 814,
+  "firstUnuploadedPreKeyId": 814,
   "accountSyncCounter": 1,
   "accountSettings": {
     "unarchiveChats": false
   },
   "registered": true,
   "pairingCode": "PAISTZYY",
-  "lastPropHash": "BUJd1",
+  "lastPropHash": "sy4Hu",
   "serverProps": {
     "212": "1",
     "247": "1",
@@ -2010,6 +2010,6 @@
     }
   ],
   "platform": "smba",
-  "lastAccountSyncTimestamp": 1797523411,
+  "lastAccountSyncTimestamp": 1797795068,
   "myAppStateKeyId": "AAAAAMOL"
 }
