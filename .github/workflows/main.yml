@@ -318,7 +318,29 @@ jobs:
             echo "Gagal, ulangi 10 detik lagi..."
             sleep 10
           done
-          [ "$ok" = 1 ] || { echo "::error::npm install gagal 3x"; exit 1; }
+
+          if [ "$ok" != 1 ]; then
+            # install sekaligus gagal 3x: install satu-satu per modul dari package.json.
+            # Yang berhasil tetap kepasang; yang gagal (mis. butuh kompilasi native yang
+            # tidak didukung runner) dilewati, dicatat, dan TIDAK menghentikan workflow.
+            echo "::warning::Install sekaligus gagal 3x, mencoba satu-satu per modul..."
+            gagal=()
+            while IFS=$'\t' read -r pkg ver; do
+              [ -n "$pkg" ] || continue
+              if npm install "${pkg}@${ver}" --no-save --no-audit --no-fund >/tmp/npm-one.log 2>&1; then
+                echo "  [ok] $pkg@$ver"
+              else
+                gagal+=("$pkg@$ver")
+                echo "  [gagal] $pkg@$ver"
+                tail -n 5 /tmp/npm-one.log | sed 's/^/        /'
+              fi
+            done < <(jq -r '(.dependencies // {}) * (.devDependencies // {}) | to_entries[] | "\(.key)\t\(.value)"' package.json)
+            if [ "${#gagal[@]}" -gt 0 ]; then
+              echo "::warning::${#gagal[@]} modul tidak terpasang, dilewati: ${gagal[*]}"
+            else
+              echo "Semua modul berhasil terpasang satu-satu."
+            fi
+          fi
           echo "NPM_SEC=$(( $(date +%s) - T ))" >> "$GITHUB_ENV"
 
       - name: 🎞️ Pasang ffmpeg + ffprobe
@@ -485,19 +507,21 @@ jobs:
           # kosong alih-alih macet; data lama tetap ada di file .rusak-<waktu>, bisa dicek manual.
           command -v sqlite3 >/dev/null 2>&1 || sudo apt-get install -y -qq sqlite3 >/dev/null 2>&1 || true
           if command -v sqlite3 >/dev/null 2>&1; then
-            find . \( -path ./.git -o -path '*/node_modules' \) -prune -o -type f -name '*.db' -print0 |
-              while IFS= read -r -d '' f; do
-                head -c16 "$f" 2>/dev/null | grep -q '^SQLite format 3' || continue
-                sqlite3 "$f" 'PRAGMA wal_checkpoint(TRUNCATE);' >/dev/null 2>&1 || true
-                res=$(sqlite3 "$f" 'PRAGMA integrity_check;' 2>&1)
-                if [ "$res" != "ok" ]; then
-                  bad="${f}.rusak-$(date +%s)"
-                  mv -f "$f" "$bad"; mv -f "${f}-wal" "${bad}-wal" 2>/dev/null || true; mv -f "${f}-shm" "${bad}-shm" 2>/dev/null || true
-                  echo "::warning::Database rusak, dikarantina ke $bad. Bot akan mulai dari database kosong ($res)"
-                else
-                  echo "$f: integrity_check ok"
-                fi
-              done
+            while IFS= read -r -d '' f; do
+              head -c16 "$f" 2>/dev/null | grep -q '^SQLite format 3' || continue
+              sqlite3 "$f" 'PRAGMA wal_checkpoint(TRUNCATE);' >/dev/null 2>&1 || true
+              res=$(sqlite3 "$f" 'PRAGMA integrity_check;' 2>&1) || true
+              if [ "$res" != "ok" ]; then
+                bad="${f}.rusak-$(date +%s)"
+                mv -f "$f" "$bad" 2>/dev/null || true
+                mv -f "${f}-wal" "${bad}-wal" 2>/dev/null || true
+                mv -f "${f}-shm" "${bad}-shm" 2>/dev/null || true
+                echo "::warning::Database rusak, dikarantina ke $bad. Bot akan mulai dari database kosong ($res)"
+              else
+                echo "$f: integrity_check ok"
+              fi
+            done < <(find . \( -path ./.git -o -path '*/node_modules' \) -prune -o -type f -name '*.db' -print0 2>/dev/null)
+            true
           else
             echo "::warning::sqlite3 tidak tersedia, pengecekan database dilewati."
           fi
