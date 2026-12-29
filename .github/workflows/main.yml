@@ -3,7 +3,12 @@
 #
 #  Fitur
 #   • Universal: Baileys / whatsapp-web.js / dll. Sudah dicoba dibaca dari
-#     Kaguya MD, Xeryuu-MD, Ourin, dan Itsuki MD (Nakano). Folder bot (root atau subfolder) dideteksi otomatis.
+#     Kaguya MD, Xeryuu-MD, Ourin, Itsuki MD (Nakano), dan FURINA-MD.
+#     Folder bot (root atau subfolder) dideteksi otomatis.
+#   • Dukungan FURINA-MD: nomor pairing dikirim lewat env PAIRING_NUMBER
+#     (dibaca langsung oleh index.js Furina, tanpa perlu input terminal),
+#     plus pola config tambahan global.owner (array), global.ownernomer,
+#     global.ownernumber.
 #   • Bot jalan 5 jam, lalu RESTART OTOMATIS (pakai token bawaan GitHub, tanpa PAT).
 #   • Session + storage + semua file dibackup BERSAMA ke repo (satu commit).
 #     Hanya file yang berubah / baru / terhapus yang di-commit; tidak ada perubahan = tidak ada commit.
@@ -227,7 +232,8 @@ jobs:
           # Nilai dari input diisi langsung ke file config. Pola yang dikenali:
           #   pairingNumber: "..."                      (Ourin, Xeryuu)
           #   global.nomorbot / global.botnumber = '..'  (Kaguya, Xeryuu)
-          #   global.owners / global.owner / owner: { number: [..] }
+          #   global.owners / global.owner / owner: { number: [..] }  (array ATAU string)
+          #   global.ownernomer / global.ownernumber = '..'  (FURINA-MD)
           #   global.ownername / global.namaOwner / owner: { name: ".." }
           # Hanya jalan kalau input diisi. Setelah terisi, config ikut dibackup ke repo.
           export BOT="${IN_BOT//[^0-9]/}" OWN="${IN_OWNER//[^0-9]/}" NAME="${IN_NAME//[^A-Za-z0-9 _.-]/}"
@@ -235,6 +241,13 @@ jobs:
           [[ "$BOT" == 0* ]] && BOT="62${BOT#0}"
           [[ "$OWN" == 0* ]] && OWN="62${OWN#0}"
           export BOT OWN
+
+          # FURINA-MD (index.js) membaca nomor pairing langsung dari process.env.PAIRING_NUMBER,
+          # bukan dari file config. Tanpa ini Furina akan menunggu input terminal dan macet
+          # sampai timeout, karena Actions tidak punya terminal. Dikirim lewat GITHUB_ENV supaya
+          # ikut terbawa ke step "Pairing" dan "Start bot" di bawah.
+          if [ -n "$BOT" ]; then echo "PAIRING_NUMBER=$BOT" >> "$GITHUB_ENV"; fi
+
           for f in config.js settings.js setting.js config.cjs; do
             [ -f "$f" ] || continue
             if [ -n "$BOT" ]; then
@@ -242,7 +255,7 @@ jobs:
               echo "$f: nomor bot diisi"
             fi
             if [ -n "$OWN" ]; then
-              perl -0pi -e 's/(global\.owners\s*=\s*)\[[^\]]*\]/${1}\[\x27$ENV{OWN}\x27\]/; s/(global\.owner\s*=\s*)(["\x27])[^"\x27]*\2/${1}\x27$ENV{OWN}\x27/; s/(owner:\s*\{[^}]*?\bnumber:\s*)\[[^\]]*\]/${1}\["$ENV{OWN}"\]/s' "$f"
+              perl -0pi -e 's/(global\.owners\s*=\s*)\[[^\]]*\]/${1}[\x27$ENV{OWN}\x27]/; s/(global\.owner\s*=\s*)\[[^\]]*\]/${1}[\x27$ENV{OWN}\x27]/; s/(global\.owner\s*=\s*)(["\x27])[^"\x27]*\2/${1}\x27$ENV{OWN}\x27/; s/(global\.(?:ownernomer|ownernumber)\s*=\s*)(["\x27])[^"\x27]*\2/${1}\x27$ENV{OWN}\x27/g; s/(owner:\s*\{[^}]*?\bnumber:\s*)\[[^\]]*\]/${1}\["$ENV{OWN}"\]/s' "$f"
               echo "$f: nomor owner diisi"
             fi
             if [ -n "$NAME" ]; then
@@ -349,7 +362,7 @@ jobs:
 
           # Session dianggap ada kalau:
           #  - SESSION_DIR diisi & tidak kosong, atau
-          #  - ada creds.json (Baileys) dengan "registered": true, atau
+          #  - ada creds.json (Baileys, termasuk FURINA-MD) dengan "registered": true, atau
           #  - folder .wwebjs_auth (whatsapp-web.js) tidak kosong
           has_session() {
             cd "${BOT_DIR:-$GITHUB_WORKSPACE}" || return 1
@@ -372,6 +385,16 @@ jobs:
 
           git config user.name "PAIS AUTO BACKUP"
           git config user.email "bot@users.noreply.github.com"
+
+          # gabungkan WAL ke file utama dulu, supaya sqlite yang di-backup selalu utuh (bukan terpotong di tengah)
+          command -v sqlite3 >/dev/null 2>&1 || sudo apt-get install -y -qq sqlite3 >/dev/null 2>&1 || true
+          if command -v sqlite3 >/dev/null 2>&1; then
+            find . \( -path ./.git -o -path '*/node_modules' \) -prune -o -type f -name '*.db' -print0 |
+              while IFS= read -r -d '' f; do
+                [ -f "${f}-wal" ] || continue
+                sqlite3 "$f" 'PRAGMA wal_checkpoint(TRUNCATE);' >/dev/null 2>&1 || true
+              done
+          fi
 
           # -A = tambah/ubah/hapus yang berubah saja; -f = ikut file di .gitignore
           git add -A -f -- . ':(exclude,glob)**/node_modules/**'
@@ -427,7 +450,7 @@ jobs:
           else
             echo "has=false" >> "$GITHUB_OUTPUT"
             SESI="BELUM ADA (pairing diperlukan)"
-            if [ -z "${IN_BOT//[^0-9]/}" ]; then
+            if [ -z "${IN_BOT//[^0-9]/}" ] && [ -z "$PAIRING_NUMBER" ]; then
               echo "::warning::Session belum ada dan input bot_number kosong. Kalau config bot belum berisi nomor, pairing tidak akan berjalan."
             fi
           fi
@@ -452,6 +475,33 @@ jobs:
             echo "- WARP: **${WARP_SEC:--} detik** | npm: **${NPM_SEC:--} detik** | total setup: **${ELAPSED} detik**"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: 🩺 Periksa database (karantina kalau rusak)
+        working-directory: ${{ env.BOT_DIR }}
+        run: |
+          # SQLite yang rusak hanya ketahuan saat DIBACA, bukan saat dibuka, jadi banyak bot
+          # (mis. Kaguya, database/kaguya.db) tidak punya cara pulih sendiri dan akan
+          # process.exit(1) berulang setiap start, bot tidak pernah sampai tahap pairing.
+          # Kalau integrity_check gagal, file dikarantina supaya bot mulai dari database
+          # kosong alih-alih macet; data lama tetap ada di file .rusak-<waktu>, bisa dicek manual.
+          command -v sqlite3 >/dev/null 2>&1 || sudo apt-get install -y -qq sqlite3 >/dev/null 2>&1 || true
+          if command -v sqlite3 >/dev/null 2>&1; then
+            find . \( -path ./.git -o -path '*/node_modules' \) -prune -o -type f -name '*.db' -print0 |
+              while IFS= read -r -d '' f; do
+                head -c16 "$f" 2>/dev/null | grep -q '^SQLite format 3' || continue
+                sqlite3 "$f" 'PRAGMA wal_checkpoint(TRUNCATE);' >/dev/null 2>&1 || true
+                res=$(sqlite3 "$f" 'PRAGMA integrity_check;' 2>&1)
+                if [ "$res" != "ok" ]; then
+                  bad="${f}.rusak-$(date +%s)"
+                  mv -f "$f" "$bad"; mv -f "${f}-wal" "${bad}-wal" 2>/dev/null || true; mv -f "${f}-shm" "${bad}-shm" 2>/dev/null || true
+                  echo "::warning::Database rusak, dikarantina ke $bad. Bot akan mulai dari database kosong ($res)"
+                else
+                  echo "$f: integrity_check ok"
+                fi
+              done
+          else
+            echo "::warning::sqlite3 tidak tersedia, pengecekan database dilewati."
+          fi
+
       # ═══════════ 3 · Pairing (hanya kalau session belum ada) ═══════════
       - name: 🔐 Pairing · ambil kode
         working-directory: ${{ env.BOT_DIR }}
@@ -462,6 +512,7 @@ jobs:
           clean()       { sed -E 's/\x1B\[[0-9;]*[A-Za-z]//g'; }
           # Kode ada di baris yang sama atau 1-4 baris setelah tulisan "pairing"/"kode".
           # Format utama XXXX-XXXX; cadangan: 8 karakter huruf/angka yang berdiri sendiri di satu baris.
+          # FURINA-MD mencetak dalam kotak "│  PAIRING CODE : XXXX-XXXX  │", sudah tercakup pola di bawah.
           latest_code() {
             local blk c
             blk=$(clean < "$LOG" | grep -iE -A4 'kode pairing|pairing code|your code|login code|kode:|kode tautan|link code')
