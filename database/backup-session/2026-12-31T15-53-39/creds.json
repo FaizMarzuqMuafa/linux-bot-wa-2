@@ -130,8 +130,8 @@
       "messageTimestamp": 1798587654
     }
   ],
-  "nextPreKeyId": 813,
-  "firstUnuploadedPreKeyId": 813,
+  "nextPreKeyId": 814,
+  "firstUnuploadedPreKeyId": 814,
   "accountSyncCounter": 1,
   "accountSettings": {
     "unarchiveChats": false
@@ -2028,5 +2028,5 @@
     "45336": "1",
     "46062": "0"
   },
-  "lastPropHash": "2L3dU0"
+  "lastPropHash": "6tLVT"
 }
