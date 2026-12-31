@@ -87,7 +87,7 @@ global.groupNotif = true
 // ===== MODE BOT =====
 global.modeCategory = ["all"] // Menu yang aktif: ["all"] atau contoh ["store", "group"]
 global.public = {
-whatsapp: true, telegram: true, discord: true } // true = semua orang bisa pakai, false = hanya owner (per platform)
+whatsapp: false, telegram: true, discord: true } // true = semua orang bisa pakai, false = hanya owner (per platform)
 global.grupbot = false // false = bot tidak merespon di grup
 global.replyCardOn = true // true = balasan tampil dengan kartu
 global.dbEngine = 'sqlite' // jenis database (biarkan)
